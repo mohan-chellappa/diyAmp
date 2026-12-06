@@ -357,8 +357,8 @@ When searching for or sourcing electronics parts for this project, always check 
 | :-: | :--- | :--- | :--- |
 | **1 (Local Walk-In)** | **RoboGears** | https://www.robogears.in | **Pimpri, Pune (3 shops away)** — instant walk-in pickup, zero shipping. |
 | **1 (Local Walk-In)** | **Exbots** | https://www.exbots.in | **Pimpri, Pune (3 shops away)** — instant walk-in pickup, zero shipping. |
-| **2 (Online Pune/MH)** | **Robu.in** | https://robu.in | Pune-based online store; fast delivery & wide catalog. |
-| **2 (Online Pune/MH)** | **Hubtronics** | https://hubtronics.in | Maharashtra online store; competitive pricing on DACs, heat-shrink, SMPS. |
+| **2 (Nearby Warehouse)** | **Robu.in** | https://robu.in | Warehouse right nearby in Pune/PCMC; fast delivery & wide catalog. |
+| **2 (Nearby — 6 km)** | **Hubtronics** | https://hubtronics.in | Only ~6 km away; competitive pricing on DACs, heat-shrink, SMPS. |
 | **3 (Fallback)** | **Amazon.in** | https://www.amazon.in | Mechanical/wood/acoustic accessories (e.g., Sheesham boards, aluminum hemispheres). |
 
 ---

@@ -10,8 +10,8 @@ Whenever searching for electronics parts, resistors, connectors, switches, fuses
 1. **Priority 1 — Local Walk-In (Pimpri, Pune — 3 shops away, zero shipping, same-day pickup):**
    - `robogears.in` (https://www.robogears.in)
    - `exbots.in` (https://www.exbots.in)
-2. **Priority 2 — Online Maharashtra / Pune:**
-   - `robu.in` (https://robu.in)
-   - `hubtronics.in` (https://hubtronics.in)
+2. **Priority 2 — Nearby Pune Warehouses (Same-City / Short Drive):**
+   - `robu.in` (https://robu.in) — warehouse right nearby in Pune/PCMC
+   - `hubtronics.in` (https://hubtronics.in) — ~6 km away
 3. **Priority 3 — General / Mechanical Fallback:**
    - `amazon.in` (https://www.amazon.in)
