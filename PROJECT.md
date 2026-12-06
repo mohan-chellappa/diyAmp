@@ -349,6 +349,18 @@ The following local technical specifications serve as verified component inputs 
 - [AMS 117 3.3 V power supply module.md](file:///d:/Documents/DIY%20Amp/AMS%20117%203.3%20V%20power%20supply%20module.md)
 - [arctic mx-4 4g thermal paste.md](file:///d:/Documents/DIY%20Amp/arctic%20mx-4%204g%20thermal%20paste.md)
 
+### Preferred Component Vendors (Search Priority Order)
+
+When searching for or sourcing electronics parts for this project, always check in this priority order:
+
+| Priority | Vendor | URL | Why / Location |
+| :-: | :--- | :--- | :--- |
+| **1 (Local Walk-In)** | **RoboGears** | https://www.robogears.in | **Pimpri, Pune (3 shops away)** — instant walk-in pickup, zero shipping. |
+| **1 (Local Walk-In)** | **Exbots** | https://www.exbots.in | **Pimpri, Pune (3 shops away)** — instant walk-in pickup, zero shipping. |
+| **2 (Online Pune/MH)** | **Robu.in** | https://robu.in | Pune-based online store; fast delivery & wide catalog. |
+| **2 (Online Pune/MH)** | **Hubtronics** | https://hubtronics.in | Maharashtra online store; competitive pricing on DACs, heat-shrink, SMPS. |
+| **3 (Fallback)** | **Amazon.in** | https://www.amazon.in | Mechanical/wood/acoustic accessories (e.g., Sheesham boards, aluminum hemispheres). |
+
 ---
 
 *PROJECT.md is the Master Single Source of Truth. Update this document first after each engineering decision.*
