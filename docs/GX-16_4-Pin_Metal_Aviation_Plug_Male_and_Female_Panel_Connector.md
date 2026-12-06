@@ -1,5 +1,5 @@
-Operating Voltage (VDC)	250<br>
-Max Current capacity (A)	5<br>
+Operating Voltage (VDC)	250
+Max Current capacity (A)	5 
 No. of Contacts	4<br>
 Model No. / Name	GX 16<br>
 Coupling	Threaded<br>
