@@ -1,23 +1,22 @@
-# DIY 5.1 Analog Amplifier — Copper Chimney V2
+# DIY 5.1 / 7-Channel Active Amplifier — Sealed Sheesham & 3-Tier Bakelite V3
 
 > **DOCUMENT STATUS: MASTER SPECIFICATION & SINGLE SOURCE OF TRUTH (SSOT)**  
 > **Build Location:** Pimpri / Chakan prototype  
 > **Target Cost:** Rs 12,400 – 13,500  
-> **Status:** Design locked — sourcing & bench prep phase  
-> **Last Updated:** 2026-10-12  
-> **Master Revision:** 2.1 (Full 100% PSU load, Soldered header pins, MCP4251 omitted, Verified stock)  
+> **Status:** Design locked — 100% sealed enclosure (chimney removed), sourcing complete & bench prep phase  
+> **Last Updated:** 2026-12-07  
+> **Master Revision:** 3.0 (Sealed 200×180×120 mm Sheesham wood + Aluminum Top Lid, 3-Tier 3 mm Bakelite internal stack, Chimney removed, 7-Ch active DSP)  
 
 ---
 
 ## 1. Project Overview
 
-A compact, fanless, premium **5.1 home-theater amplifier** built in a 160mm aluminum cube.
+A compact, fanless, **100% sealed 7-channel active home-theater amplifier** built in a **`200 × 180 × 120 mm`** solid **Sheesham wood** cabinet with a **sealed Aluminum Top Lid** (no chimney, no vents, 100% dust-proof).
 
-- **Pure analog signal path** — no DSP coloration on audio
-- **ESP32 control only** — volume, EQ, presets, Bluetooth source
-- **Hybrid reliable wiring** — Soldered header pins on all dev boards/DACs/ADC/buck for vibration-proof reliability + WAGO 221 lever nuts for 24V power bus + JST-XH crimp disconnects for signal paths
-- **Natural convection cooling** — copper chimney + aluminum fins, zero fan noise
-- **Polycarbonate architecture** — 360° RF-transparent panels (Top, Back, Bottom, Front), shatterproof, internal copper chimney visible
+- **3-Tier Internal Bakelite Stack** — Three `3 mm` Hylam/Bakelite shelves on M3 standoffs: Tier 3 (Top: 4× Class-D Amps w/ stick-on mini heatsinks + WAGO 24V bus + bulk caps + foil RF shield underneath), Tier 2 (Middle: 3× PCM5102A DACs + `10k/2.2k` L-pads), Tier 1 (Bottom: ESP32-S3 + WROOM-32 + PCM1808 + VHM-314 BT + B0505S + XL4015)
+- **Passive sealed top cooling** — `~1.5 W` per amp board convects gently up to the sealed aluminum top radiator (chimney permanently removed)
+- **Hybrid reliable wiring** — Soldered header pins on all dev boards/DACs/ADC/buck + WAGO 221 lever nuts for 24V power bus + modular Female Berg speaker pigtails + `10k/2.2k` gain-staging pads
+- **RF-transparent wooden sides** — Solid Sheesham sides give unobstructed Wi-Fi / ESP-NOW / Bluetooth reception for Tier 1 while the top lid handles heat dissipation
 - **Carrier Motherboard Layout & Circuit Schematic:** [Open Motherboard Layout (CARRIER_MOTHERBOARD_DIAGRAM.html)](file:///d:/Documents/DIY%20Amp/CARRIER_MOTHERBOARD_DIAGRAM.html) & [Vector Screenshot (carrier_motherboard_diagram.png)](file:///d:/Documents/DIY%20Amp/image/carrier_motherboard_diagram.png)
 - **Simplified Application Diagram:** [Open Interactive Application Diagram (SIMPLIFIED_APPLICATION_DIAGRAM_V3_FINAL.html)](file:///d:/Documents/DIY%20Amp/SIMPLIFIED_APPLICATION_DIAGRAM_V3_FINAL.html)
 - **Interactive 3D Turntable Studio:** [Open 360° Chassis Viewer & GIF Studio (CHASSIS_360_VIEWER.html)](file:///d:/Documents/DIY%20Amp/CHASSIS_360_VIEWER.html)
