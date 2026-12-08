@@ -397,7 +397,7 @@
   <header class="w3-bar w3-dark-grey w3-border-bottom w3-border-slate no-print"
     style="padding: 8px 16px; position: sticky; top: 0; z-index: 1000;">
     <span class="w3-bar-item w3-text-cyan" style="font-weight: 800; font-size: 16px; letter-spacing: 1px;">
-      <i class="fa fa-bolt w3-margin-right"></i>COPPER CHIMNEY V2 — PICTORIAL WIRING
+      <i class="fa fa-bolt w3-margin-right"></i>REV 3.1 SEALED 3-TIER AMP — PICTORIAL WIRING
     </span>
 
     <div class="w3-right">
@@ -577,8 +577,7 @@
           <div class="w3-col l9 m12 s12">
 
             <div class="chassis-box">
-              <span class="chassis-tag"><i class="fa fa-cube w3-margin-right"></i>AMPLIFIER CASE (INTERNAL — 160mm
-                CUBE)</span>
+              <span class="chassis-tag"><i class="fa fa-cube w3-margin-right"></i>AMPLIFIER CASE (INTERNAL — SEALED 3-TIER STACK)</span>
 
               <!-- TOP ROW OF CHASSIS: POWER DISTRIBUTION BUSES (WAGOS + CAPACITOR + BUCK) -->
               <div class="w3-row-padding w3-margin-bottom">
@@ -1068,16 +1067,15 @@
                 </tr>
                 <tr>
                   <td><strong>Typical Movie Listening:</strong></td>
-                  <td>~18W–30W total power &rarr; Natural draft through 35mm central copper chimney stack</td>
+                  <td>&le; 50 W total (&sim;1.2 W waste heat/amp) &rarr; Passive radiation via exposed Silver Finned Top (10 mm gap, zero chimney!)</td>
                 </tr>
                 <tr>
-                  <td><strong>Mains AC Fuse Protection:</strong></td>
-                  <td>Recommended <strong>3A Slow-Blow 5&times;20mm fuse</strong> on Live (L) IEC AC inlet</td>
+                  <td><strong>24V DC Fuse Protection:</strong></td>
+                  <td><strong>10A Inline Fuse</strong> placed 5–10 cm from Mean Well +V terminal</td>
                 </tr>
               </table>
               <div class="w3-tiny w3-text-gray w3-margin-top" style="border-top: 1px solid #334155; padding-top: 6px;">
-                Wiring engineered for DIY hobby build. Ensure adequate ventilation clearance around copper chimney
-                stack.
+                Rev 3.1 Sealed 3-Tier Stack (Chimney Retired). Keep 10 mm air gap between XH-M562 boards and exposed Silver Finned Top.
               </div>
             </div>
           </div>
@@ -1215,24 +1213,21 @@
         </div>
       </div>
 
-      <!-- Card 6: Copper Chimney Cube Mechanical Enclosure -->
+      <!-- Card 6: Rev 3.1 Sealed 3-Tier Mechanical Enclosure -->
       <div class="w3-col l4 m6 s12 w3-margin-bottom">
         <div class="w3-card comp-block" style="height: 100%;">
-          <div class="w3-text-yellow" style="font-weight: bold; font-size: 15px;">Copper Chimney V2 Mechanical</div>
-          <div class="w3-tiny w3-text-gray">160mm AL6061 Cube &bull; Natural Convection &bull; Tempered Glass Top</div>
+          <div class="w3-text-yellow" style="font-weight: bold; font-size: 15px;">Rev 3.1 Sealed 3-Tier Stack (No Chimney)</div>
+          <div class="w3-tiny w3-text-gray">Solid Sheesham Shell &bull; 3-Tier 3 mm Shelves &bull; Exposed Silver Finned Top</div>
           <div style="text-align: center; margin: 10px 0;">
-            <img src="./image/copper_chimney_v2_hero.jpg" alt="Copper Chimney Hero" class="comp-img"
+            <img src="./image/PROJECT/internal_3tier_stack_reference.jpg" alt="Rev 3.1 Sealed 3-Tier Internal Stack Reference" class="comp-img"
               style="max-height: 150px;">
           </div>
           <ul class="w3-tiny" style="padding-left: 16px; color: #cbd5e1; line-height: 1.5;">
-            <li><strong>Central Stack:</strong> 35mm OD hollow copper chimney creates natural draft thermal siphon.</li>
-            <li><strong>Corner Pillars:</strong> 4&times; 12mm OD copper pillars spread heat to AL6061 finned chassis.
-            </li>
-            <li><strong>Fanless Operation:</strong> Completely silent &bull; zero motor buzz &bull; zero vibration.</li>
-            <li><strong>Polycarbonate Panels:</strong> 4mm clear/frosted Lexan (Top, Back, Bottom, Front) &bull;
-              shatterproof &bull; 100% RF/Wi-Fi transparent.</li>
-            <li><strong>Rear Panel:</strong> Polycarbonate I/O plate (12&times; JS-910B posts naturally insulated, GX16
-              4-Pin 2P+2P Parallel, USB-C).</li>
+            <li><strong>Tier 3 (Top, 8&quot;&times;5&quot;):</strong> 3&times; XH-M562 + 1&times; TPA3118 PBTL Sub + 4&times; WAGO 221-415 + 2&times; 4700&micro;F caps + grounded foil RF shield underneath.</li>
+            <li><strong>Exposed Silver Finned Top:</strong> Mounted 10 mm above horizontal-pin XH-M562 boards &mdash; passive radiation, 100% sealed &amp; dust-proof (chimney retired!).</li>
+            <li><strong>Tier 2 (Middle, 8&quot;&times;6&quot;):</strong> 3&times; PCM5102A 32-bit DACs + 7&times; (10k&Omega;/2.2k&Omega;) &minus;15 dB gain-staging pads.</li>
+            <li><strong>Tier 1 (Bottom, 8&quot;&times;6&quot;):</strong> ESP32-S3 + WROOM-32 (D32/D33 clocks, GPIO 25 Sub DAC1) + PCM1808 + JL V09 (via B0505S) + XL4015 (5.00V).</li>
+            <li><strong>RF-Transparent Sheesham Sides:</strong> 100% clear Wi-Fi/ESP-NOW &amp; Bluetooth signal + naturally insulated rear binding posts.</li>
           </ul>
         </div>
       </div>
