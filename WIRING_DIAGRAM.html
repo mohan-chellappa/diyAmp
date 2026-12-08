@@ -468,6 +468,9 @@
 
   <div class="w3-container" style="max-width: 1440px; margin: 0 auto; padding: 20px;">
 
+    <!-- Live SSOT Sync Banner (Auto-hydrated from SYSTEM_SPEC.tsv) -->
+    <div id="ssot-banner" class="no-print"></div>
+
     <!-- ========================================== -->
     <!-- MASTER SCHEMATIC FRAME (PICTORIAL BLUEPRINT) -->
     <!-- ========================================== -->
@@ -476,11 +479,10 @@
 
         <!-- Header block matching user's reference diagram -->
         <div class="blueprint-header">
-          <div class="title-main">DIY HOBBY AUDIO AMPLIFIER — 6-CHANNEL SYSTEM</div>
-          <div class="title-sub">— PICTORIAL SYSTEM WIRING DIAGRAM & POWER DISTRIBUTION —</div>
-          <div class="title-flow">
-            Mean Well LRS-350-24 SMPS &rarr; XT60 &rarr; WAGO 221-415 Bus &rarr; 3&times; XH-M562 TPA3116D2 + XL4015
-            Buck &rarr; ESP32-S3 &rarr; 3&times; PCM5102A DACs &rarr; 12&times; Binding Posts
+          <div class="title-main" data-spec-title="project_title">DIY 7-Channel Active Amp — Rev 3.1 Sealed 3-Tier Stack</div>
+          <div class="title-sub">— PICTORIAL SYSTEM WIRING DIAGRAM &amp; POWER DISTRIBUTION —</div>
+          <div class="title-flow" data-spec-value="project_title">
+            DIY 7-Ch Active Home Theater Amp &bull; Dual ESP32 DSP &bull; 3&times; PCM5102A + GPIO 25 Sub &bull; 3&times; XH-M562 + 1&times; TPA3118 PBTL &bull; Sealed 3-Tier Stack (No Chimney)
           </div>
         </div>
 
@@ -1213,13 +1215,13 @@
         </div>
       </div>
 
-      <!-- Card 6: Rev 3.1 Sealed 3-Tier Mechanical Enclosure -->
+      <!-- Card 6: Rev 3.1 Sealed 3-Tier Mechanical Enclosure (SSOT Bound) -->
       <div class="w3-col l4 m6 s12 w3-margin-bottom">
         <div class="w3-card comp-block" style="height: 100%;">
-          <div class="w3-text-yellow" style="font-weight: bold; font-size: 15px;">Rev 3.1 Sealed 3-Tier Stack (No Chimney)</div>
-          <div class="w3-tiny w3-text-gray">Solid Sheesham Shell &bull; 3-Tier 3 mm Shelves &bull; Exposed Silver Finned Top</div>
+          <div class="w3-text-yellow" style="font-weight: bold; font-size: 15px;" data-spec-title="cooling_arch">Rev 3.1 Sealed Passive Cooling (No Chimney)</div>
+          <div class="w3-tiny w3-text-gray" data-spec-value="cooling_arch">Solid Sheesham Shell &bull; 3-Tier 3 mm Shelves &bull; Exposed Silver Finned Top</div>
           <div style="text-align: center; margin: 10px 0;">
-            <img src="./image/PROJECT/internal_3tier_stack_reference.jpg" alt="Rev 3.1 Sealed 3-Tier Internal Stack Reference" class="comp-img"
+            <img src="image/PROJECT/internal_3tier_stack_reference.jpg" data-spec-img="cooling_arch" alt="Rev 3.1 Sealed 3-Tier Internal Stack Reference" class="comp-img"
               style="max-height: 150px;">
           </div>
           <ul class="w3-tiny" style="padding-left: 16px; color: #cbd5e1; line-height: 1.5;">
@@ -1260,10 +1262,7 @@
             <li><strong>Phase 4: Solder Amp Board Leads:</strong> Pre-tin 20 AWG wires and solder onto Amp pads 8 (VCC)
               and 9 (GND). Solder shielded 2-core audio wires onto pads 1 (INL), 2 (GND), 3 (INR). Solder speaker wires
               onto pads 4-7. <em>Adhere to the 3-second soldering rule!</em></li>
-            <li><strong>Phase 5: Digital I2S Bus Harness:</strong> Route shared BCK and LRCK DuPont jumpers from ESP32
-              to all 3 DAC boards and the PCM1808 ADC. Route Pico DOUT lines to DAC #1 (Front) and DAC #3 (Center/Sub).
-              Wire Slave D26/D25 to Pico BCK/LRCK, Slave D35 to PCM1808 OUT, and Slave D27 to DAC #2 (Rear/Surround)
-              DIN.</li>
+            <li><strong>Phase 5: Digital I2S Bus Harness:</strong> Route shared BCK (GPIO 15) and LRCK (GPIO 16) via 47&Omega; damping resistors to all 3 DAC boards, the PCM1808 ADC, and Slave WROOM-32 <strong>D32 (BCK) / D33 (LRCK)</strong>. Route Pico DOUT1 (GPIO 7) to DAC #1 (Front), DOUT2 (GPIO 6) to DAC #2 (Bi-Amped Center), Slave D35 to PCM1808 OUT, Slave D27 to DAC #3 (Surround), and Slave <strong>GPIO 25 (DAC1)</strong> to TPA3118 PBTL Subwoofer via 10k/2.2k pad.</li>
             <li><strong>Phase 6: Multi-Meter Pre-Power Inspection:</strong> Check continuity between +24V rail and GND
               rail (must show high resistance, not a dead short). Check that speaker (-) terminals have infinite
               resistance to chassis ground. Power ON and verify 5.0V before booting ESP32 firmware!</li>
@@ -1336,6 +1335,7 @@
     }
   </script>
 
+  <script src="js/system_spec_loader.js"></script>
 </body>
 
 </html>

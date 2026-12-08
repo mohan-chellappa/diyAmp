@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSTEM_SPEC.tsv — Single Source of Truth Explorer</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <style>
+    body {
+      background: #060a12;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .page-wrap {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 18px 16px 40px 16px;
+    }
+    .db-card {
+      background: #0d1522;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .stat-box {
+      background: #0f1929;
+      border-radius: 6px;
+      padding: 14px 16px;
+      border: 1px solid #1e293b;
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-top: 4px;
+    }
+    .top-nav-btn {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+      margin: 0 0 6px 6px;
+      cursor: pointer;
+    }
+    .top-nav-btn:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .filter-btn {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0 6px 6px 0;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover {
+      background: #334155;
+      color: #f8fafc;
+    }
+    .filter-btn.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #38bdf8;
+    }
+    .filter-btn.active-retired {
+      background: #991b1b;
+      color: #fff;
+      border-color: #f87171;
+    }
+    .search-input {
+      background: #090e17;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 7px 12px;
+      font-size: 13px;
+      width: 100%;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .rule-bar {
+      background: #0b1628;
+      border: 1px solid #1e3a5f;
+      border-left: 4px solid #38bdf8;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ssot-table {
+      width: 100%;
+      background: #090e17;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .ssot-table th {
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 2px solid #1e293b;
+      padding: 10px 12px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .ssot-table td {
+      border-top: 1px solid #141e2e;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      color: #cbd5e1;
+      vertical-align: top;
+    }
+    .ssot-table tbody tr:nth-child(even) {
+      background-color: rgba(15, 23, 42, 0.45);
+    }
+    .ssot-table tbody tr:hover {
+      background-color: #172438;
+    }
+    .row-retired td {
+      opacity: 0.72;
+    }
+    .row-retired .spec-title-txt {
+      text-decoration: line-through;
+      color: #fca5a5;
+    }
+    .spec-id-pill {
+      display: inline-block;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+    }
+    .rev-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #0f291e;
+      color: #34d399;
+      margin-top: 4px;
+    }
+    .sec-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: #172554;
+      color: #93c5fd;
+    }
+    .key-code {
+      display: block;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .spec-title-txt {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+    .spec-val-txt {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .thumb-img {
+      width: 96px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .thumb-img:hover {
+      transform: scale(1.06);
+      border-color: #38bdf8;
+    }
+    .doc-link {
+      display: inline-block;
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 12px;
+      padding: 4px 8px;
+      background: #0f172a;
+      border: 1px solid #1e3a5f;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    .doc-link:hover {
+      background: #1e3a5f;
+      color: #fff;
+    }
+    .badge-active {
+      display: inline-block;
+      background: #064e3b;
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge-retired {
+      display: inline-block;
+      background: #450a0a;
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .audit-reason {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+    .audit-date {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 3px;
+      font-family: Consolas, Menlo, monospace;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(2, 6, 23, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #0d1522;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      max-width: 960px;
+      width: 100%;
+      max-height: 92vh;
+      overflow: auto;
+      padding: 16px;
+    }
+    .modal-img {
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #060a12;
+      border: 1px solid #1e293b;
+    }
+    .offline-box {
+      display: none;
+      background: #2b1d07;
+      border: 1px solid #d97706;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      color: #fde68a;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+
+    <!-- Header -->
+    <div class="w3-row w3-margin-bottom">
+      <div class="w3-col l6 m12">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 500; color: #38bdf8;">
+          SYSTEM_SPEC.tsv &bull; Single Source of Truth Explorer
+        </h2>
+        <div style="font-size: 13px; color: #94a3b8; margin-top: 4px;">
+          Append-Only, Soft-Delete Master Registry &bull; Mirrors <code>system_spec_schema.sql</code> (MySQL 8.2) &bull; Drives All Live Workbench Diagrams
+        </div>
+      </div>
+      <div class="w3-col l6 m12 w3-right-align" style="margin-top: 8px;">
+        <a href="BOM_DATABASE_DASHBOARD.html" class="top-nav-btn">BOM Dashboard</a>
+        <a href="SIMPLIFIED_APPLICATION_DIAGRAM_V3_FINAL.html" class="top-nav-btn">App Diagram v3.1</a>
+        <a href="WIRING_DIAGRAM.html" class="top-nav-btn">Wiring Diagram</a>
+        <a href="AMP_DESIGN_DRAWING.html" class="top-nav-btn">CAD Blueprint</a>
+        <a href="SYSTEM_SPEC.tsv" download="SYSTEM_SPEC.tsv" class="top-nav-btn" style="border-color:#10b981; color:#6ee7b7;">Download TSV</a>
+      </div>
+    </div>
+
+    <!-- Offline File Picker Fallback (only shown if fetch() blocked on file://) -->
+    <div id="offline-fallback" class="offline-box">
+      <div id="offline-msg" style="margin-bottom: 8px;"></div>
+      <label style="font-weight: 600; margin-right: 8px;">Load local SYSTEM_SPEC.tsv manually:</label>
+      <input type="file" id="tsv-file-input" accept=".tsv,.txt">
+    </div>
+
+    <!-- KPI Row -->
+    <div class="w3-row-padding" style="margin: 0 -8px 14px -8px;">
+      <div class="w3-col l3 m6 s12" style="padding: 6px 8px;">
+        <div class="stat-box" style="border-left: 4px solid #10b981;">
+          <div class="stat-val" id="kpi-active" style="color: #34d399;">--</div>
+          <div class="stat-lbl">Active Specs (is_deleted = 0)</div>
+        </div>
+      </div>
+      <div class="w3-col l3 m6 s12" style="padding: 6px 8px;">
+        <div class="stat-box" style="border-left: 4px solid #ef4444;">
+          <div class="stat-val" id="kpi-retired" style="color: #f87171;">--</div>
+          <div class="stat-lbl">Retired History (is_deleted = 1)</div>
+        </div>
+      </div>
+      <div class="w3-col l3 m6 s12" style="padding: 6px 8px;">
+        <div class="stat-box" style="border-left: 4px solid #38bdf8;">
+          <div class="stat-val" id="kpi-rev" style="color: #38bdf8;">--</div>
+          <div class="stat-lbl">Locked System Revision</div>
+        </div>
+      </div>
+      <div class="w3-col l3 m6 s12" style="padding: 6px 8px;">
+        <div class="stat-box" style="border-left: 4px solid #f59e0b;">
+          <div class="stat-val" id="kpi-updated" style="color: #fbbf24;">--</div>
+          <div class="stat-lbl">Last SSOT Update</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Append-Only Change Rule Callout -->
+    <div class="rule-bar w3-margin-bottom">
+      <div>
+        <strong style="color:#38bdf8;">Append-Only Change Rule:</strong>
+        Never overwrite or delete historical specs. To change any design decision, set the old row's
+        <code>is_deleted = 1</code> and <code>replaced_by = SP-XXX</code>, then append a new row with <code>is_deleted = 0</code>.
+        Every live page bound via <code>js/system_spec_loader.js</code> updates automatically.
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button id="btn-copy-template" class="top-nav-btn" style="margin:0; border-color:#38bdf8;">Copy Next Row Template</button>
+        <span id="copy-status" style="font-size:11.5px; color:#34d399;"></span>
+      </div>
+    </div>
+
+    <!-- Main Table Card -->
+    <div class="db-card">
+      <!-- Filter & Search Controls -->
+      <div class="w3-row" style="margin-bottom: 12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div id="mode-buttons">
+          <button id="btn-mode-active" class="filter-btn active" type="button">Active Only (0)</button>
+          <button id="btn-mode-retired" class="filter-btn" type="button">Retired History (1)</button>
+          <button id="btn-mode-all" class="filter-btn" type="button">All Audit Rows</button>
+        </div>
+        <div style="min-width: 280px; flex: 1; max-width: 440px;">
+          <input id="search-box" class="search-input" type="text" placeholder="Search ID, spec_key, title, value, or change reason...">
+        </div>
+      </div>
+
+      <!-- Section Pills -->
+      <div id="section-pills" style="margin-bottom: 12px;"></div>
+
+      <!-- Result Counter -->
+      <div id="row-count" style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;"></div>
+
+      <!-- Table -->
+      <div class="w3-responsive">
+        <table class="ssot-table">
+          <thead>
+            <tr>
+              <th style="width: 90px;">ID / Rev</th>
+              <th style="width: 170px;">Section &amp; Key</th>
+              <th>Specification Title &amp; Locked Value</th>
+              <th style="width: 118px;">Visual Asset</th>
+              <th style="width: 190px;">Linked Doc</th>
+              <th style="width: 240px;">Status &amp; Audit Trail</th>
+            </tr>
+          </thead>
+          <tbody id="spec-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="img-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <span id="modal-id" class="spec-id-pill" style="margin-right:8px;"></span>
+          <span id="modal-title" style="font-size:15px; font-weight:700; color:#f8fafc;"></span>
+        </div>
+        <button id="btn-close-modal" class="top-nav-btn" type="button" style="margin:0;">Close (Esc)</button>
+      </div>
+      <img id="modal-img" class="modal-img" src="" alt="">
+      <div id="modal-value" style="margin-top:10px; font-size:12.5px; color:#cbd5e1; line-height:1.5;"></div>
+      <div id="modal-path" style="margin-top:4px; font-size:11px; color:#64748b; font-family:Consolas, Menlo, monospace;"></div>
+    </div>
+  </div>
+
+  <script src="js/system_spec_loader.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var COL = window.SystemSpec.COL;
+      var el = window.SystemSpec.el;
+
+      var state = {
+        spec: null,
+        mode: 'active',
+        section: 'ALL',
+        query: ''
+      };
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function computeNextSpecId(allRows) {
+        var maxNum = 0;
+        allRows.forEach(function (row) {
+          var m = /^SP-(\d+)$/.exec(row[COL.SPEC_ID] || '');
+          if (m) {
+            var n = parseInt(m[1], 10);
+            if (n > maxNum) {
+              maxNum = n;
+            }
+          }
+        });
+        var next = String(maxNum + 1);
+        while (next.length < 3) {
+          next = '0' + next;
+        }
+        return 'SP-' + next;
+      }
+
+      function getTodayIso() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1);
+        var day = String(d.getDate());
+        if (m.length < 2) { m = '0' + m; }
+        if (day.length < 2) { day = '0' + day; }
+        return y + '-' + m + '-' + day;
+      }
+
+      function openLightbox(row) {
+        document.getElementById('modal-id').textContent = row[COL.SPEC_ID] + ' (Rev ' + row[COL.REV] + ')';
+        document.getElementById('modal-title').textContent = row[COL.TITLE];
+        var img = document.getElementById('modal-img');
+        img.setAttribute('src', row[COL.IMAGE_PATH]);
+        img.setAttribute('alt', row[COL.TITLE]);
+        document.getElementById('modal-value').textContent = row[COL.VALUE];
+        document.getElementById('modal-path').textContent = 'Asset path: ' + row[COL.IMAGE_PATH];
+        document.getElementById('img-modal').classList.add('open');
+      }
+
+      function closeLightbox() {
+        document.getElementById('img-modal').classList.remove('open');
+      }
+
+      function renderSectionPills() {
+        var host = document.getElementById('section-pills');
+        clearNode(host);
+        if (!state.spec) {
+          return;
+        }
+
+        var seen = {};
+        var sections = ['ALL'];
+        state.spec.allRows.forEach(function (row) {
+          var sec = row[COL.SECTION] || 'OTHER';
+          if (!seen[sec]) {
+            seen[sec] = true;
+            sections.push(sec);
+          }
+        });
+
+        sections.forEach(function (sec) {
+          var btn = el('button', {
+            type: 'button',
+            className: 'filter-btn' + (state.section === sec ? ' active' : ''),
+            text: sec
+          }, host);
+          btn.addEventListener('click', function () {
+            state.section = sec;
+            renderSectionPills();
+            renderTable();
+          });
+        });
+      }
+
+      function updateModeButtons() {
+        var bActive = document.getElementById('btn-mode-active');
+        var bRetired = document.getElementById('btn-mode-retired');
+        var bAll = document.getElementById('btn-mode-all');
+
+        bActive.className = 'filter-btn' + (state.mode === 'active' ? ' active' : '');
+        bRetired.className = 'filter-btn' + (state.mode === 'retired' ? ' active-retired' : '');
+        bAll.className = 'filter-btn' + (state.mode === 'all' ? ' active' : '');
+
+        if (state.spec) {
+          bActive.textContent = 'Active Only (' + state.spec.activeRows.length + ')';
+          bRetired.textContent = 'Retired History (' + state.spec.retiredRows.length + ')';
+          bAll.textContent = 'All Audit Rows (' + state.spec.allRows.length + ')';
+        }
+      }
+
+      function renderTable() {
+        var tbody = document.getElementById('spec-tbody');
+        clearNode(tbody);
+        if (!state.spec) {
+          return;
+        }
+
+        var sourceRows = state.mode === 'active'
+          ? state.spec.activeRows
+          : (state.mode === 'retired' ? state.spec.retiredRows : state.spec.allRows);
+
+        var q = state.query.trim().toLowerCase();
+        var filtered = sourceRows.filter(function (row) {
+          if (state.section !== 'ALL' && row[COL.SECTION] !== state.section) {
+            return false;
+          }
+          if (!q) {
+            return true;
+          }
+          var hay = [
+            row[COL.SPEC_ID],
+            row[COL.SECTION],
+            row[COL.SPEC_KEY],
+            row[COL.TITLE],
+            row[COL.VALUE],
+            row[COL.DOC_PATH],
+            row[COL.CHANGE_REASON],
+            row[COL.REPLACED_BY]
+          ].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        document.getElementById('row-count').textContent =
+          'Showing ' + filtered.length + ' of ' + sourceRows.length + ' rows (Section: ' + state.section + ')';
+
+        if (filtered.length === 0) {
+          var trEmpty = el('tr', {}, tbody);
+          el('td', {
+            colspan: '6',
+            style: 'text-align:center; padding:24px; color:#64748b;',
+            text: 'No matching specification rows found.'
+          }, trEmpty);
+          return;
+        }
+
+        filtered.forEach(function (row) {
+          var isRetired = row[COL.IS_DELETED] === '1';
+          var tr = el('tr', {
+            className: isRetired ? 'row-retired' : ''
+          }, tbody);
+
+          // Col 1: ID & Rev
+          var tdId = el('td', {}, tr);
+          el('div', { className: 'spec-id-pill', text: row[COL.SPEC_ID] }, tdId);
+          el('div', {}, tdId);
+          el('span', { className: 'rev-pill', text: 'Rev ' + row[COL.REV] }, tdId);
+
+          // Col 2: Section & Key
+          var tdSec = el('td', {}, tr);
+          el('span', { className: 'sec-tag', text: row[COL.SECTION] }, tdSec);
+          el('span', { className: 'key-code', text: row[COL.SPEC_KEY] }, tdSec);
+
+          // Col 3: Title & Value
+          var tdVal = el('td', {}, tr);
+          el('div', { className: 'spec-title-txt', text: row[COL.TITLE] }, tdVal);
+          el('div', { className: 'spec-val-txt', text: row[COL.VALUE] }, tdVal);
+
+          // Col 4: Image Thumbnail
+          var tdImg = el('td', {}, tr);
+          if (row[COL.IMAGE_PATH]) {
+            var img = el('img', {
+              src: row[COL.IMAGE_PATH],
+              alt: row[COL.TITLE],
+              title: 'Click to enlarge: ' + row[COL.IMAGE_PATH],
+              className: 'thumb-img',
+              loading: 'lazy'
+            }, tdImg);
+            img.addEventListener('click', function () {
+              openLightbox(row);
+            });
+          } else {
+            el('span', { style: 'color:#475569; font-size:11.5px;', text: 'Text / Rule Only' }, tdImg);
+          }
+
+          // Col 5: Linked Doc
+          var tdDoc = el('td', {}, tr);
+          if (row[COL.DOC_PATH]) {
+            el('a', {
+              href: row[COL.DOC_PATH],
+              target: '_blank',
+              rel: 'noopener',
+              className: 'doc-link',
+              text: row[COL.DOC_PATH]
+            }, tdDoc);
+          } else {
+            el('span', { style: 'color:#475569; font-size:11.5px;', text: '--' }, tdDoc);
+          }
+
+          // Col 6: Status & Audit Trail
+          var tdAudit = el('td', {}, tr);
+          if (isRetired) {
+            var rep = row[COL.REPLACED_BY] ? ('RETIRED -> ' + row[COL.REPLACED_BY]) : 'RETIRED';
+            el('span', { className: 'badge-retired', text: rep }, tdAudit);
+          } else {
+            el('span', { className: 'badge-active', text: 'ACTIVE (0)' }, tdAudit);
+          }
+          if (row[COL.CHANGE_REASON]) {
+            el('div', { className: 'audit-reason', text: row[COL.CHANGE_REASON] }, tdAudit);
+          }
+          el('div', { className: 'audit-date', text: 'Updated: ' + row[COL.UPDATED_AT] }, tdAudit);
+        });
+      }
+
+      function hydrateExplorer(spec) {
+        state.spec = spec;
+        document.getElementById('offline-fallback').style.display = 'none';
+        document.getElementById('kpi-active').textContent = String(spec.activeRows.length);
+        document.getElementById('kpi-retired').textContent = String(spec.retiredRows.length);
+        document.getElementById('kpi-rev').textContent = 'Rev ' + spec.latestRev;
+        document.getElementById('kpi-updated').textContent = spec.latestDate || '--';
+        updateModeButtons();
+        renderSectionPills();
+        renderTable();
+      }
+
+      function bindControls() {
+        document.getElementById('btn-mode-active').addEventListener('click', function () {
+          state.mode = 'active';
+          updateModeButtons();
+          renderTable();
+        });
+        document.getElementById('btn-mode-retired').addEventListener('click', function () {
+          state.mode = 'retired';
+          updateModeButtons();
+          renderTable();
+        });
+        document.getElementById('btn-mode-all').addEventListener('click', function () {
+          state.mode = 'all';
+          updateModeButtons();
+          renderTable();
+        });
+        document.getElementById('search-box').addEventListener('input', function (e) {
+          state.query = e.target.value;
+          renderTable();
+        });
+        document.getElementById('btn-close-modal').addEventListener('click', closeLightbox);
+        document.getElementById('img-modal').addEventListener('click', function (e) {
+          if (e.target === this) {
+            closeLightbox();
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeLightbox();
+          }
+        });
+
+        document.getElementById('btn-copy-template').addEventListener('click', function () {
+          var nextId = state.spec ? computeNextSpecId(state.spec.allRows) : 'SP-035';
+          var rev = state.spec ? state.spec.latestRev : '3.1';
+          var rowCols = [
+            nextId,
+            rev,
+            'SECTION_NAME',
+            'spec_key_name',
+            'Short Spec Title',
+            'Exact locked engineering specification',
+            'image/PROJECT/filename.jpg',
+            'PROJECT.md',
+            getTodayIso(),
+            '0',
+            '',
+            'Replaces SP-XXX (explain why)'
+          ];
+          var tsvLine = rowCols.join('\t');
+          var statusEl = document.getElementById('copy-status');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(tsvLine).then(function () {
+              statusEl.textContent = 'Copied ' + nextId + ' TSV row!';
+            }).catch(function () {
+              statusEl.textContent = 'Next ID: ' + nextId;
+            });
+          } else {
+            statusEl.textContent = 'Next ID: ' + nextId;
+          }
+        });
+
+        document.getElementById('tsv-file-input').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) {
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function (evt) {
+            var table2D = window.SystemSpec.parseTSVTo2D(String(evt.target.result || ''));
+            hydrateExplorer(window.SystemSpec.buildIndex(table2D));
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      bindControls();
+
+      window.SystemSpec.load('SYSTEM_SPEC.tsv')
+        .then(hydrateExplorer)
+        .catch(function (err) {
+          var box = document.getElementById('offline-fallback');
+          document.getElementById('offline-msg').textContent =
+            'Direct fetch() of SYSTEM_SPEC.tsv was blocked by browser file:// security (' + err.message + '). Use GitHub Pages / local HTTP server, or pick SYSTEM_SPEC.tsv below:';
+          box.style.display = 'block';
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -18,9 +18,10 @@
 </head>
 <body>
   <div class="page-wrap">
+    <div id="ssot-banner"></div>
     <div class="w3-center" style="margin: 6px 0 12px 0;">
-      <div style="font-size: 26px; font-weight: 300;">Simplified Application Diagram (v3.1 Final — 7-Channel / 4-Amp)</div>
-      <div style="font-size: 13px; color: #94a3b8;">DIY 7-Ch Active Amp &bull; ESP32-S3 (Master) + WROOM-32 (Slave) &bull; 3&times; PCM5102A + GPIO 25 Sub &bull; 3&times; XH-M562 + 1&times; TPA3118 PBTL &bull; 10k/2.2k Pads &bull; Sealed 3-Tier Stack</div>
+      <div style="font-size: 26px; font-weight: 300;" data-spec-title="project_title">Simplified Application Diagram (v3.1 Final — 7-Channel / 4-Amp)</div>
+      <div style="font-size: 13px; color: #94a3b8;" data-spec-value="project_title">DIY 7-Ch Active Amp &bull; ESP32-S3 (Master) + WROOM-32 (Slave) &bull; 3&times; PCM5102A + GPIO 25 Sub &bull; 3&times; XH-M562 + 1&times; TPA3118 PBTL &bull; 10k/2.2k Pads &bull; Sealed 3-Tier Stack</div>
     </div>
 
     <div class="diagram-card">
@@ -312,5 +313,6 @@ function drawNotes() {
   drawNotes();
 })();
 </script>
+<script src="js/system_spec_loader.js"></script>
 </body>
 </html>
