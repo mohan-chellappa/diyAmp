@@ -199,6 +199,20 @@
       color: #cbd5e1;
       line-height: 1.5;
     }
+    .spec-val-list {
+      margin: 4px 0 0 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+    .spec-val-list li {
+      margin-bottom: 3px;
+    }
+    .spec-val-lbl {
+      color: #e2e8f0;
+      font-weight: 700;
+    }
     .thumb-img {
       width: 96px;
       height: 64px;
@@ -636,10 +650,29 @@
           el('span', { className: 'sec-tag', text: row[COL.SECTION] }, tdSec);
           el('span', { className: 'key-code', text: row[COL.SPEC_KEY] }, tdSec);
 
-          // Col 3: Title & Value
+          // Col 3: Title & Value (renders ' | ' delimited specs as crisp bulleted rows)
           var tdVal = el('td', {}, tr);
           el('div', { className: 'spec-title-txt', text: row[COL.TITLE] }, tdVal);
-          el('div', { className: 'spec-val-txt', text: row[COL.VALUE] }, tdVal);
+          var rawVal = row[COL.VALUE] || '';
+          if (rawVal.indexOf(' | ') !== -1) {
+            var ul = el('ul', { className: 'spec-val-list' }, tdVal);
+            rawVal.split(' | ').forEach(function (part) {
+              var trimmed = part.trim();
+              if (!trimmed) {
+                return;
+              }
+              var li = el('li', {}, ul);
+              var colonIdx = trimmed.indexOf(': ');
+              if (colonIdx > 0 && colonIdx <= 28) {
+                el('span', { className: 'spec-val-lbl', text: trimmed.slice(0, colonIdx + 1) + ' ' }, li);
+                li.appendChild(document.createTextNode(trimmed.slice(colonIdx + 2)));
+              } else {
+                li.textContent = trimmed;
+              }
+            });
+          } else {
+            el('div', { className: 'spec-val-txt', text: rawVal }, tdVal);
+          }
 
           // Col 4: Image Thumbnail
           var tdImg = el('td', {}, tr);
