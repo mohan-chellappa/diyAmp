@@ -575,6 +575,37 @@
           return hay.indexOf(q) !== -1;
         });
 
+        var TIER_ORDER = {
+          tier_3_top: 1,
+          tier_2_middle: 2,
+          tier_1_bottom: 3
+        };
+
+        var firstTierIdx = -1;
+        for (var t = 0; t < filtered.length; t++) {
+          if (filtered[t][COL.SECTION] === 'TIERS') {
+            firstTierIdx = t;
+            break;
+          }
+        }
+
+        if (firstTierIdx !== -1) {
+          var indexed = filtered.map(function (row, idx) {
+            var orderKey = idx;
+            if (row[COL.SECTION] === 'TIERS') {
+              var rank = TIER_ORDER[row[COL.SPEC_KEY]] || 9;
+              orderKey = firstTierIdx + (rank * 0.01) + (idx * 0.00001);
+            }
+            return { row: row, orderKey: orderKey };
+          });
+          indexed.sort(function (a, b) {
+            return a.orderKey - b.orderKey;
+          });
+          filtered = indexed.map(function (item) {
+            return item.row;
+          });
+        }
+
         document.getElementById('row-count').textContent =
           'Showing ' + filtered.length + ' of ' + sourceRows.length + ' rows (Section: ' + state.section + ')';
 
