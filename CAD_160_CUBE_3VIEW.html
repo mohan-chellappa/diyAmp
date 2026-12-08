@@ -390,20 +390,25 @@
     // --- TIER 1 COMPONENTS (Bottom) ---
     if (showT1) {
       var op1 = state.topTier === "XRAY" ? 0.45 : 1.0;
-      // PCM1808 near rear-left (X=16..40, Y_rear=23..45)
-      drawCompBox(g, ix(16), iy(23), 24 * S, 22 * S, "#10b981", "#10b981", "PCM1808", "24x22", op1);
-      // VHM-314 BT at front-left (X=8..38, Y_rear=106..136)
-      drawCompBox(g, ix(8), iy(106), 30 * S, 30 * S, "#10b981", "#10b981", "VHM-314 BT", "30x30 [ANT]", op1);
-      // B0505S (X=43..55, Y_rear=118..128)
-      drawCompBox(g, ix(43), iy(118), 12 * S, 10 * S, "#f59e0b", "#f59e0b", "B05", null, op1);
+      // Salvaged JL V09 5V BT/USB/IR Panel (107 x 22 mm) mounted FLUSH in LEFT 10mm wood wall!
+      // Spans Y_rear = 16..123 (107mm long), X = -10..12 (recessed through left wall, protrudes 12mm inside)
+      el("rect", {
+        x: ox, y: iy(16), width: 22 * S, height: 107 * S,
+        fill: "#38bdf8", "fill-opacity": 0.25, stroke: "#38bdf8", "stroke-width": 1.6, rx: 2, opacity: op1
+      }, g);
+      txt(ox + 11 * S, iy(69.5), "JL V09 BT/USB/IR (107x25x22)", { size: 8.5, fill: "#38bdf8", weight: "700", rotate: -90 }, g);
+      // PCM1808 near rear-left (X=24..48, Y_rear=23..45 — 12mm clear of JL V09!)
+      drawCompBox(g, ix(24), iy(23), 24 * S, 22 * S, "#10b981", "#10b981", "PCM1808", "24x22", op1);
+      // B0505S-1WR3 right next to JL V09 Red/Black 5V wires (X=24..36, Y_rear=70..80)
+      drawCompBox(g, ix(24), iy(70), 12 * S, 10 * S, "#f59e0b", "#f59e0b", "B05", null, op1);
       // ESP32-S3-Pico (X=63..84, Y_rear=85..136)
       drawCompBox(g, ix(63), iy(85), 21 * S, 51 * S, "#10b981", "#10b981", "S3-Pico", "21x51", op1);
       // ESP32-WROOM-32 (X=96..124, Y_rear=84.5..136)
       drawCompBox(g, ix(96), iy(84.5), 28 * S, 51.5 * S, "#10b981", "#10b981", "WROOM-32", "28x51.5", op1);
       // Antenna callout bars on front edge
       if (state.topTier === "T1") {
-        el("line", { x1: ix(8), y1: iy(136), x2: ix(124), y2: iy(136), stroke: "#10b981", "stroke-width": 2.5, "stroke-dasharray": "4,3" }, g);
-        txt(ix(70), iy(129), "ALL 2.4GHz ANTENNAS FACE FRONT WOOD", { size: 8.5, fill: "#10b981", weight: "700" }, g);
+        el("line", { x1: ix(60), y1: iy(136), x2: ix(124), y2: iy(136), stroke: "#10b981", "stroke-width": 2.5, "stroke-dasharray": "4,3" }, g);
+        txt(ix(92), iy(129), "ESP ANTENNAS -> FRONT WOOD", { size: 8, fill: "#10b981", weight: "700" }, g);
       }
     }
 
@@ -850,7 +855,7 @@
       { color: "#cbd5e1", text: "120x50x22mm Flush Top Alu Heatsink + EMI Shield" },
       { color: "#2563eb", text: "Tier 3: 4x Inline Amps (3x XH-M562 + TPA3118)" },
       { color: "#9333ea", text: "Tier 2: 3x PCM5102A 32-Bit DACs" },
-      { color: "#10b981", text: "Tier 1: S3-Pico + WROOM-32 + PCM1808 + VHM-314" },
+      { color: "#10b981", text: "Tier 1: S3-Pico + WROOM-32 + PCM1808 + JL V09 BT/USB/IR (Left Wall) + B0505S" },
       { color: "#f59e0b", text: "24V Power Bus (GX16 + WAGO + 4700µF + XL4015)" }
     ];
     items.forEach(function (it) {
@@ -871,8 +876,8 @@
         body: "Amps sit on 12mm standoffs. 10x10x16mm Alu/Cu riser blocks (+ HY510 paste) clear the 8mm tall inductors and meet the 120x50x22mm flush top heatsink at Z=138..160mm. Bolt heatsink to Tier 3 standoffs so the wooden hood lifts off freely."
       },
       {
-        title: "Zero-Interference Rear Bulkhead",
-        body: "4mm Polycarbonate plate recessed 6mm into rear wood frame. Top rows (Z=122 & Z=104): 14x Ø8mm binding posts (18mm pitch) directly behind Amp 1-4. Middle (Z=68): GX16 + Fuse + KCD4 into empty rear half of T2. Bottom (Z=22): AUX + USB-C."
+        title: "Zero-Interference Rear Bulkhead & JL V09 Side Mount",
+        body: "4mm Polycarbonate rear plate recessed 6mm: Top (Z=122/104) 14x Ø8mm binding posts, Mid (Z=68) GX16+Fuse+KCD4, Bot (Z=22) AUX+USB-C. Salvaged JL V09 5V BT/USB/IR (107x25x22mm) screws flush into Tier 1 Left wood wall via B0505S-1WR3 (Red=+5V, Blk=GND; Blue=LO, Org=RO, Yel=AG -> PCM1808 — never tie Blk GND & Yel AG!)."
       }
     ];
     notes.forEach(function (n) {

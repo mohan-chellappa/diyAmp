@@ -189,17 +189,28 @@
 
 ---
 
-### 4.3 PCM1808 24-Bit Stereo ADC (AUX Input)
+### 4.3 PCM1808 24-Bit Stereo ADC + Isolated `JL V09` 5V BT/USB/IR & AUX Input
 
-| PCM1808 ADC Board | AMS1117 3.3V Module |
-| :---: | :---: |
-| ![PCM1808 ADC](file:///d:/Documents/DIY%20Amp/image/PROJECT/1791122464907.png) | ![AMS1117 Module](file:///d:/Documents/DIY%20Amp/image/PROJECT/1791221023178.png) |
+| PCM1808 ADC Board | B0505S-1WR3 Isolated 5V | AMS1117 3.3V Module |
+| :---: | :---: | :---: |
+| ![PCM1808 ADC](file:///d:/Documents/DIY%20Amp/image/PROJECT/1791122464907.png) | ![B0505S-1WR3](file:///d:/Documents/DIY%20Amp/image/K-CUT_B0505S-1WR3_DC-DC_5_to_5V_Isolated_Power_Module.jpg) | ![AMS1117 Module](file:///d:/Documents/DIY%20Amp/image/PROJECT/1791221023178.png) |
 
-* **Input:** CentIoT PJ392A-1 3.5mm Stereo Jack:
-  * Tip &rarr; `LIN` (Left Audio Input)
-  * Ring &rarr; `RIN` (Right Audio Input)
-  * Sleeve &rarr; `GND` (Audio Ground)
-* **Output:** Converts analog AUX signals to 24-bit 96kHz digital I2S stream connected to ESP32-S3 I2S Data In (`DIN`), sharing `BCK` and `LRC` clocks.
+* **Primary Wireless/Multi-Mode Input — Salvaged `JL V09` 5V BT/USB/IR Decoder (from Balaji Jhankar Model 1020; alt spare: `VHM-314`):**
+  * **Power Isolation (`B0505S-1WR3` 1W 5V-to-5V):**
+    * `B0505S Pin 1` (`GND In`) & `Pin 2` (`+5V In`) &larr; XL4015 5.00V rail
+    * `B0505S Pin 3` (`ISO GND Out`) &rarr; `JL V09` Red JST Pin 1 (**Black `GND`**)
+    * `B0505S Pin 4` (`ISO +5V Out`) &rarr; `JL V09` Red JST Pin 2 (**Red `5V`**)
+  * **Audio Out (White 4-Pin JST &rarr; `PCM1808`):**
+    * White Pin 4 (**Blue `LO`**) &rarr; `PCM1808` `VINL`
+    * White Pin 2 (**Orange `RO`**) &rarr; `PCM1808` `VINR`
+    * White Pin 3 (**Yellow `AG`**) &rarr; `PCM1808` `GND` *(⚠️ **NEVER tie Black power `GND` and Yellow `AG` together** — keeps galvanic isolation intact!)*
+    * Front Soldered Pad (**Yellow `ANT`**) &rarr; FM Antenna (snip short & cap with heat-shrink)
+  * **Mounting:** Keep black bezel with 2 screw ears; mount flush into **Tier 1 Left wooden side wall** (optional dark smoked acrylic over LED window, or snip 7-pin LED bar if display whine/heat appears while keeping 3-pin IR receiver untouched).
+* **Wired AUX Input (CentIoT PJ392A-1 3.5mm Stereo Jack):**
+  * Tip &rarr; `VINL` (Left Audio Input), Ring &rarr; `VINR` (Right Audio Input), Sleeve &rarr; `GND` (mixed via 4× 10kΩ resistors or DPDT switch).
+* **Digital I2S Output (`PCM1808` Slave Mode, `MD0=0, MD1=0`):**
+  * `BCK` &larr; Pico `GPIO 15`, `LRC` &larr; Pico `GPIO 16`, `SCKI` (`MCLK`) &larr; Pico `GPIO 2`, `OUT` &rarr; Pico `GPIO 4` + Slave WROOM `D35`.
+  * Full verified schematic: [BT_RECEIVER_PCM1808.md](file:///d:/Documents/DIY%20Amp/BT_RECEIVER_PCM1808.md).
 
 ---
 

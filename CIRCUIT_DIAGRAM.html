@@ -1061,53 +1061,108 @@
       </div>
 
       <!-- ===================================================================== -->
-      <!-- SECTION 4: PCM1808 ADC STEREO ANALOG AUX INPUT STAGE                  -->
+      <!-- SECTION 4: BT (JL V09 + B0505S) & AUX -> PCM1808 STEREO ADC STAGE     -->
       <!-- ===================================================================== -->
       <div class="circuit-subsystem" id="sec-c-adc">
         <div class="subsystem-header">
-          <span style="color: #eab308;"><i class="fa fa-headphones w3-margin-right"></i>CIRCUIT 4: 3.5mm STEREO AUX IN &amp; PCM1808 24-BIT STEREO ADC STAGE</span>
-          <span class="w3-tag w3-round w3-amber" style="font-size: 10px;">ANALOG LINE INPUT</span>
+          <span style="color: #eab308;"><i class="fa fa-headphones w3-margin-right"></i>CIRCUIT 4: ISOLATED BT/USB/IR (JL V09 + B0505S-1WR3) + 3.5mm AUX &rarr; PCM1808 24-BIT ADC</span>
+          <span class="w3-tag w3-round w3-amber" style="font-size: 10px;">ISOLATED ANALOG INPUT</span>
         </div>
 
         <div class="w3-row-padding">
           <div class="w3-col l2 m3 s12" style="text-align: center; margin-bottom: 8px;">
-            <img src="./image/PROJECT/1791122464907.png" alt="PCM1808 ADC" class="hw-thumb" style="max-height: 70px;">
+            <img src="./image/PROJECT/1791122464907.png" alt="PCM1808 ADC" class="hw-thumb" style="max-height: 64px;">
             <div style="font-size: 10px; font-weight: bold; color: #eab308; margin-top: 4px;">PCM1808 24-Bit ADC</div>
             <div style="font-size: 9px; color: #94a3b8;">105dB SNR &bull; Single-Ended In</div>
+            <div style="margin-top: 6px; padding: 5px; background: #0f172a; border: 1px solid #334155; border-radius: 4px; font-size: 9px; text-align: left; color: #cbd5e1;">
+              <div style="color:#f59e0b; font-weight:bold;">JL V09 Wire Map:</div>
+              <div><span style="color:#ef4444;">Red</span>: +5V (B0505S P4)</div>
+              <div><span style="color:#94a3b8;">Blk</span>: GND (B0505S P3)</div>
+              <div><span style="color:#38bdf8;">Blue</span>: LO &rarr; VINL</div>
+              <div><span style="color:#facc15;">Yel</span>: AG &rarr; ADC GND</div>
+              <div><span style="color:#fb923c;">Org</span>: RO &rarr; VINR</div>
+              <div style="color:#f43f5e; margin-top:2px;">*Never tie Blk GND &amp; Yel AG!</div>
+            </div>
           </div>
 
           <div class="w3-col l10 m9 s12">
-            <!-- SVG Schematic of ADC Stage -->
-            <svg class="schematic-svg" viewBox="0 0 950 130">
-              <!-- 3.5mm TRS Stereo Jack -->
-              <rect x="20" y="20" width="130" height="90" fill="#1e293b" stroke="#eab308" stroke-width="1.5" rx="4"/>
-              <text x="85" y="40" class="sym-text" text-anchor="middle" fill="#facc15">3.5mm STEREO AUX</text>
-              <text x="85" y="54" class="sym-val" text-anchor="middle">CentIoT PJ392A-1 Gold</text>
-              <text x="35" y="75" font-size="9" fill="#10b981">Tip: Left Audio</text>
-              <text x="35" y="90" font-size="9" fill="#ec4899">Ring: Right Audio</text>
-              <text x="35" y="103" font-size="9" fill="#38bdf8">Sleeve: Audio GND</text>
+            <!-- SVG Schematic of Isolated BT + AUX -> PCM1808 ADC Stage -->
+            <svg class="schematic-svg" viewBox="0 0 980 245">
+              <!-- XL4015 5V Feed -> B0505S-1WR3 Isolated DC-DC -->
+              <rect x="10" y="12" width="150" height="84" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" rx="4"/>
+              <text x="85" y="29" class="sym-text" text-anchor="middle" fill="#fbbf24">B0505S-1WR3 ISO</text>
+              <text x="85" y="42" class="sym-val" text-anchor="middle">1W 1kV 5V-to-5V DC-DC</text>
+              <text x="18" y="60" font-size="8.5" fill="#94a3b8">P1: 5V GND In</text>
+              <text x="18" y="74" font-size="8.5" fill="#f97316">P2: +5V In (XL4015)</text>
+              <text x="98" y="60" font-size="8.5" fill="#94a3b8">P3: ISO GND</text>
+              <text x="98" y="74" font-size="8.5" fill="#ef4444">P4: ISO +5V</text>
+              <line x1="85" y1="48" x2="85" y2="90" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 2"/>
 
-              <!-- Lines to ADC -->
-              <line x1="150" y1="72" x2="250" y2="72" class="wire-line wire-sig-audio"/>
-              <line x1="150" y1="87" x2="250" y2="87" stroke="#ec4899" stroke-width="2.5"/>
-              <line x1="150" y1="100" x2="250" y2="100" class="wire-line wire-pwr-gnd"/>
+              <!-- Isolated Power Wires (Red +5V, Black GND) to JL V09 -->
+              <line x1="160" y1="57" x2="215" y2="57" stroke="#94a3b8" stroke-width="2.2"/>
+              <text x="187" y="52" font-size="8" fill="#cbd5e1" text-anchor="middle">Black</text>
+              <line x1="160" y1="71" x2="215" y2="71" stroke="#ef4444" stroke-width="2.2"/>
+              <text x="187" y="82" font-size="8" fill="#ef4444" text-anchor="middle">Red (+5V)</text>
+
+              <!-- JL V09 5V BT/USB/IR Salvaged Decoder -->
+              <rect x="215" y="10" width="215" height="110" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" rx="4"/>
+              <text x="322" y="27" class="sym-text" text-anchor="middle" fill="#38bdf8">JL V09 5V BT/USB/IR</text>
+              <text x="322" y="40" class="sym-val" text-anchor="middle">Salvaged (Balaji 1020) &bull; Alt: VHM-314</text>
+              <text x="223" y="59" font-size="8.5" fill="#94a3b8">Red P1: GND (Blk)</text>
+              <text x="223" y="73" font-size="8.5" fill="#ef4444">Red P2: +5V (Red)</text>
+              <text x="223" y="90" font-size="8" fill="#94a3b8">Front ANT (Yel): Cap/NC</text>
+              <text x="223" y="104" font-size="8" fill="#facc15">7-Pin LED: Opt. disable</text>
+              <text x="342" y="59" font-size="8.5" fill="#38bdf8">W-P4 LO (Blue)</text>
+              <text x="342" y="75" font-size="8.5" fill="#fb923c">W-P2 RO (Org)</text>
+              <text x="342" y="91" font-size="8.5" fill="#facc15">W-P3 AG (Yel)</text>
+
+              <!-- 3.5mm TRS Stereo AUX Jack (Bottom-Left) -->
+              <rect x="10" y="138" width="150" height="92" fill="#1e293b" stroke="#eab308" stroke-width="1.5" rx="4"/>
+              <text x="85" y="156" class="sym-text" text-anchor="middle" fill="#facc15">3.5mm STEREO AUX</text>
+              <text x="85" y="170" class="sym-val" text-anchor="middle">CentIoT PJ392A-1 Gold</text>
+              <text x="22" y="190" font-size="8.5" fill="#10b981">Tip: Left Audio</text>
+              <text x="22" y="205" font-size="8.5" fill="#ec4899">Ring: Right Audio</text>
+              <text x="22" y="220" font-size="8.5" fill="#38bdf8">Sleeve: Audio GND</text>
+
+              <!-- Passive Mix / Switch Node (10kΩ or DPDT) -->
+              <rect x="215" y="146" width="215" height="76" fill="#0f172a" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2" rx="4"/>
+              <text x="322" y="165" font-size="9.5" font-weight="bold" fill="#fbbf24" text-anchor="middle">INPUT SELECT / PASSIVE MIX</text>
+              <text x="322" y="180" font-size="8.5" fill="#cbd5e1" text-anchor="middle">4&times; 10k&Omega; Resistors (In Hand) OR DPDT Switch</text>
+              <text x="322" y="195" font-size="8" fill="#94a3b8" text-anchor="middle">Routes BT (Blue/Org/Yel-AG) or AUX (L/R/G)</text>
+              <text x="322" y="209" font-size="8" fill="#f43f5e" text-anchor="middle">2N2222 GPIO Gate can power off B0505S in AUX mode</text>
+
+              <!-- Wires from JL V09 (LO/RO/AG) and AUX to PCM1808 -->
+              <polyline points="430,56 465,56 465,92 505,92" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+              <polyline points="430,72 458,72 458,110 505,110" fill="none" stroke="#fb923c" stroke-width="2.2"/>
+              <polyline points="430,88 450,88 450,128 505,128" fill="none" stroke="#facc15" stroke-width="2.2"/>
+              <text x="485" y="85" font-size="8" fill="#38bdf8" text-anchor="middle">LO/L</text>
+              <text x="485" y="104" font-size="8" fill="#fb923c" text-anchor="middle">RO/R</text>
+              <text x="485" y="122" font-size="8" fill="#facc15" text-anchor="middle">AG/G</text>
+
+              <line x1="160" y1="186" x2="215" y2="186" stroke="#10b981" stroke-width="1.8"/>
+              <line x1="160" y1="201" x2="215" y2="201" stroke="#ec4899" stroke-width="1.8"/>
+              <line x1="160" y1="215" x2="215" y2="215" stroke="#38bdf8" stroke-width="1.8"/>
+              <polyline points="430,182 475,182 475,128 505,128" fill="none" stroke="#10b981" stroke-width="1.6" stroke-dasharray="3 2"/>
 
               <!-- PCM1808 ADC Box -->
-              <rect x="250" y="15" width="280" height="100" fill="#1e293b" stroke="#059669" stroke-width="2" rx="4"/>
-              <text x="390" y="35" class="sym-text" text-anchor="middle" fill="#34d399">PCM1808 24-BIT STEREO ADC</text>
-              <text x="390" y="48" class="sym-val" text-anchor="middle">Delta-Sigma Modulator (96kHz / 24-Bit)</text>
-              <text x="265" y="70" font-size="9" fill="#10b981">LIN (Left Analog In)</text>
-              <text x="265" y="86" font-size="9" fill="#ec4899">RIN (Right Analog In)</text>
-              <text x="265" y="102" font-size="9" fill="#38bdf8">GND / AGND</text>
+              <rect x="505" y="38" width="265" height="128" fill="#1e293b" stroke="#059669" stroke-width="2" rx="4"/>
+              <text x="637" y="57" class="sym-text" text-anchor="middle" fill="#34d399">PCM1808 24-BIT STEREO ADC</text>
+              <text x="637" y="70" class="sym-val" text-anchor="middle">Slave Mode (MD0=0, MD1=0) &bull; 96kHz/24-Bit</text>
+              <text x="515" y="95" font-size="9" fill="#38bdf8">VINL (Left Analog In)</text>
+              <text x="515" y="113" font-size="9" fill="#fb923c">VINR (Right Analog In)</text>
+              <text x="515" y="131" font-size="9" fill="#facc15">GND (Audio AG Only)</text>
+              <text x="515" y="150" font-size="8.5" fill="#94a3b8">VCC: 5V | VDD: 3.3V</text>
 
               <!-- Clock & Data connections to ESP32 -->
-              <text x="430" y="70" font-size="9" fill="#38bdf8">BCK: &larr; ESP32 GPIO 15</text>
-              <text x="430" y="86" font-size="9" fill="#06b6d4">LRCK: &larr; ESP32 GPIO 16</text>
-              <text x="430" y="102" font-size="9" fill="#a855f7" font-weight="bold">DOUT: &rarr; Pico GPIO 4 + Slave D35</text>
+              <text x="642" y="95" font-size="8.5" fill="#38bdf8">BCK: &larr; Pico GPIO 15</text>
+              <text x="642" y="111" font-size="8.5" fill="#06b6d4">LRC: &larr; Pico GPIO 16</text>
+              <text x="642" y="127" font-size="8.5" fill="#f97316">SCKI: &larr; Pico GPIO 2</text>
+              <text x="642" y="145" font-size="8.5" fill="#a855f7" font-weight="bold">OUT: &rarr; Pico 4 + Slave D35</text>
 
-              <line x1="530" y1="98" x2="680" y2="98" class="wire-line wire-sig-i2s"/>
-              <circle cx="680" cy="98" r="4" fill="#a855f7"/>
-              <text x="690" y="102" class="sym-text" fill="#a855f7">&rarr; DIGITAL AUDIO STREAM INTO ESP32-S3 + SLAVE</text>
+              <line x1="770" y1="142" x2="835" y2="142" class="wire-line wire-sig-i2s"/>
+              <circle cx="835" cy="142" r="4" fill="#a855f7"/>
+              <text x="845" y="136" class="sym-text" fill="#a855f7">I2S DIGITAL STREAM</text>
+              <text x="845" y="150" font-size="9" fill="#cbd5e1">&rarr; ESP32-S3 + WROOM</text>
             </svg>
           </div>
         </div>
@@ -1118,8 +1173,8 @@
     <!-- Drawing Footer -->
     <div style="border-top: 1px solid #374151; padding-top: 10px; margin-top: 16px; font-size: 11px; color: #9ca3af; display: flex; justify-content: space-between; align-items: center;">
       <div>
-        <strong>CIRCUIT SCHEMATIC REFERENCE:</strong> DIY 5.1 Fanless Cube (Copper Chimney V2) &bull; 
-        <strong>CHIPS:</strong> 3&times; TPA3116D2, 3&times; PCM5102A, 1&times; PCM1808, 1&times; ESP32-S3-Pico, 1&times; ESP32-WROOM-32, 1&times; XL4015
+        <strong>CIRCUIT SCHEMATIC REFERENCE:</strong> DIY 7-Ch / 160mm Cube Amplifier &bull; 
+        <strong>CHIPS:</strong> 3&times; TPA3116D2, 1&times; TPA3118 PBTL, 3&times; PCM5102A, 1&times; PCM1808, 1&times; JL V09 BT/USB/IR, 1&times; B0505S-1WR3, 1&times; ESP32-S3-Pico, 1&times; ESP32-WROOM-32, 1&times; XL4015
       </div>
       <div>
         Compatible with Screen Inspection, Tablet HMI &amp; High-Contrast Physical Printing

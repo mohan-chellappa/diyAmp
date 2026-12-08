@@ -45,7 +45,7 @@
 var BLOCKS = [
   // Left: Inputs & Pre-Amp Source Selection
   [20,  30,  150,  44, '#94a3b8', '#1e293b', 'AUX jack', 'line-level analog in', '', '', false],
-  [20,  88,  150,  44, '#94a3b8', '#1e293b', 'VHM-314 BT', 'isolated 5 V (B0505S)', '', '', false],
+  [20,  88,  150,  44, '#38bdf8', '#082f49', 'JL V09 BT/USB/IR', 'B0505S Iso 5V (Alt: VHM-314)', '', '', false],
   [20,  146, 150,  50, '#f59e0b', '#451a03', 'Source select', 'switched jack / switch', '', '', true],
   [20,  215, 150,  85, '#f59e0b', '#422006', 'PCM1808 ADC', 'slave mode (set MD0/MD1)', 'SCKI <- MCLK', 'BCK/LRCK <- Pico', true],
   [20,  340, 150,  85, '#38bdf8', '#082f49', '4.3B Touch HMI', 'volume / mute / EQ /', 'delay sliders', 'ESP-NOW radio', false],
@@ -162,7 +162,7 @@ var LEGEND = [
 
 var CONNECTIONS = [
   ['Subsystem', 'Source Output', 'Destination Input', 'Description & Signal Type'],
-  ['Analog In', 'AUX Jack / VHM-314 BT', 'Source select switch', 'Stereo line-level input (BT power isolated with B0505S)'],
+  ['Analog In', 'AUX Jack / JL V09 BT (Alt: VHM-314)', 'Source select / PCM1808', 'JL V09 5V BT/USB/IR isolated via B0505S-1WR3 (Red=+5V, Blk=GND; Blue=LO, Org=RO, Yel=AG -> PCM1808 — never tie Blk & Yel!)'],
   ['ADC Conversion', 'Source select', 'PCM1808 ADC', 'Stereo ADC in slave mode (MD0/MD1 set), clocks from Pico'],
   ['I2S Clocks', 'Pico GPIO 15 & 16', 'ADC, 3× DACs, Slave', 'Shared clock bus with 33-100Ω series damping resistor (R)'],
   ['MCLK Clock', 'Pico GPIO 2', 'PCM1808 SCKI', '256×fs master clock to ADC (avoids strapping pin GPIO 0)'],
@@ -179,6 +179,7 @@ var NOTES = [
   'Surround path: raw ADC -> WROOM -> DAC #3. It adds a small fixed offset vs the mains (a few ms); absorb it in the surround delay setting.',
   'Settings flow: HMI -> Pico (ESP-NOW) -> UART -> WROOM. Both boards keep settings in flash and ramp volume over 20-50 ms.',
   'Clock wiring: star topology, 33-100 Ω series resistor (R) at the Pico, short wires. Common GND; 24 V to amps; 5 V buck to Pico, WROOM, DACs, ADC (ferrite + cap on DAC/ADC feed).',
+  'BT Isolation Rule (JL V09 / VHM-314): Power ONLY via B0505S-1WR3 (P3 Iso GND -> Black, P4 Iso +5V -> Red). Audio ONLY via Blue (LO->VINL), Orange (RO->VINR), Yellow (AG->PCM1808 GND). Never tie Black power GND to Yellow AG!',
   'Surround Hybrid: Silver Dome (4Ω/8Ω) absorbs amplifier load and delivers clear vocal/movie ambiance; Piezo disc in direct parallel provides effortless >7kHz flowing cymbal shimmer without resistors or crossover boards!'
 ];
 
