@@ -316,7 +316,7 @@
           SYSTEM_SPEC.tsv &bull; Single Source of Truth Explorer
         </h2>
         <div style="font-size: 13px; color: #94a3b8; margin-top: 4px;">
-          Append-Only, Soft-Delete Master Registry &bull; Mirrors <code>system_spec_schema.sql</code> (MySQL 8.2) &bull; Drives All Live Workbench Diagrams
+          Relational Append-Only TSV Table &bull; PK <code>spec_id</code> &bull; Unique Active <code>spec_key</code> &bull; FK <code>replaced_by</code> Soft-Delete Lineage &bull; <span id="integrity-badge" class="badge-active" style="vertical-align: middle;">CHECKING...</span>
         </div>
       </div>
       <div class="w3-col l6 m12 w3-right-align" style="margin-top: 8px;">
@@ -663,6 +663,18 @@
         document.getElementById('kpi-retired').textContent = String(spec.retiredRows.length);
         document.getElementById('kpi-rev').textContent = 'Rev ' + spec.latestRev;
         document.getElementById('kpi-updated').textContent = spec.latestDate || '--';
+        var badge = document.getElementById('integrity-badge');
+        if (badge) {
+          if (spec.integrityErrors && spec.integrityErrors.length > 0) {
+            badge.className = 'badge-retired';
+            badge.textContent = 'SQL CONSTRAINT ERROR (' + spec.integrityErrors.length + ')';
+            badge.setAttribute('title', spec.integrityErrors.join('\n'));
+          } else {
+            badge.className = 'badge-active';
+            badge.textContent = 'PK / UK / FK OK';
+            badge.setAttribute('title', 'Primary key spec_id unique, active spec_key unique, all replaced_by foreign keys valid');
+          }
+        }
         updateModeButtons();
         renderSectionPills();
         renderTable();

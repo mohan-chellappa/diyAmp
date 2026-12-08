@@ -71,19 +71,41 @@
     var latestRev = '';
     var latestDate = '';
 
+    var integrityErrors = [];
+    var seenIds = {};
+    var seenActiveKeys = {};
+
     allRows.forEach(function (row) {
       var id = row[COL.SPEC_ID];
       var rev = row[COL.REV];
       var section = row[COL.SECTION];
       var key = row[COL.SPEC_KEY];
       var updated = row[COL.UPDATED_AT];
-      var isDel = row[COL.IS_DELETED] === '1';
+      var delFlag = row[COL.IS_DELETED];
+      var isDel = delFlag === '1';
+
+      if (!id) {
+        integrityErrors.push('Missing PRIMARY KEY spec_id');
+      } else if (seenIds[id]) {
+        integrityErrors.push('Duplicate PRIMARY KEY: ' + id);
+      } else {
+        seenIds[id] = true;
+      }
+
+      if (delFlag !== '0' && delFlag !== '1') {
+        integrityErrors.push(id + ': invalid is_deleted flag (' + delFlag + ')');
+      }
 
       byId[id] = row;
 
       if (isDel) {
         retiredRows.push(row);
       } else {
+        if (seenActiveKeys[key]) {
+          integrityErrors.push('Duplicate ACTIVE spec_key: ' + key + ' (' + seenActiveKeys[key] + ', ' + id + ')');
+        } else {
+          seenActiveKeys[key] = id;
+        }
         activeRows.push(row);
         byKey[key] = row;
         if (!bySection[section]) {
@@ -99,6 +121,13 @@
       }
     });
 
+    retiredRows.forEach(function (row) {
+      var rep = row[COL.REPLACED_BY];
+      if (rep && !byId[rep]) {
+        integrityErrors.push(row[COL.SPEC_ID] + ': broken FK replaced_by -> ' + rep);
+      }
+    });
+
     return {
       COL: COL,
       headers: headers,
@@ -109,7 +138,8 @@
       byId: byId,
       bySection: bySection,
       latestRev: latestRev || '3.1',
-      latestDate: latestDate || ''
+      latestDate: latestDate || '',
+      integrityErrors: integrityErrors
     };
   }
 
