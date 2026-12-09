@@ -318,6 +318,73 @@
       color: #fde68a;
       font-size: 13px;
     }
+    .sync-bar {
+      display: none;
+      background: #071e1a;
+      border: 1px solid #10b981;
+      border-left: 4px solid #34d399;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .sync-bar.visible {
+      display: flex;
+    }
+    .row-act-btn {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+      margin: 0 4px 4px 0;
+    }
+    .row-act-btn:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .row-act-retire {
+      color: #fca5a5;
+      border-color: #7f1d1d;
+      background: #2b0f13;
+    }
+    .row-act-retire:hover {
+      background: #7f1d1d;
+      color: #fff;
+    }
+    .form-lbl {
+      display: block;
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .form-inp {
+      background: #060a12;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      width: 100%;
+    }
+    .form-inp:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .form-inp[readonly] {
+      color: #38bdf8;
+      background: #0b1322;
+      font-family: Consolas, Menlo, monospace;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -334,11 +401,26 @@
         </div>
       </div>
       <div class="w3-col l6 m12 w3-right-align" style="margin-top: 8px;">
+        <span id="vault-status-indicator" style="display: none; font-size: 11.5px; margin-right: 8px; vertical-align: middle;">
+          <span style="color: #4ade80;">Cloud Sync Ready</span>
+          <button type="button" id="btn-forget-token" style="background: none; border: none; color: #f87171; text-decoration: underline; cursor: pointer; font-size: 11px; padding: 0 4px;">(Forget)</button>
+        </span>
         <a href="BOM_DATABASE_DASHBOARD.html" class="top-nav-btn">BOM Dashboard</a>
         <a href="SIMPLIFIED_APPLICATION_DIAGRAM_V3_FINAL.html" class="top-nav-btn">App Diagram v3.1</a>
         <a href="WIRING_DIAGRAM.html" class="top-nav-btn">Wiring Diagram</a>
         <a href="AMP_DESIGN_DRAWING.html" class="top-nav-btn">CAD Blueprint</a>
-        <a href="SYSTEM_SPEC.tsv" download="SYSTEM_SPEC.tsv" class="top-nav-btn" style="border-color:#10b981; color:#6ee7b7;">Download TSV</a>
+        <button type="button" id="btn-download-tsv" class="top-nav-btn" style="border-color:#10b981; color:#6ee7b7;">Download TSV</button>
+      </div>
+    </div>
+
+    <!-- Pending Changes Cloud Sync Bar -->
+    <div id="sync-banner" class="sync-bar">
+      <div id="sync-status-text" style="font-size: 13px; font-weight: 600; color: #6ee7b7;"></div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="btn-sync-git" class="top-nav-btn" style="margin:0; background:#059669; color:#fff; border-color:#10b981;">Save to GitHub</button>
+        <button type="button" id="btn-sync-dl" class="top-nav-btn" style="margin:0;">Download TSV</button>
+        <button type="button" id="btn-sync-copy" class="top-nav-btn" style="margin:0;">Copy TSV</button>
+        <button type="button" id="btn-sync-discard" class="top-nav-btn" style="margin:0; color:#fca5a5; border-color:#7f1d1d;">Discard</button>
       </div>
     </div>
 
@@ -385,8 +467,9 @@
         <code>is_deleted = 1</code> and <code>replaced_by = SP-XXX</code>, then append a new row with <code>is_deleted = 0</code>.
         Every live page bound via <code>js/system_spec_loader.js</code> updates automatically.
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button id="btn-copy-template" class="top-nav-btn" style="margin:0; border-color:#38bdf8;">Copy Next Row Template</button>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button id="btn-add-spec" type="button" class="top-nav-btn" style="margin:0; background:#059669; color:#fff; border-color:#10b981;">+ Add New Spec</button>
+        <button id="btn-copy-template" type="button" class="top-nav-btn" style="margin:0; border-color:#38bdf8;">Copy Row Template</button>
         <span id="copy-status" style="font-size:11.5px; color:#34d399;"></span>
       </div>
     </div>
@@ -421,7 +504,8 @@
               <th>Specification Title &amp; Locked Value</th>
               <th style="width: 118px;">Visual Asset</th>
               <th style="width: 190px;">Linked Doc</th>
-              <th style="width: 240px;">Status &amp; Audit Trail</th>
+              <th style="width: 220px;">Status &amp; Audit Trail</th>
+              <th style="width: 135px;">Action</th>
             </tr>
           </thead>
           <tbody id="spec-tbody"></tbody>
@@ -446,6 +530,103 @@
     </div>
   </div>
 
+  <!-- Add / Modify Spec Modal (Enforces Append-Only Soft-Delete) -->
+  <div id="spec-editor-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 720px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:10px; margin-bottom:12px;">
+        <div id="editor-modal-heading" style="font-size:16px; font-weight:700; color:#38bdf8;"></div>
+        <button id="btn-close-editor" class="top-nav-btn" type="button" style="margin:0;">Close (Esc)</button>
+      </div>
+
+      <div id="editor-mode-banner" style="display:none; background:#071e1a; border:1px solid #10b981; border-radius:5px; padding:8px 12px; font-size:12px; color:#6ee7b7; margin-bottom:12px;"></div>
+
+      <form id="spec-editor-form">
+        <div class="w3-row-padding" style="margin: 0 -6px 10px -6px;">
+          <div class="w3-col m3 s6" style="padding: 0 6px 8px 6px;">
+            <label class="form-lbl" for="ed-spec-id">New PK (spec_id)</label>
+            <input id="ed-spec-id" class="form-inp" type="text" readonly>
+          </div>
+          <div class="w3-col m2 s6" style="padding: 0 6px 8px 6px;">
+            <label class="form-lbl" for="ed-rev">Revision *</label>
+            <input id="ed-rev" class="form-inp" type="text" required placeholder="3.3">
+          </div>
+          <div class="w3-col m3 s6" style="padding: 0 6px 8px 6px;">
+            <label class="form-lbl" for="ed-section">Section *</label>
+            <input id="ed-section" class="form-inp" type="text" list="section-datalist" required placeholder="TIERS / POWER">
+            <datalist id="section-datalist"></datalist>
+          </div>
+          <div class="w3-col m4 s6" style="padding: 0 6px 8px 6px;">
+            <label class="form-lbl" for="ed-spec-key">Unique Key (spec_key) *</label>
+            <input id="ed-spec-key" class="form-inp" type="text" required placeholder="e.g. tier_3_top" style="font-family:Consolas,Menlo,monospace;">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+          <label class="form-lbl" for="ed-title">Specification Title *</label>
+          <input id="ed-title" class="form-inp" type="text" required placeholder="Concise engineering title">
+        </div>
+
+        <div style="margin-bottom: 10px;">
+          <label class="form-lbl" for="ed-value">Specification Details * (put one bullet per line — auto-formatted with " | " for clean bullets)</label>
+          <textarea id="ed-value" class="form-inp" rows="6" required placeholder="Shelf: 3mm Polycarbonate&#10;Mounting: No-screw 3M VHB&#10;Clearance: 15-20mm" style="font-family:Consolas,Menlo,monospace; resize:vertical;"></textarea>
+        </div>
+
+        <div class="w3-row-padding" style="margin: 0 -6px 10px -6px;">
+          <div class="w3-col m6 s12" style="padding: 0 6px 8px 6px;">
+            <label class="form-lbl" for="ed-image-path">Image Path or URL (Optional)</label>
+            <input id="ed-image-path" class="form-inp" type="text" placeholder="image/PROJECT/name.jpg or https://...">
+            <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
+              <label for="ed-image-file" class="row-act-btn" style="margin:0;">Upload Image to image/PROJECT/</label>
+              <input id="ed-image-file" type="file" accept="image/*" style="display:none;">
+              <span id="ed-image-file-status" style="font-size:11px; color:#34d399;"></span>
+            </div>
+          </div>
+          <div class="w3-col m6 s12" style="padding: 0 6px 8px 6px;">
+            <label class="form-lbl" for="ed-doc-path">Linked Doc Path or URL (Optional)</label>
+            <input id="ed-doc-path" class="form-inp" type="text" placeholder="PROJECT.md / WIRING_DIAGRAM.md / docs/...">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label class="form-lbl" for="ed-reason">Change Reason / Audit Note *</label>
+          <input id="ed-reason" class="form-inp" type="text" required placeholder="Explain what changed and why">
+        </div>
+
+        <div id="editor-error-msg" style="display:none; color:#fca5a5; font-size:12px; margin-bottom:10px; background:#450a0a; border:1px solid #ef4444; border-radius:4px; padding:6px 10px;"></div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btn-cancel-editor" class="filter-btn" style="margin:0;">Cancel</button>
+          <button type="submit" id="btn-stage-spec" class="filter-btn active" style="margin:0;">Apply &amp; Stage</button>
+          <button type="button" id="btn-save-push-spec" class="filter-btn active" style="margin:0; background:#059669; border-color:#10b981;">Apply &amp; Save to GitHub</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GitHub Personal Access Token Modal (Encrypted AES-GCM-256 IndexedDB Vault) -->
+  <div id="gh-token-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 500px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:15px; font-weight:700; color:#38bdf8;">Connect GitHub Cloud Sync</div>
+        <button id="btn-close-token" class="top-nav-btn" type="button" style="margin:0;">Close</button>
+      </div>
+      <div style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.5;">
+        Enter your GitHub Personal Access Token (<code>ghp_...</code> or <code>github_pat_...</code> with repo contents write access).
+        It is encrypted with AES-GCM-256 inside IndexedDB (shared with BOM Dashboard, zero localStorage).
+      </div>
+      <label class="form-lbl" for="gh-pat-input">GitHub Personal Access Token</label>
+      <input id="gh-pat-input" class="form-inp" type="password" placeholder="ghp_... or github_pat_..." style="margin-bottom:10px;">
+      <label style="font-size:12px; color:#cbd5e1; display:inline-flex; align-items:center; gap:6px; margin-bottom:14px; cursor:pointer;">
+        <input id="remember-token-check" type="checkbox" checked>
+        Remember encrypted in this browser (IndexedDB Vault)
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="btn-cancel-token" class="filter-btn" style="margin:0;">Cancel</button>
+        <button type="button" id="btn-commit-token" class="filter-btn active" style="margin:0; background:#059669; border-color:#10b981;">Save Token &amp; Commit</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/system_spec_loader.js"></script>
   <script>
     (function () {
@@ -454,12 +635,199 @@
       var COL = window.SystemSpec.COL;
       var el = window.SystemSpec.el;
 
+      var DEFAULT_HEADERS = [
+        'spec_id', 'rev', 'section', 'spec_key', 'title', 'value',
+        'image_path', 'doc_path', 'updated_at', 'is_deleted', 'replaced_by', 'change_reason'
+      ];
+
       var state = {
         spec: null,
         mode: 'active',
         section: 'ALL',
-        query: ''
+        query: '',
+        dirtyCount: 0,
+        editorMode: 'add',
+        editingRowId: null,
+        pendingUploads: {},
+        pendingImageBase64: null,
+        pendingImageTarget: '',
+        activeToken: null
       };
+
+      // Shared Encrypted IndexedDB Vault (same DB as BOM_DATABASE_DASHBOARD.html — zero localStorage)
+      var Vault = (function () {
+        var DB_NAME = 'diyAmp_vault';
+        var STORE_NAME = 'credentials';
+        var dbPromise = null;
+
+        function openDB() {
+          if (dbPromise) { return dbPromise; }
+          dbPromise = new Promise(function (resolve, reject) {
+            if (!window.indexedDB) {
+              reject(new Error('IndexedDB not supported'));
+              return;
+            }
+            var req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              var db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = function (e) { resolve(e.target.result); };
+            req.onerror = function (e) { reject(e.target.error); };
+          });
+          return dbPromise;
+        }
+
+        function getOrCreateKey(db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(STORE_NAME, 'readwrite');
+            var req = tx.objectStore(STORE_NAME).get('aes_key');
+            req.onsuccess = function () {
+              if (req.result) {
+                resolve(req.result);
+              } else {
+                window.crypto.subtle.generateKey(
+                  { name: 'AES-GCM', length: 256 },
+                  false,
+                  ['encrypt', 'decrypt']
+                ).then(function (newKey) {
+                  var putTx = db.transaction(STORE_NAME, 'readwrite');
+                  putTx.objectStore(STORE_NAME).put(newKey, 'aes_key');
+                  putTx.oncomplete = function () { resolve(newKey); };
+                  putTx.onerror = function (e) { reject(e.target.error); };
+                }).catch(reject);
+              }
+            };
+            req.onerror = function (e) { reject(e.target.error); };
+          });
+        }
+
+        function savePat(patString) {
+          return openDB().then(function (db) {
+            return getOrCreateKey(db).then(function (key) {
+              var iv = window.crypto.getRandomValues(new Uint8Array(12));
+              var encoded = new TextEncoder().encode(patString);
+              return window.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, encoded)
+                .then(function (ciphertext) {
+                  return new Promise(function (resolve, reject) {
+                    var tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).put({ iv: iv, data: ciphertext }, 'encrypted_pat');
+                    tx.oncomplete = function () { resolve(true); };
+                    tx.onerror = function (e) { reject(e.target.error); };
+                  });
+                });
+            });
+          });
+        }
+
+        function getPat() {
+          return openDB().then(function (db) {
+            return new Promise(function (resolve) {
+              var tx = db.transaction(STORE_NAME, 'readonly');
+              var req = tx.objectStore(STORE_NAME).get('encrypted_pat');
+              req.onsuccess = function () {
+                var record = req.result;
+                if (!record) { resolve(null); return; }
+                getOrCreateKey(db).then(function (key) {
+                  return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: record.iv }, key, record.data);
+                }).then(function (buf) {
+                  resolve(new TextDecoder().decode(buf));
+                }).catch(function () { resolve(null); });
+              };
+              req.onerror = function () { resolve(null); };
+            });
+          }).catch(function () { return null; });
+        }
+
+        function clearPat() {
+          return openDB().then(function (db) {
+            return new Promise(function (resolve, reject) {
+              var tx = db.transaction(STORE_NAME, 'readwrite');
+              tx.objectStore(STORE_NAME).delete('encrypted_pat');
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function (e) { reject(e.target.error); };
+            });
+          });
+        }
+
+        return { savePat: savePat, getPat: getPat, clearPat: clearPat };
+      })();
+
+      function updateVaultUIStatus(connected) {
+        var ind = document.getElementById('vault-status-indicator');
+        if (ind) {
+          ind.style.display = connected ? 'inline-block' : 'none';
+        }
+      }
+
+      function initVault() {
+        Vault.getPat().then(function (saved) {
+          if (saved) {
+            state.activeToken = saved;
+            updateVaultUIStatus(true);
+          } else {
+            var sess = sessionStorage.getItem('gh_pat');
+            if (sess) {
+              state.activeToken = sess;
+              updateVaultUIStatus(true);
+            }
+          }
+        });
+      }
+
+      function sanitizeCell(str) {
+        return String(str || '').replace(/\t/g, ' ').replace(/\r?\n/g, ' ').trim();
+      }
+
+      function serializeSpecToTSV() {
+        if (!state.spec) { return ''; }
+        var hdr = (state.spec.headers && state.spec.headers.length === 12) ? state.spec.headers : DEFAULT_HEADERS;
+        var lines = [hdr.join('\t')];
+        state.spec.allRows.forEach(function (row) {
+          var clean = [];
+          for (var i = 0; i < 12; i++) {
+            clean.push(sanitizeCell(row[i]));
+          }
+          lines.push(clean.join('\t'));
+        });
+        return lines.join('\n') + '\n';
+      }
+
+      function downloadCurrentTSV() {
+        var text = serializeSpecToTSV();
+        if (!text) { return; }
+        var blob = new Blob([text], { type: 'text/tab-separated-values;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = el('a', { href: url, download: 'SYSTEM_SPEC.tsv' }, document.body);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function updateSyncBanner() {
+        var bar = document.getElementById('sync-banner');
+        var txt = document.getElementById('sync-status-text');
+        if (!bar || !txt) { return; }
+        if (state.dirtyCount > 0) {
+          bar.classList.add('visible');
+          var upCount = Object.keys(state.pendingUploads).length;
+          txt.textContent = state.dirtyCount + ' unsaved spec change(s)' +
+            (upCount > 0 ? (' + ' + upCount + ' image upload(s)') : '') +
+            ' ready to commit to GitHub or download.';
+        } else {
+          bar.classList.remove('visible');
+        }
+      }
+
+      function rebuildFromAllRows(allRows) {
+        var hdr = (state.spec && state.spec.headers && state.spec.headers.length === 12)
+          ? state.spec.headers
+          : DEFAULT_HEADERS;
+        var table2D = [hdr].concat(allRows);
+        hydrateExplorer(window.SystemSpec.buildIndex(table2D));
+      }
 
       function clearNode(node) {
         while (node.firstChild) {
@@ -626,7 +994,7 @@
         if (filtered.length === 0) {
           var trEmpty = el('tr', {}, tbody);
           el('td', {
-            colspan: '6',
+            colspan: '7',
             style: 'text-align:center; padding:24px; color:#64748b;',
             text: 'No matching specification rows found.'
           }, trEmpty);
@@ -717,6 +1085,331 @@
             el('div', { className: 'audit-reason', text: row[COL.CHANGE_REASON] }, tdAudit);
           }
           el('div', { className: 'audit-date', text: 'Updated: ' + row[COL.UPDATED_AT] }, tdAudit);
+
+          // Col 7: Append-Only Action Buttons
+          var tdAct = el('td', { style: 'white-space:nowrap;' }, tr);
+          if (!isRetired) {
+            var btnMod = el('button', {
+              type: 'button',
+              className: 'row-act-btn',
+              title: 'Append-only modify: retires ' + row[COL.SPEC_ID] + ' and appends a new active row',
+              text: 'Modify'
+            }, tdAct);
+            btnMod.addEventListener('click', function () {
+              openEditorModal('modify', row);
+            });
+
+            var btnRet = el('button', {
+              type: 'button',
+              className: 'row-act-btn row-act-retire',
+              title: 'Soft-delete ' + row[COL.SPEC_ID] + ' (sets is_deleted = 1, preserves history)',
+              text: 'Retire'
+            }, tdAct);
+            btnRet.addEventListener('click', function () {
+              retireRow(row);
+            });
+          } else {
+            var btnClone = el('button', {
+              type: 'button',
+              className: 'row-act-btn',
+              title: 'Create a new active spec based on retired ' + row[COL.SPEC_ID],
+              text: 'Clone New'
+            }, tdAct);
+            btnClone.addEventListener('click', function () {
+              openEditorModal('clone', row);
+            });
+          }
+        });
+      }
+
+      function populateSectionDatalist() {
+        var dl = document.getElementById('section-datalist');
+        if (!dl || !state.spec) { return; }
+        clearNode(dl);
+        var seen = {};
+        state.spec.allRows.forEach(function (r) {
+          var s = r[COL.SECTION];
+          if (s && !seen[s]) {
+            seen[s] = true;
+            el('option', { value: s }, dl);
+          }
+        });
+      }
+
+      function openEditorModal(mode, sourceRow) {
+        if (!state.spec) { return; }
+        state.editorMode = mode;
+        state.editingRowId = sourceRow ? sourceRow[COL.SPEC_ID] : null;
+        state.pendingImageBase64 = null;
+        state.pendingImageTarget = '';
+        document.getElementById('ed-image-file').value = '';
+        document.getElementById('ed-image-file-status').textContent = '';
+
+        var errBox = document.getElementById('editor-error-msg');
+        errBox.style.display = 'none';
+        errBox.textContent = '';
+
+        populateSectionDatalist();
+
+        var nextId = computeNextSpecId(state.spec.allRows);
+        document.getElementById('ed-spec-id').value = nextId;
+
+        var heading = document.getElementById('editor-modal-heading');
+        var banner = document.getElementById('editor-mode-banner');
+        var keyInput = document.getElementById('ed-spec-key');
+
+        if (mode === 'modify' && sourceRow) {
+          heading.textContent = 'Modify Spec ' + sourceRow[COL.SPEC_ID] + ' -> ' + nextId + ' (Append-Only)';
+          banner.style.display = 'block';
+          banner.textContent = 'SQL Append-Only Rule: Old row ' + sourceRow[COL.SPEC_ID] +
+            ' will be marked is_deleted = 1 (replaced_by = ' + nextId + '), and ' + nextId + ' will be appended as active (is_deleted = 0).';
+          document.getElementById('ed-rev').value = state.spec.latestRev || sourceRow[COL.REV];
+          document.getElementById('ed-section').value = sourceRow[COL.SECTION];
+          keyInput.value = sourceRow[COL.SPEC_KEY];
+          document.getElementById('ed-title').value = sourceRow[COL.TITLE];
+          document.getElementById('ed-value').value = (sourceRow[COL.VALUE] || '').split(' | ').join('\n');
+          document.getElementById('ed-image-path').value = sourceRow[COL.IMAGE_PATH] || '';
+          document.getElementById('ed-doc-path').value = sourceRow[COL.DOC_PATH] || '';
+          document.getElementById('ed-reason').value = '';
+          document.getElementById('ed-reason').setAttribute('placeholder', 'e.g. Updated heatsink gap / spec detail');
+        } else if (mode === 'clone' && sourceRow) {
+          heading.textContent = 'Clone Retired ' + sourceRow[COL.SPEC_ID] + ' as New Active Row ' + nextId;
+          banner.style.display = 'block';
+          banner.textContent = 'Creates a brand-new active row ' + nextId + ' while keeping retired ' + sourceRow[COL.SPEC_ID] + ' untouched in history.';
+          document.getElementById('ed-rev').value = state.spec.latestRev || '3.3';
+          document.getElementById('ed-section').value = sourceRow[COL.SECTION];
+          keyInput.value = sourceRow[COL.SPEC_KEY] + '_new';
+          document.getElementById('ed-title').value = sourceRow[COL.TITLE];
+          document.getElementById('ed-value').value = (sourceRow[COL.VALUE] || '').split(' | ').join('\n');
+          document.getElementById('ed-image-path').value = sourceRow[COL.IMAGE_PATH] || '';
+          document.getElementById('ed-doc-path').value = sourceRow[COL.DOC_PATH] || '';
+          document.getElementById('ed-reason').value = 'New spec cloned from ' + sourceRow[COL.SPEC_ID];
+        } else {
+          heading.textContent = 'Add New Active Spec (' + nextId + ')';
+          banner.style.display = 'none';
+          document.getElementById('ed-rev').value = state.spec.latestRev || '3.3';
+          document.getElementById('ed-section').value = state.section !== 'ALL' ? state.section : 'PROJECT';
+          keyInput.value = '';
+          document.getElementById('ed-title').value = '';
+          document.getElementById('ed-value').value = '';
+          document.getElementById('ed-image-path').value = '';
+          document.getElementById('ed-doc-path').value = 'PROJECT.md';
+          document.getElementById('ed-reason').value = 'Added new Rev ' + (state.spec.latestRev || '3.3') + ' specification';
+        }
+
+        document.getElementById('spec-editor-modal').classList.add('open');
+      }
+
+      function closeEditorModal() {
+        document.getElementById('spec-editor-modal').classList.remove('open');
+        state.editingRowId = null;
+        state.pendingImageBase64 = null;
+        state.pendingImageTarget = '';
+      }
+
+      function applyEditorChanges(pushNow) {
+        if (!state.spec) { return; }
+        var errBox = document.getElementById('editor-error-msg');
+        errBox.style.display = 'none';
+
+        var newId = document.getElementById('ed-spec-id').value.trim();
+        var rev = sanitizeCell(document.getElementById('ed-rev').value);
+        var section = sanitizeCell(document.getElementById('ed-section').value).toUpperCase();
+        var specKey = sanitizeCell(document.getElementById('ed-spec-key').value).replace(/\s+/g, '_').toLowerCase();
+        var title = sanitizeCell(document.getElementById('ed-title').value);
+        var rawLines = (document.getElementById('ed-value').value || '')
+          .replace(/\r\n/g, '\n')
+          .split('\n')
+          .map(function (ln) { return ln.replace(/\t/g, ' ').trim(); })
+          .filter(function (ln) { return ln.length > 0; });
+        var value = rawLines.join(' | ');
+        var imgPath = sanitizeCell(document.getElementById('ed-image-path').value);
+        var docPath = sanitizeCell(document.getElementById('ed-doc-path').value);
+        var reason = sanitizeCell(document.getElementById('ed-reason').value);
+
+        if (!rev || !section || !specKey || !title || !value || !reason) {
+          errBox.textContent = 'Please fill all required fields (Revision, Section, Key, Title, Details, and Change Reason).';
+          errBox.style.display = 'block';
+          return;
+        }
+
+        // Enforce Unique Active Key (UK) SQL constraint
+        var existingKeyRow = state.spec.byKey[specKey];
+        if (existingKeyRow && (state.editorMode !== 'modify' || existingKeyRow[COL.SPEC_ID] !== state.editingRowId)) {
+          errBox.textContent = 'SQL Unique Key conflict: spec_key "' + specKey + '" is already ACTIVE in ' + existingKeyRow[COL.SPEC_ID] + '. Modify that row instead or choose a new key.';
+          errBox.style.display = 'block';
+          return;
+        }
+
+        var updatedRows = state.spec.allRows.map(function (r) { return r.slice(); });
+        var today = getTodayIso();
+
+        if (state.editorMode === 'modify' && state.editingRowId) {
+          for (var i = 0; i < updatedRows.length; i++) {
+            if (updatedRows[i][COL.SPEC_ID] === state.editingRowId) {
+              updatedRows[i][COL.IS_DELETED] = '1';
+              updatedRows[i][COL.REPLACED_BY] = newId;
+              updatedRows[i][COL.CHANGE_REASON] = 'Retired -> ' + newId + ': ' + reason;
+              break;
+            }
+          }
+          reason = 'Replaces ' + state.editingRowId + ': ' + reason;
+        }
+
+        var newRow = [
+          newId, rev, section, specKey, title, value,
+          imgPath, docPath, today, '0', '', reason
+        ];
+        updatedRows.push(newRow);
+
+        if (state.pendingImageBase64 && imgPath) {
+          state.pendingUploads[imgPath] = state.pendingImageBase64;
+        }
+
+        state.dirtyCount++;
+        rebuildFromAllRows(updatedRows);
+        updateSyncBanner();
+        closeEditorModal();
+
+        if (pushNow) {
+          syncToGitHub();
+        }
+      }
+
+      function retireRow(row) {
+        if (!state.spec) { return; }
+        var reason = window.prompt('Soft-delete ' + row[COL.SPEC_ID] + ' (' + row[COL.TITLE] + ')?\nEnter retirement reason (row stays in Retired History with is_deleted = 1):', 'Retired from active Rev ' + state.spec.latestRev + ' design');
+        if (reason === null) { return; }
+        reason = sanitizeCell(reason) || 'Retired by user';
+
+        var updatedRows = state.spec.allRows.map(function (r) { return r.slice(); });
+        for (var i = 0; i < updatedRows.length; i++) {
+          if (updatedRows[i][COL.SPEC_ID] === row[COL.SPEC_ID]) {
+            updatedRows[i][COL.IS_DELETED] = '1';
+            updatedRows[i][COL.CHANGE_REASON] = 'Retired: ' + reason;
+            updatedRows[i][COL.UPDATED_AT] = getTodayIso();
+            break;
+          }
+        }
+        state.dirtyCount++;
+        rebuildFromAllRows(updatedRows);
+        updateSyncBanner();
+      }
+
+      function openTokenModal() {
+        document.getElementById('gh-token-modal').classList.add('open');
+      }
+
+      function closeTokenModal() {
+        document.getElementById('gh-token-modal').classList.remove('open');
+      }
+
+      function syncToGitHub() {
+        if (state.activeToken) {
+          executeGitHubCommit(state.activeToken);
+          return;
+        }
+        Vault.getPat().then(function (saved) {
+          if (saved) {
+            state.activeToken = saved;
+            updateVaultUIStatus(true);
+            executeGitHubCommit(saved);
+          } else {
+            openTokenModal();
+          }
+        }).catch(openTokenModal);
+      }
+
+      function executeGitHubCommit(token) {
+        var syncBtn = document.getElementById('btn-sync-git');
+        if (syncBtn) { syncBtn.textContent = 'Committing to Git...'; }
+
+        var repo = 'mohan-chellappa/diyAmp';
+        var tsvApiUrl = 'https://api.github.com/repos/' + repo + '/contents/SYSTEM_SPEC.tsv';
+
+        var uploadKeys = Object.keys(state.pendingUploads);
+        var chain = Promise.resolve();
+
+        uploadKeys.forEach(function (path) {
+          chain = chain.then(function () {
+            var encodedPath = path.split('/').map(encodeURIComponent).join('/');
+            var url = 'https://api.github.com/repos/' + repo + '/contents/' + encodedPath;
+            return fetch(url, {
+              headers: {
+                'Authorization': 'Bearer ' + token,
+                'Accept': 'application/vnd.github.v3+json'
+              }
+            }).then(function (res) {
+              return res.ok ? res.json() : null;
+            }).then(function (existing) {
+              var body = {
+                message: 'Upload SSOT asset: ' + path,
+                content: state.pendingUploads[path],
+                branch: 'main'
+              };
+              if (existing && existing.sha) { body.sha = existing.sha; }
+              return fetch(url, {
+                method: 'PUT',
+                headers: {
+                  'Authorization': 'Bearer ' + token,
+                  'Accept': 'application/vnd.github.v3+json',
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(body)
+              });
+            });
+          });
+        });
+
+        chain.then(function () {
+          state.pendingUploads = {};
+          return fetch(tsvApiUrl, {
+            headers: {
+              'Authorization': 'Bearer ' + token,
+              'Accept': 'application/vnd.github.v3+json'
+            }
+          });
+        }).then(function (res) {
+          if (!res.ok) {
+            if (res.status === 401 || res.status === 403 || res.status === 404) {
+              state.activeToken = null;
+              Vault.clearPat();
+              updateVaultUIStatus(false);
+              throw new Error('GitHub rejected token (' + res.status + '). Reconnect with repo write permission.');
+            }
+            throw new Error('Failed to fetch SYSTEM_SPEC.tsv SHA (HTTP ' + res.status + ')');
+          }
+          return res.json();
+        }).then(function (fileInfo) {
+          var newTsv = serializeSpecToTSV();
+          var b64 = btoa(unescape(encodeURIComponent(newTsv)));
+          return fetch(tsvApiUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': 'Bearer ' + token,
+              'Accept': 'application/vnd.github.v3+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: 'Update SYSTEM_SPEC.tsv via SSOT Explorer (' + state.dirtyCount + ' change(s))',
+              content: b64,
+              sha: fileInfo.sha,
+              branch: 'main'
+            })
+          });
+        }).then(function (res) {
+          if (!res.ok) {
+            throw new Error('GitHub commit failed (HTTP ' + res.status + ')');
+          }
+          return res.json();
+        }).then(function (resData) {
+          state.dirtyCount = 0;
+          updateSyncBanner();
+          window.alert('Committed SYSTEM_SPEC.tsv to GitHub main!\nCommit: ' + resData.commit.sha.substring(0, 7));
+        }).catch(function (err) {
+          window.alert('GitHub Sync Error:\n' + err.message + '\n\nYou can still click Download TSV to save locally.');
+        }).finally(function () {
+          if (syncBtn) { syncBtn.textContent = 'Save to GitHub'; }
         });
       }
 
@@ -773,6 +1466,91 @@
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
             closeLightbox();
+            closeEditorModal();
+            closeTokenModal();
+          }
+        });
+
+        document.getElementById('btn-add-spec').addEventListener('click', function () {
+          openEditorModal('add', null);
+        });
+        document.getElementById('btn-close-editor').addEventListener('click', closeEditorModal);
+        document.getElementById('btn-cancel-editor').addEventListener('click', closeEditorModal);
+        document.getElementById('spec-editor-modal').addEventListener('click', function (e) {
+          if (e.target === this) { closeEditorModal(); }
+        });
+        document.getElementById('spec-editor-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          applyEditorChanges(false);
+        });
+        document.getElementById('btn-save-push-spec').addEventListener('click', function () {
+          applyEditorChanges(true);
+        });
+
+        document.getElementById('ed-image-file').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) { return; }
+          var cleanName = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_');
+          var targetPath = 'image/PROJECT/' + cleanName;
+          document.getElementById('ed-image-path').value = targetPath;
+          var reader = new FileReader();
+          reader.onload = function (evt) {
+            var dataUrl = String(evt.target.result || '');
+            var comma = dataUrl.indexOf(',');
+            state.pendingImageBase64 = comma !== -1 ? dataUrl.slice(comma + 1) : '';
+            state.pendingImageTarget = targetPath;
+            document.getElementById('ed-image-file-status').textContent = 'Ready: ' + targetPath;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btn-download-tsv').addEventListener('click', downloadCurrentTSV);
+        document.getElementById('btn-sync-dl').addEventListener('click', downloadCurrentTSV);
+        document.getElementById('btn-sync-git').addEventListener('click', syncToGitHub);
+        document.getElementById('btn-sync-copy').addEventListener('click', function () {
+          var txt = serializeSpecToTSV();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+              window.alert('Copied updated SYSTEM_SPEC.tsv to clipboard!');
+            });
+          }
+        });
+        document.getElementById('btn-sync-discard').addEventListener('click', function () {
+          if (!window.confirm('Discard all unsaved spec edits and reload SYSTEM_SPEC.tsv?')) { return; }
+          state.dirtyCount = 0;
+          state.pendingUploads = {};
+          updateSyncBanner();
+          window.SystemSpec.load('SYSTEM_SPEC.tsv').then(hydrateExplorer);
+        });
+
+        document.getElementById('btn-close-token').addEventListener('click', closeTokenModal);
+        document.getElementById('btn-cancel-token').addEventListener('click', closeTokenModal);
+        document.getElementById('gh-token-modal').addEventListener('click', function (e) {
+          if (e.target === this) { closeTokenModal(); }
+        });
+        document.getElementById('btn-commit-token').addEventListener('click', function () {
+          var tok = document.getElementById('gh-pat-input').value.trim();
+          if (!tok || (tok.indexOf('ghp_') !== 0 && tok.indexOf('github_pat_') !== 0)) {
+            window.alert('Please enter a valid GitHub Personal Access Token starting with ghp_ or github_pat_.');
+            return;
+          }
+          state.activeToken = tok;
+          if (document.getElementById('remember-token-check').checked) {
+            Vault.savePat(tok).then(function () { updateVaultUIStatus(true); });
+          } else {
+            sessionStorage.setItem('gh_pat', tok);
+            updateVaultUIStatus(true);
+          }
+          closeTokenModal();
+          executeGitHubCommit(tok);
+        });
+        document.getElementById('btn-forget-token').addEventListener('click', function () {
+          if (window.confirm('Remove saved GitHub token from this browser?')) {
+            Vault.clearPat().then(function () {
+              state.activeToken = null;
+              sessionStorage.removeItem('gh_pat');
+              updateVaultUIStatus(false);
+            });
           }
         });
 
@@ -821,6 +1599,7 @@
       }
 
       bindControls();
+      initVault();
 
       window.SystemSpec.load('SYSTEM_SPEC.tsv')
         .then(hydrateExplorer)
