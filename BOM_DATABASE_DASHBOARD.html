@@ -355,8 +355,14 @@
             <input type="text" id="doc-paste-filename" class="w3-input" placeholder="docs/Component_Name.txt" style="background: #060a12; color: #6ee7b7; border: 1px solid #1e3a34; border-radius: 4px; font-size: 12px; padding: 7px; font-family: Consolas, Menlo, monospace;">
           </div>
           <div style="margin-bottom: 8px;">
-            <label for="doc-paste-text" style="font-size: 11px; color: #94a3b8; display: block; margin-bottom: 3px;">Paste Specification / Datasheet / Pinout Notes:</label>
-            <textarea id="doc-paste-text" rows="6" class="w3-input" placeholder="Paste specs copied from Robu, Hubtronics, Amazon, or datasheet here..." style="background: #060a12; color: #f1f5f9; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 8px; font-family: Consolas, Menlo, monospace; resize: vertical;"></textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; gap: 6px;">
+              <label for="doc-paste-text" style="font-size: 11px; color: #94a3b8;">Existing / New Specification Text (edit or paste at bottom to append):</label>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" onclick="appendSeparatorInNotepad()" style="background: #1e293b; color: #38bdf8; border: 1px solid #334155; border-radius: 3px; font-size: 10.5px; padding: 2px 7px; cursor: pointer;">➕ Append Below</button>
+                <button type="button" onclick="clearNotepadText()" style="background: #1e293b; color: #94a3b8; border: 1px solid #334155; border-radius: 3px; font-size: 10.5px; padding: 2px 7px; cursor: pointer;">Clear</button>
+              </div>
+            </div>
+            <textarea id="doc-paste-text" rows="8" class="w3-input" placeholder="Existing component spec loads automatically here (if available). Paste additional notes at the bottom or replace..." style="background: #060a12; color: #f1f5f9; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 8px; font-family: Consolas, Menlo, monospace; resize: vertical;"></textarea>
           </div>
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
             <label style="font-size: 11.5px; color: #cbd5e1; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
@@ -1480,6 +1486,26 @@
       "ASSEMBLY_GUIDE.md"
     ];
 
+    var SHARED_PROJECT_DOCS = {
+      "PROJECT.md": true,
+      "WIRING_DIAGRAM.md": true,
+      "AMP_DESIGN_DRAWING.md": true,
+      "ASSEMBLY_GUIDE.md": true,
+      "TECHNICAL_EVALUATION.md": true,
+      "QUALITY_MANAGEMENT_FMEA_CP.md": true,
+      "BT_RECEIVER_PCM1808.md": true,
+      "ACOUSTIC_REFLECTOR_DESIGN.md": true,
+      "esp32.md": true
+    };
+    var activeExistingEditableDocPath = "";
+
+    function isEditableComponentDoc(docPath) {
+      if (!docPath) return false;
+      if (/^https?:\/\//i.test(docPath)) return false;
+      if (SHARED_PROJECT_DOCS[docPath]) return false;
+      return /\.(txt|md)$/i.test(docPath);
+    }
+
     function buildNotepadFilename(compName) {
       var slug = (compName || "component_spec")
         .replace(/[^a-zA-Z0-9._-]+/g, "_")
@@ -1491,6 +1517,10 @@
     function normalizeNotepadPath(rawPath, compName) {
       var p = (rawPath || "").trim().replace(/\\/g, "/");
       if (!p) return buildNotepadFilename(compName);
+      // Preserve exact path when updating an existing component doc (including root .md specs with spaces)
+      if (activeExistingEditableDocPath && p === activeExistingEditableDocPath) {
+        return p;
+      }
       if (p.indexOf("/") === -1) {
         p = "docs/" + p;
       }
@@ -1506,6 +1536,30 @@
 
     function encodeUtf8Base64(text) {
       return btoa(unescape(encodeURIComponent(text)));
+    }
+
+    function decodeUtf8Base64(b64) {
+      return decodeURIComponent(escape(atob(b64)));
+    }
+
+    function appendSeparatorInNotepad() {
+      var ta = document.getElementById("doc-paste-text");
+      if (!ta) return;
+      var cur = ta.value.replace(/\s+$/, "");
+      var today = new Date().toISOString().slice(0, 10);
+      var sep = cur ? ("\n\n--- Added " + today + " ---\n") : "";
+      ta.value = cur + sep;
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = ta.value.length;
+      ta.scrollTop = ta.scrollHeight;
+    }
+
+    function clearNotepadText() {
+      var ta = document.getElementById("doc-paste-text");
+      if (ta) {
+        ta.value = "";
+        ta.focus();
+      }
     }
 
     function triggerLocalTextDownload(filePath, textContent) {
@@ -1530,16 +1584,63 @@
       document.getElementById("doc-file-input").value = "";
       document.getElementById("doc-file-selected-name").style.display = "none";
 
-      // Reset quick-paste Notepad box with clean auto-generated docs/*.txt path
+      // Load existing component spec text automatically so user can edit or append to available data
       var pasteNameEl = document.getElementById("doc-paste-filename");
       var pasteTextEl = document.getElementById("doc-paste-text");
       var pasteStatusEl = document.getElementById("doc-paste-status-msg");
-      if (pasteNameEl) {
-        var useExistingTxt = currentDocPath && /^docs\/.+\.(txt|md)$/i.test(currentDocPath);
-        pasteNameEl.value = useExistingTxt ? currentDocPath : buildNotepadFilename(compName);
-      }
+      var canEditExisting = isEditableComponentDoc(currentDocPath);
+      activeExistingEditableDocPath = canEditExisting ? currentDocPath : "";
+      var targetFile = canEditExisting ? currentDocPath : buildNotepadFilename(compName);
+
+      if (pasteNameEl) pasteNameEl.value = targetFile;
       if (pasteTextEl) pasteTextEl.value = "";
       if (pasteStatusEl) pasteStatusEl.style.display = "none";
+
+      if (pendingUploads[targetFile]) {
+        try {
+          if (pasteTextEl) pasteTextEl.value = decodeUtf8Base64(pendingUploads[targetFile]);
+          if (pasteStatusEl) {
+            pasteStatusEl.style.display = "block";
+            pasteStatusEl.style.color = "#34d399";
+            pasteStatusEl.textContent = "Loaded staged draft for " + targetFile + " — edit or click 'Append Below' to add more.";
+          }
+        } catch (e) {}
+      } else if (canEditExisting) {
+        if (pasteStatusEl) {
+          pasteStatusEl.style.display = "block";
+          pasteStatusEl.style.color = "#38bdf8";
+          pasteStatusEl.textContent = "Loading existing data from " + currentDocPath + "...";
+        }
+        var loadingForRow = rowId;
+        fetch(encodeURI(currentDocPath) + "?t=" + Date.now())
+          .then(function(res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.text();
+          })
+          .then(function(existingText) {
+            if (activeDocRowId !== loadingForRow) return;
+            if (pasteTextEl) pasteTextEl.value = existingText;
+            if (pasteStatusEl) {
+              pasteStatusEl.style.display = "block";
+              pasteStatusEl.style.color = "#34d399";
+              pasteStatusEl.textContent = "Loaded existing " + currentDocPath + " (" + existingText.length + " chars) — edit directly or click 'Append Below' to add more data.";
+            }
+          })
+          .catch(function() {
+            if (activeDocRowId !== loadingForRow) return;
+            if (pasteStatusEl) {
+              pasteStatusEl.style.display = "block";
+              pasteStatusEl.style.color = "#fbbf24";
+              pasteStatusEl.textContent = "Could not pre-load " + currentDocPath + " (new file or offline) — paste text to create/save.";
+            }
+          });
+      } else if (currentDocPath && SHARED_PROJECT_DOCS[currentDocPath]) {
+        if (pasteStatusEl) {
+          pasteStatusEl.style.display = "block";
+          pasteStatusEl.style.color = "#94a3b8";
+          pasteStatusEl.textContent = "Shared doc (" + currentDocPath + ") protected — pasting here creates dedicated file " + targetFile + ".";
+        }
+      }
 
       var isWebUrl = currentDocPath && (currentDocPath.indexOf("http://") === 0 || currentDocPath.indexOf("https://") === 0);
       document.getElementById("doc-url-input").value = isWebUrl ? currentDocPath : "";
@@ -2112,7 +2213,8 @@
       uploadKeys.forEach(function(imgPath) {
         uploadChain = uploadChain.then(function() {
           var fileBase64 = pendingUploads[imgPath];
-          var fileApiUrl = "https://api.github.com/repos/" + repo + "/contents/" + imgPath;
+          var encodedPath = imgPath.split("/").map(encodeURIComponent).join("/");
+          var fileApiUrl = "https://api.github.com/repos/" + repo + "/contents/" + encodedPath;
           return fetch(fileApiUrl, {
             headers: {
               "Authorization": "Bearer " + token,
@@ -2121,9 +2223,9 @@
           }).then(function(res) {
             return res.ok ? res.json() : null;
           }).then(function(existing) {
-            var isDocFile = imgPath.indexOf("docs/") === 0;
+            var isDocFile = imgPath.indexOf("docs/") === 0 || /\.(txt|md)$/i.test(imgPath);
             var bodyObj = {
-              message: (isDocFile ? "Upload spec doc: " : "Upload component photo: ") + imgPath,
+              message: (isDocFile ? "Update spec doc: " : "Upload component photo: ") + imgPath,
               content: fileBase64,
               branch: "main"
             };
