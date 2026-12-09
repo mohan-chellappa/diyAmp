@@ -7,3 +7,16 @@ All Inclusive, Shipping Calculated at Checkout
 B2B GST Credit Available
 920 in Stock
 SKU: 01394
+Female Berg Strip Header 40 x 1 - 2.54 mm Pitch
+
+This is 40 pin single row female header.The pitch for this header is standard 2.54mm.
+
+Specifications : 
+
+
+Number of Pins: 40
+Pin Spacing: 0.1" (2.54 mm)
+Strip Length: 10.25cm
+Strip width : ~2.5 mm
+Strip height : 1.2 cm
+Pin height : ~ 4mm
