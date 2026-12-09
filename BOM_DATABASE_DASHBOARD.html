@@ -483,11 +483,6 @@
             </div>
           </div>
 
-          <div style="margin-bottom: 16px;">
-            <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Appears In Docs (pipe <code>|</code> separated, Optional)</label>
-            <input type="text" id="new-comp-appears" class="w3-input" placeholder="e.g. SYSTEM_SPEC_EXPLORER.html | WIRING_DIAGRAM.html | PROJECT.md" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
-          </div>
-
           <div style="display: flex; justify-content: flex-end; gap: 8px;">
             <button type="button" class="filter-btn" onclick="closeAddComponentModal()">Cancel</button>
             <button type="submit" class="filter-btn active" style="background: #10b981; border-color: #059669;">
@@ -586,11 +581,6 @@
             </div>
           </div>
 
-          <div style="margin-bottom: 16px;">
-            <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Appears In Docs (pipe <code>|</code> separated)</label>
-            <input type="text" id="edit-comp-appears" class="w3-input" placeholder="SYSTEM_SPEC_EXPLORER.html | WIRING_DIAGRAM.html | PROJECT.md" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
-          </div>
-
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <button type="button" class="filter-btn" onclick="handleDeleteComponent()" style="background: #7f1d1d; border-color: #991b1b; color: #fca5a5;">
               🗑 Remove from BOM
@@ -606,12 +596,28 @@
       </div>
     </div>
 
+    <!-- Live SSOT Related Docs Modal (Computed via LEFT JOIN on SYSTEM_SPEC.tsv) -->
+    <div id="ssot-refs-modal" class="w3-modal" style="display: none; z-index: 1050;" onclick="if (event.target === this) closeSsotRefsModal();">
+      <div class="w3-modal-content w3-animate-zoom db-card" style="max-width: 760px; background: #0d1522; border: 1px solid #334155; max-height: 88vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 14px;">
+          <div>
+            <h4 id="refs-modal-title" style="margin: 0; color: #38bdf8; font-size: 16px; font-weight: 700;"></h4>
+            <div id="refs-modal-subtitle" style="font-size: 12px; color: #94a3b8; margin-top: 3px;"></div>
+          </div>
+          <button type="button" class="filter-btn" onclick="closeSsotRefsModal()" style="margin: 0;">Close (Esc)</button>
+        </div>
+        <div id="refs-modal-body"></div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- Scripts: xtbl.js only (Zero External Cloud DB) -->
-  <script src="xtbl.js?v=3.1"></script>
+  <!-- Scripts: xtbl.js + system_spec_loader.js (Live Relational Join) -->
+  <script src="xtbl.js?v=3.2"></script>
+  <script src="js/system_spec_loader.js"></script>
   <script>
     var masterDataset = [];
+    var ssotIndex = null;
     var rawHeaderLine = "";
     var activeFilterKey = "all";
     var activeCategoryFilter = "all";
@@ -624,8 +630,252 @@
 
     document.addEventListener("DOMContentLoaded", function() {
       loadBomTsv();
+      loadSsotIndex();
       initVault();
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") closeSsotRefsModal();
+      });
     });
+
+    function loadSsotIndex() {
+      if (!window.SystemSpec || !window.SystemSpec.load) return;
+      window.SystemSpec.load("SYSTEM_SPEC.tsv")
+        .then(function(spec) {
+          ssotIndex = spec;
+          if (masterDataset.length > 0) refreshUI();
+        })
+        .catch(function(err) {
+          console.warn("SSOT live join unavailable:", err);
+        });
+    }
+
+    var BOM_SSOT_MATCHERS = [
+      { item: /mean well|lrs-350/i, rx: /lrs-350|mean\s*well/i },
+      { item: /221-415/i, rx: /221-415/i },
+      { item: /221-412/i, rx: /221-412/i },
+      { item: /bulk capacitor|4700/i, rx: /4700\s*u?f/i },
+      { item: /xh-m562|tpa3116/i, rx: /xh-m562|tpa3116/i },
+      { item: /tpa3118/i, rx: /tpa3118/i },
+      { item: /4\.3b|touch lcd/i, rx: /4\.3b|touch\s*(lcd|hmi)/i },
+      { item: /esp32-s3-pico/i, rx: /esp32-s3-pico|\bpico\b/i },
+      { item: /wroom-32/i, rx: /wroom-32|\bwroom\b/i },
+      { item: /pcm5102/i, rx: /pcm5102/i },
+      { item: /pcm1808/i, rx: /pcm1808/i },
+      { item: /xl4015/i, rx: /xl4015/i },
+      { item: /vhm-314/i, rx: /vhm-314/i },
+      { item: /jl\s*v09/i, rx: /jl\s*v09|jhankar/i },
+      { item: /b0505s/i, rx: /b0505s/i },
+      { item: /16 awg/i, rx: /16\s*awg|1\.5\s*mm/i },
+      { item: /signal wire/i, rx: /hdmi|shielded/i },
+      { item: /10a fuse|inline fuse/i, rx: /10a\s*inline|inline.*fuse|20a\s*ceramic/i },
+      { item: /berg strip/i, rx: /\bberg\b/i },
+      { item: /al6061/i, rx: /al6061|160mm/i },
+      { item: /copper chimney/i, rx: /copper\s*chimney/i },
+      { item: /copper pillars/i, rx: /copper\s*corner\s*pillar|copper\s*pillar/i },
+      { item: /polycarbonate/i, rx: /polycarbonate/i },
+      { item: /js-910b|speaker terminals/i, rx: /js-910b|binding\s*post/i },
+      { item: /3\.5mm stereo audio jack|pj392a/i, rx: /pj392a|3\.5mm\s*aux/i },
+      { item: /m3x10mm standoff/i, rx: /m3x10mm|standoff/i },
+      { item: /47ω|33ω/i, rx: /47Ω|47\s*ohm|damping/i },
+      { item: /hemisphere|reflector/i, rx: /hemisphere|reflector|queena/i },
+      { item: /10kω.*2\.2kω|pad & mix/i, rx: /10k\/2\.2k|10kΩ|l-pad|auto-mix/i },
+      { item: /kcd4|rocker switch/i, rx: /kcd4|rocker\s*switch/i },
+      { item: /jimson 2\.2/i, rx: /piezo/i },
+      { item: /jimson 4\.7/i, rx: /silver\s*dome/i },
+      { item: /jimson 10/i, rx: /center\s*voice/i }
+    ];
+
+    function findSsotRefsForBomRow(row) {
+      var itemName = (row[2] || "").trim();
+      var primaryDoc = (row[11] || "").trim();
+      var activeSpecs = [];
+      var retiredSpecs = [];
+      var docSet = {};
+      var docs = [];
+
+      function addDoc(path, source) {
+        if (!path || path.length < 2) return;
+        if (!docSet[path]) {
+          docSet[path] = { path: path, sources: [source] };
+          docs.push(docSet[path]);
+        } else if (docSet[path].sources.indexOf(source) === -1) {
+          docSet[path].sources.push(source);
+        }
+      }
+
+      if (primaryDoc) {
+        addDoc(primaryDoc, "Primary BOM Doc");
+      }
+
+      if (ssotIndex) {
+        var COL = window.SystemSpec.COL;
+        var rx = null;
+        for (var m = 0; m < BOM_SSOT_MATCHERS.length; m++) {
+          if (BOM_SSOT_MATCHERS[m].item.test(itemName)) {
+            rx = BOM_SSOT_MATCHERS[m].rx;
+            break;
+          }
+        }
+        if (rx) {
+          ssotIndex.activeRows.forEach(function(sRow) {
+            var hay = [sRow[COL.SPEC_KEY], sRow[COL.TITLE], sRow[COL.VALUE], sRow[COL.DOC_PATH]].join(" ");
+            if (rx.test(hay)) {
+              activeSpecs.push(sRow);
+              if (sRow[COL.DOC_PATH]) {
+                addDoc(sRow[COL.DOC_PATH], sRow[COL.SPEC_ID] + " (" + sRow[COL.SECTION] + ")");
+              }
+            }
+          });
+          ssotIndex.retiredRows.forEach(function(sRow) {
+            var hay = [sRow[COL.SPEC_KEY], sRow[COL.TITLE], sRow[COL.VALUE], sRow[COL.DOC_PATH]].join(" ");
+            if (rx.test(hay)) {
+              retiredSpecs.push(sRow);
+            }
+          });
+        }
+        if (activeSpecs.length > 0 || retiredSpecs.length > 0) {
+          addDoc("SYSTEM_SPEC_EXPLORER.html", "Live SSOT Registry");
+        }
+      }
+
+      return {
+        activeSpecs: activeSpecs,
+        retiredSpecs: retiredSpecs,
+        docs: docs
+      };
+    }
+
+    function openSsotRefsModal(row, refsInfo) {
+      var modal = document.getElementById("ssot-refs-modal");
+      var titleEl = document.getElementById("refs-modal-title");
+      var subEl = document.getElementById("refs-modal-subtitle");
+      var bodyEl = document.getElementById("refs-modal-body");
+      var el = window.SystemSpec ? window.SystemSpec.el : null;
+      if (!modal || !bodyEl || !el) return;
+
+      while (bodyEl.firstChild) bodyEl.removeChild(bodyEl.firstChild);
+
+      titleEl.textContent = row[2] + " — Live Related Docs & SSOT References";
+      subEl.textContent = "Computed live from SYSTEM_SPEC.tsv • " +
+        refsInfo.docs.length + " Related Doc(s) • " +
+        refsInfo.activeSpecs.length + " Active SSOT Spec(s) • " +
+        refsInfo.retiredSpecs.length + " Retired History Row(s)";
+
+      // Section 1: Unique Related Documents
+      var docHeading = el("div", {
+        style: "font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:#94a3b8; margin-bottom:8px;",
+        text: "Related Documents (" + refsInfo.docs.length + ")"
+      }, bodyEl);
+
+      var docGrid = el("div", {
+        style: "display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;"
+      }, bodyEl);
+
+      if (refsInfo.docs.length === 0) {
+        el("div", { style: "font-size:12px; color:#64748b;", text: "No documents linked." }, docGrid);
+      } else {
+        refsInfo.docs.forEach(function(d) {
+          var isSsot = d.path === "SYSTEM_SPEC_EXPLORER.html";
+          var card = el("a", {
+            href: d.path,
+            target: "_blank",
+            rel: "noopener",
+            style: "display:inline-flex; flex-direction:column; padding:8px 12px; border-radius:6px; text-decoration:none; " +
+              (isSsot
+                ? "background:#062c24; border:1px solid #10b981; color:#6ee7b7;"
+                : "background:#0f1929; border:1px solid #1e3a5f; color:#7dd3fc;")
+          }, docGrid);
+          el("span", { style: "font-size:12.5px; font-weight:700;", text: d.path }, card);
+          el("span", { style: "font-size:10.5px; color:#94a3b8; margin-top:2px;", text: "Via: " + d.sources.join(", ") }, card);
+        });
+      }
+
+      var COL = window.SystemSpec.COL;
+
+      // Section 2: Active SSOT Specs
+      el("div", {
+        style: "font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:#34d399; margin-bottom:8px;",
+        text: "Active SSOT Specs (is_deleted = 0) — " + refsInfo.activeSpecs.length
+      }, bodyEl);
+
+      if (refsInfo.activeSpecs.length === 0) {
+        el("div", {
+          style: "background:#090e17; border:1px solid #1e293b; border-radius:6px; padding:10px 12px; font-size:12px; color:#94a3b8; margin-bottom:14px;",
+          text: "No active SYSTEM_SPEC.tsv rows reference this item directly."
+        }, bodyEl);
+      } else {
+        refsInfo.activeSpecs.forEach(function(sRow) {
+          var box = el("div", {
+            style: "background:#090e17; border:1px solid #1e293b; border-left:3px solid #10b981; border-radius:6px; padding:10px 12px; margin-bottom:8px;"
+          }, bodyEl);
+          var top = el("div", {
+            style: "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;"
+          }, box);
+          var left = el("div", {}, top);
+          el("span", {
+            style: "font-family:Consolas,monospace; font-size:11px; font-weight:700; background:#1e293b; color:#38bdf8; padding:2px 6px; border-radius:3px; margin-right:6px;",
+            text: sRow[COL.SPEC_ID]
+          }, left);
+          el("span", {
+            style: "font-size:10.5px; font-weight:700; background:#172554; color:#93c5fd; padding:2px 6px; border-radius:3px; margin-right:6px;",
+            text: sRow[COL.SECTION]
+          }, left);
+          el("span", {
+            style: "font-size:13px; font-weight:700; color:#f8fafc;",
+            text: sRow[COL.TITLE]
+          }, left);
+
+          if (sRow[COL.DOC_PATH]) {
+            el("a", {
+              href: sRow[COL.DOC_PATH],
+              target: "_blank",
+              rel: "noopener",
+              style: "font-size:11px; color:#38bdf8; text-decoration:none; background:#0f172a; border:1px solid #1e3a5f; padding:2px 8px; border-radius:4px;",
+              text: "Open " + sRow[COL.DOC_PATH]
+            }, top);
+          }
+
+          el("div", {
+            style: "font-size:12px; color:#cbd5e1; line-height:1.45;",
+            text: sRow[COL.VALUE]
+          }, box);
+        });
+      }
+
+      // Section 3: Retired SSOT History (if any)
+      if (refsInfo.retiredSpecs.length > 0) {
+        el("div", {
+          style: "font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:#f87171; margin:14px 0 8px 0;",
+          text: "Retired SSOT History (is_deleted = 1) — " + refsInfo.retiredSpecs.length
+        }, bodyEl);
+
+        refsInfo.retiredSpecs.forEach(function(sRow) {
+          var box = el("div", {
+            style: "background:#140c0f; border:1px solid #3f1d24; border-left:3px solid #ef4444; border-radius:6px; padding:10px 12px; margin-bottom:8px; opacity:0.85;"
+          }, bodyEl);
+          var top = el("div", { style: "margin-bottom:4px;" }, box);
+          el("span", {
+            style: "font-family:Consolas,monospace; font-size:11px; font-weight:700; background:#450a0a; color:#fca5a5; padding:2px 6px; border-radius:3px; margin-right:6px;",
+            text: sRow[COL.SPEC_ID] + (sRow[COL.REPLACED_BY] ? (" -> " + sRow[COL.REPLACED_BY]) : " (RETIRED)")
+          }, top);
+          el("span", {
+            style: "font-size:12.5px; font-weight:700; color:#fca5a5; text-decoration:line-through;",
+            text: sRow[COL.TITLE]
+          }, top);
+          el("div", {
+            style: "font-size:11.5px; color:#94a3b8; margin-top:3px;",
+            text: sRow[COL.CHANGE_REASON] || sRow[COL.VALUE]
+          }, box);
+        });
+      }
+
+      modal.style.display = "block";
+    }
+
+    function closeSsotRefsModal() {
+      var modal = document.getElementById("ssot-refs-modal");
+      if (modal) modal.style.display = "none";
+    }
 
     // Initialize Encrypted Vault on load
     function initVault() {
@@ -773,7 +1023,7 @@
           }
         }
 
-        // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc, AppearsInDocs]
+        // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc]
         rows2D.push([
           i,
           cols[0] || "General",
@@ -789,8 +1039,7 @@
           docPath,
           cols[9] || "",
           cols[6] || "",
-          cols[7] || "",
-          (cols[13] || "").trim()
+          cols[7] || ""
         ]);
       }
 
@@ -902,10 +1151,11 @@
         }
       }
 
-      // Render Table via xtbl.js with interactive status, image, doc, cross-references and edit callbacks
+      // Render Table via xtbl.js with live SSOT LEFT JOIN refs button + modal
       xTbl.renderTable("table-mount", displayData, {
-        headers: ["Category", "Component Name", "Hardware Specification", "Qty", "Unit Rate", "Total", "Status", "Vendor", "Image", "Spec Doc", "Appears In", "Action"],
-        showAppearsIn: true,
+        headers: ["Category", "Component Name", "Hardware Specification", "Qty", "Unit Rate", "Total", "Status", "Vendor", "Image", "Spec Doc", "Related Docs", "Action"],
+        getRowRefs: findSsotRefsForBomRow,
+        onShowRefs: openSsotRefsModal,
         onStatusChange: handleStatusChange,
         onImageChange: handleImageChange,
         onDocChange: handleDocChange,
@@ -1340,7 +1590,6 @@
       var remarks = document.getElementById("new-comp-remarks").value.trim();
       var img = document.getElementById("new-comp-image").value.trim();
       var doc = document.getElementById("new-comp-doc").value.trim() || "PROJECT.md";
-      var appearsIn = document.getElementById("new-comp-appears").value.trim();
 
       var total = (qty * rate).toFixed(2);
       var rawStatus = "Pending (" + qty + ")";
@@ -1349,7 +1598,7 @@
       else if (statusKey === "omitted") rawStatus = "Omitted";
 
       var newRowId = masterDataset.length + 1;
-      // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc, AppearsInDocs]
+      // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc]
       masterDataset.push([
         newRowId,
         cat,
@@ -1365,8 +1614,7 @@
         doc,
         rawStatus,
         total,
-        total,
-        appearsIn
+        total
       ]);
 
       dirtyChangesCount++;
@@ -1391,7 +1639,6 @@
       document.getElementById("edit-comp-remarks").value = row[9];
       document.getElementById("edit-comp-image").value = row[10] || "";
       document.getElementById("edit-comp-doc").value = row[11] || "";
-      document.getElementById("edit-comp-appears").value = row[15] || "";
 
       document.getElementById("edit-comp-modal").style.display = "block";
     }
@@ -1414,7 +1661,6 @@
       var remarks = document.getElementById("edit-comp-remarks").value.trim();
       var img = document.getElementById("edit-comp-image").value.trim();
       var doc = document.getElementById("edit-comp-doc").value.trim() || "PROJECT.md";
-      var appearsIn = document.getElementById("edit-comp-appears").value.trim();
 
       var total = (qty * rate).toFixed(2);
       var rawStatus = "Pending (" + qty + ")";
@@ -1438,7 +1684,6 @@
           masterDataset[i][12] = rawStatus;
           masterDataset[i][13] = total;
           masterDataset[i][14] = total;
-          masterDataset[i][15] = appearsIn;
           break;
         }
       }
@@ -1485,16 +1730,13 @@
     // TSV Export & Direct GitHub API Sync
     // =========================================================================
     function generateTsvFromDataset() {
-      var header = rawHeaderLine || "Category\tItem\tSpecification\tQty\tUnit\tRate (INR)\tTotal As-Listed (INR)\tTotal Calculated (INR)\tVendor\tStock Status\tRemarks\tImage\tDoc\tAppears In Docs";
+      var header = rawHeaderLine || "Category\tItem\tSpecification\tQty\tUnit\tRate (INR)\tTotal As-Listed (INR)\tTotal Calculated (INR)\tVendor\tStock Status\tRemarks\tImage\tDoc";
       if (header.indexOf("\tDoc") === -1) {
         if (header.indexOf("\tImage") === -1) {
           header += "\tImage\tDoc";
         } else {
           header += "\tDoc";
         }
-      }
-      if (header.indexOf("\tAppears In Docs") === -1) {
-        header += "\tAppears In Docs";
       }
       var lines = [header];
 
@@ -1512,9 +1754,8 @@
         var remarks = row[9];
         var imgPath = row[10] || "";
         var docPath = row[11] || "";
-        var appearsIn = row[15] || "";
 
-        lines.push([cat, item, spec, qty, unit, rate, totalListed, totalCalc, vendor, stockStatus, remarks, imgPath, docPath, appearsIn].join("\t"));
+        lines.push([cat, item, spec, qty, unit, rate, totalListed, totalCalc, vendor, stockStatus, remarks, imgPath, docPath].join("\t"));
       });
 
       return lines.join("\n") + "\n";

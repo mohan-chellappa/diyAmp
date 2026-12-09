@@ -22,33 +22,8 @@ var xTbl = (function() {
     var onImageChange = options.onImageChange || null;
     var onDocChange = options.onDocChange || null;
     var onEditRow = options.onEditRow || null;
-    var showAppearsIn = Boolean(options.showAppearsIn);
-
-    var DOC_SHORT_LABELS = {
-      "SYSTEM_SPEC_EXPLORER.html": "SSOT",
-      "SIMPLIFIED_APPLICATION_DIAGRAM_V3_FINAL.html": "App v3.1",
-      "WIRING_DIAGRAM.html": "Wiring",
-      "CIRCUIT_DIAGRAM.html": "Circuit",
-      "CARRIER_MOTHERBOARD_DIAGRAM.html": "Carrier",
-      "AMP_DESIGN_DRAWING.html": "CAD",
-      "DAC_PINOUT_ANNOTATED.html": "DAC Pinout",
-      "PCM1808_SOLDERING_GUIDE.html": "ADC Guide",
-      "DC_SOCKET_SOLDERING_GUIDE.html": "DC Guide",
-      "ASSEMBLY_MANUAL.html": "Assembly",
-      "TECHNICAL_EVALUATION.html": "Tech Eval",
-      "QUALITY_MANAGEMENT_FMEA_CP.html": "FMEA",
-      "PROJECT.md": "PROJECT.md",
-      "WIRING_DIAGRAM.md": "Wiring.md",
-      "BT_RECEIVER_PCM1808.md": "BT+ADC.md",
-      "ACOUSTIC_REFLECTOR_DESIGN.md": "Reflector.md",
-      "esp32.md": "esp32.md"
-    };
-
-    function formatDocPillLabel(fileName) {
-      if (DOC_SHORT_LABELS[fileName]) return DOC_SHORT_LABELS[fileName];
-      var base = fileName.replace(/\.md$/i, "").replace(/\.html$/i, "");
-      return base.length > 16 ? (base.substring(0, 15) + "…") : base;
-    }
+    var getRowRefs = options.getRowRefs || null;
+    var onShowRefs = options.onShowRefs || null;
 
     var table = document.createElement("table");
     table.className = "w3-table w3-bordered w3-hoverable w3-small";
@@ -363,49 +338,48 @@ var xTbl = (function() {
       }
       tr.appendChild(tdDoc);
 
-      if (showAppearsIn) {
+      if (getRowRefs && onShowRefs) {
         var tdRefs = document.createElement("td");
-        tdRefs.style.minWidth = "190px";
-        tdRefs.style.maxWidth = "280px";
-        var rawRefs = (row[15] || "").trim();
-        if (rawRefs) {
-          var pillBox = document.createElement("div");
-          pillBox.style.display = "flex";
-          pillBox.style.flexWrap = "wrap";
-          pillBox.style.gap = "4px";
-          rawRefs.split(" | ").forEach(function(docFile) {
-            var clean = docFile.trim();
-            if (!clean) return;
-            var a = document.createElement("a");
-            a.href = clean;
-            a.target = "_blank";
-            a.rel = "noopener";
-            a.title = "Open " + clean;
-            a.textContent = formatDocPillLabel(clean);
-            a.style.display = "inline-block";
-            a.style.padding = "2px 6px";
-            a.style.borderRadius = "3px";
-            a.style.fontSize = "10.5px";
-            a.style.fontWeight = "600";
-            a.style.textDecoration = "none";
-            if (clean === "SYSTEM_SPEC_EXPLORER.html") {
-              a.style.background = "#064e3b";
-              a.style.color = "#6ee7b7";
-              a.style.border = "1px solid #10b981";
-            } else if (/\.html$/i.test(clean)) {
-              a.style.background = "#0c223a";
-              a.style.color = "#7dd3fc";
-              a.style.border = "1px solid #1e3a5f";
-            } else {
-              a.style.background = "#1e293b";
-              a.style.color = "#cbd5e1";
-              a.style.border = "1px solid #334155";
-            }
-            a.onmouseover = function() { this.style.filter = "brightness(1.25)"; };
-            a.onmouseout = function() { this.style.filter = "none"; };
-            pillBox.appendChild(a);
-          });
-          tdRefs.appendChild(pillBox);
+        tdRefs.style.whiteSpace = "nowrap";
+        var refsInfo = getRowRefs(row);
+        var activeCnt = refsInfo && refsInfo.activeSpecs ? refsInfo.activeSpecs.length : 0;
+        var retiredCnt = refsInfo && refsInfo.retiredSpecs ? refsInfo.retiredSpecs.length : 0;
+        var docCnt = refsInfo && refsInfo.docs ? refsInfo.docs.length : 0;
+
+        if (activeCnt > 0 || retiredCnt > 0 || docCnt > 0) {
+          var refBtn = document.createElement("button");
+          refBtn.className = "w3-button w3-tiny";
+          refBtn.style.padding = "3px 8px";
+          refBtn.style.fontSize = "11px";
+          refBtn.style.fontWeight = "600";
+          refBtn.style.borderRadius = "4px";
+          refBtn.style.cursor = "pointer";
+
+          if (activeCnt > 0) {
+            refBtn.style.background = "#062c24";
+            refBtn.style.color = "#6ee7b7";
+            refBtn.style.border = "1px solid rgba(16, 185, 129, 0.5)";
+            refBtn.textContent = "🔗 " + docCnt + (docCnt === 1 ? " Doc" : " Docs");
+            refBtn.title = activeCnt + " active SSOT spec(s), " + docCnt + " related doc(s) — click to view";
+          } else if (retiredCnt > 0) {
+            refBtn.style.background = "#2b1215";
+            refBtn.style.color = "#fca5a5";
+            refBtn.style.border = "1px solid rgba(239, 68, 68, 0.45)";
+            refBtn.textContent = "⊘ Retired (" + retiredCnt + ")";
+            refBtn.title = "Only referenced in " + retiredCnt + " retired SSOT spec(s) — click to inspect history";
+          } else {
+            refBtn.style.background = "#1e293b";
+            refBtn.style.color = "#94a3b8";
+            refBtn.style.border = "1px solid #334155";
+            refBtn.textContent = "🔗 " + docCnt + (docCnt === 1 ? " Doc" : " Docs");
+            refBtn.title = "Click to view related doc";
+          }
+
+          refBtn.onclick = function(e) {
+            e.stopPropagation();
+            onShowRefs(row, refsInfo);
+          };
+          tdRefs.appendChild(refBtn);
         } else {
           tdRefs.textContent = "—";
           tdRefs.style.color = "#64748b";
