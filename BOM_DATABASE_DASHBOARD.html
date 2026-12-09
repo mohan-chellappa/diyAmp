@@ -1498,6 +1498,45 @@
       "esp32.md": true
     };
     var activeExistingEditableDocPath = "";
+    var sessionDocCache = {};
+    var initialLoadedNotepadText = "";
+
+    function fetchLiveRepoText(docPath) {
+      if (Object.prototype.hasOwnProperty.call(sessionDocCache, docPath)) {
+        return Promise.resolve({ text: sessionDocCache[docPath], source: "latest saved in this session" });
+      }
+      if (activeToken) {
+        var encodedPath = docPath.split("/").map(encodeURIComponent).join("/");
+        var apiUrl = "https://api.github.com/repos/mohan-chellappa/diyAmp/contents/" + encodedPath + "?ref=main&t=" + Date.now();
+        return fetch(apiUrl, {
+          cache: "no-store",
+          headers: {
+            "Authorization": "Bearer " + activeToken,
+            "Accept": "application/vnd.github.v3+json"
+          }
+        }).then(function(res) {
+          if (!res.ok) throw new Error("GitHub API HTTP " + res.status);
+          return res.json();
+        }).then(function(json) {
+          if (!json || !json.content) throw new Error("No content");
+          var cleanB64 = String(json.content).replace(/\s+/g, "");
+          return { text: decodeUtf8Base64(cleanB64), source: "GitHub main (live)" };
+        }).catch(function() {
+          return fetch(encodeURI(docPath) + "?t=" + Date.now(), { cache: "no-store" })
+            .then(function(r) {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              return r.text();
+            })
+            .then(function(t) { return { text: t, source: "GitHub Pages" }; });
+        });
+      }
+      return fetch(encodeURI(docPath) + "?t=" + Date.now(), { cache: "no-store" })
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(function(t) { return { text: t, source: "GitHub Pages" }; });
+    }
 
     function isEditableComponentDoc(docPath) {
       if (!docPath) return false;
@@ -1595,10 +1634,13 @@
       if (pasteNameEl) pasteNameEl.value = targetFile;
       if (pasteTextEl) pasteTextEl.value = "";
       if (pasteStatusEl) pasteStatusEl.style.display = "none";
+      initialLoadedNotepadText = "";
 
       if (pendingUploads[targetFile]) {
         try {
-          if (pasteTextEl) pasteTextEl.value = decodeUtf8Base64(pendingUploads[targetFile]);
+          var stagedText = decodeUtf8Base64(pendingUploads[targetFile]);
+          if (pasteTextEl) pasteTextEl.value = stagedText;
+          initialLoadedNotepadText = stagedText;
           if (pasteStatusEl) {
             pasteStatusEl.style.display = "block";
             pasteStatusEl.style.color = "#34d399";
@@ -1609,21 +1651,19 @@
         if (pasteStatusEl) {
           pasteStatusEl.style.display = "block";
           pasteStatusEl.style.color = "#38bdf8";
-          pasteStatusEl.textContent = "Loading existing data from " + currentDocPath + "...";
+          pasteStatusEl.textContent = "Loading live data from GitHub (" + currentDocPath + ")...";
         }
         var loadingForRow = rowId;
-        fetch(encodeURI(currentDocPath) + "?t=" + Date.now())
-          .then(function(res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.text();
-          })
-          .then(function(existingText) {
+        fetchLiveRepoText(currentDocPath)
+          .then(function(result) {
             if (activeDocRowId !== loadingForRow) return;
+            var existingText = result.text || "";
             if (pasteTextEl) pasteTextEl.value = existingText;
+            initialLoadedNotepadText = existingText;
             if (pasteStatusEl) {
               pasteStatusEl.style.display = "block";
               pasteStatusEl.style.color = "#34d399";
-              pasteStatusEl.textContent = "Loaded existing " + currentDocPath + " (" + existingText.length + " chars) — edit directly or click 'Append Below' to add more data.";
+              pasteStatusEl.textContent = "Loaded " + currentDocPath + " from " + result.source + " (" + existingText.length + " chars) — edit directly or click 'Append Below'.";
             }
           })
           .catch(function() {
@@ -1747,6 +1787,8 @@
 
       var normalizedText = rawText.replace(/\r\n/g, "\n") + "\n";
       pendingDocBase64 = encodeUtf8Base64(normalizedText);
+      sessionDocCache[targetPath] = normalizedText;
+      initialLoadedNotepadText = normalizedText;
 
       if (dlCheck && dlCheck.checked) {
         triggerLocalTextDownload(targetPath, normalizedText);
@@ -1772,6 +1814,17 @@
     }
 
     function saveComponentDoc() {
+      var pasteTextEl = document.getElementById("doc-paste-text");
+      var pasteNameEl = document.getElementById("doc-paste-filename");
+      var currentPaste = pasteTextEl ? pasteTextEl.value.trim() : "";
+      var initialTrim = (initialLoadedNotepadText || "").trim();
+
+      // If user edited the Notepad box and clicked bottom Apply & Save, capture their Notepad text automatically!
+      if (!pendingDocBase64 && currentPaste && currentPaste !== initialTrim) {
+        savePastedNotepadDoc(false);
+        return;
+      }
+
       var newPath = document.getElementById("doc-path-input").value.trim();
       if (!newPath) {
         alert("Please specify a document path, select a repo document, or enter a URL.");
