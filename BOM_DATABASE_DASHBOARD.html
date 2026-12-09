@@ -327,8 +327,8 @@
     </div>
 
     <!-- Component Document / Spec Sheet Modal -->
-    <div id="doc-upload-modal" class="w3-modal" style="display: none; z-index: 1000;">
-      <div class="w3-modal-content w3-animate-zoom db-card" style="max-width: 550px; background: #0f172a; border: 1px solid #334155;">
+    <div id="doc-upload-modal" class="w3-modal" style="display: none; z-index: 1000;" onclick="if (event.target === this) closeDocModal();">
+      <div class="w3-modal-content w3-animate-zoom db-card" style="max-width: 640px; max-height: 90vh; overflow-y: auto; background: #0f172a; border: 1px solid #334155;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <h4 style="margin: 0; color: #38bdf8; font-size: 16px; font-weight: bold;">📄 Component Document Manager</h4>
           <span onclick="closeDocModal()" style="cursor: pointer; color: #94a3b8; font-size: 20px;">&times;</span>
@@ -345,10 +345,40 @@
           </a>
         </div>
 
-        <!-- Option 1: Internet Document / Datasheet URL -->
+        <!-- Option 1: Quick Paste Spec into Notepad (.txt) -> Save to docs/ & Git -->
+        <div style="margin-bottom: 14px; background: #071915; padding: 12px; border-radius: 6px; border: 1px solid #10b981;">
+          <label style="font-size: 12px; color: #34d399; font-weight: 700; display: block; margin-bottom: 6px;">
+            📝 Option 1: Paste Spec Text &rarr; Save as Notepad (.txt) in <code>docs/</code> &amp; Git
+          </label>
+          <div style="margin-bottom: 8px;">
+            <label for="doc-paste-filename" style="font-size: 11px; color: #94a3b8; display: block; margin-bottom: 3px;">Target Notepad File Path (inside <code>docs/</code>):</label>
+            <input type="text" id="doc-paste-filename" class="w3-input" placeholder="docs/Component_Name.txt" style="background: #060a12; color: #6ee7b7; border: 1px solid #1e3a34; border-radius: 4px; font-size: 12px; padding: 7px; font-family: Consolas, Menlo, monospace;">
+          </div>
+          <div style="margin-bottom: 8px;">
+            <label for="doc-paste-text" style="font-size: 11px; color: #94a3b8; display: block; margin-bottom: 3px;">Paste Specification / Datasheet / Pinout Notes:</label>
+            <textarea id="doc-paste-text" rows="6" class="w3-input" placeholder="Paste specs copied from Robu, Hubtronics, Amazon, or datasheet here..." style="background: #060a12; color: #f1f5f9; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 8px; font-family: Consolas, Menlo, monospace; resize: vertical;"></textarea>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <label style="font-size: 11.5px; color: #cbd5e1; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <input type="checkbox" id="doc-paste-download-local" style="cursor: pointer;">
+              Also download local .txt copy
+            </label>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="filter-btn" type="button" onclick="savePastedNotepadDoc(false)" style="margin: 0; background: #1e293b; color: #cbd5e1; border-color: #475569; padding: 6px 10px;">
+                📋 Stage (Push Later)
+              </button>
+              <button class="filter-btn active" type="button" onclick="savePastedNotepadDoc(true)" style="margin: 0; background: #059669; border-color: #10b981; padding: 6px 12px;">
+                🚀 Save .txt to docs/ &amp; Push to Git
+              </button>
+            </div>
+          </div>
+          <div id="doc-paste-status-msg" style="font-size: 11px; margin-top: 6px; display: none;"></div>
+        </div>
+
+        <!-- Option 2: Internet Document / Datasheet URL -->
         <div style="margin-bottom: 14px; background: #090e17; padding: 12px; border-radius: 6px; border: 1px solid #1e293b;">
           <label style="font-size: 11.5px; color: #38bdf8; font-weight: 600; display: block; margin-bottom: 6px;">
-            🌐 Option 1: Link Internet Datasheet / Spec Sheet URL (PDF, Web, Vendor):
+            🌐 Option 2: Link Internet Datasheet / Spec Sheet URL (PDF, Web, Vendor):
           </label>
           <div style="display: flex; gap: 6px;">
             <input type="text" id="doc-url-input" class="w3-input" placeholder="https://example.com/datasheet.pdf or spec page" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 8px;">
@@ -359,10 +389,10 @@
           <div id="doc-pull-status-msg" style="font-size: 11px; margin-top: 6px; display: none;"></div>
         </div>
 
-        <!-- Option 2: Select Existing Repository Spec or Upload from Device -->
+        <!-- Option 3: Select Existing Repository Spec or Upload from Device -->
         <div style="margin-bottom: 14px; background: #090e17; padding: 12px; border-radius: 6px; border: 1px solid #1e293b;">
           <label style="font-size: 11.5px; color: #38bdf8; font-weight: 600; display: block; margin-bottom: 6px;">
-            📂 Option 2: Choose from Project Specs or Upload File:
+            📂 Option 3: Choose from Project Specs or Upload File:
           </label>
           
           <div style="margin-bottom: 8px;">
@@ -633,7 +663,10 @@
       loadSsotIndex();
       initVault();
       document.addEventListener("keydown", function(e) {
-        if (e.key === "Escape") closeSsotRefsModal();
+        if (e.key === "Escape") {
+          closeSsotRefsModal();
+          closeDocModal();
+        }
       });
     });
 
@@ -1447,6 +1480,47 @@
       "ASSEMBLY_GUIDE.md"
     ];
 
+    function buildNotepadFilename(compName) {
+      var slug = (compName || "component_spec")
+        .replace(/[^a-zA-Z0-9._-]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      if (!slug) slug = "component_spec";
+      return "docs/" + slug + ".txt";
+    }
+
+    function normalizeNotepadPath(rawPath, compName) {
+      var p = (rawPath || "").trim().replace(/\\/g, "/");
+      if (!p) return buildNotepadFilename(compName);
+      if (p.indexOf("/") === -1) {
+        p = "docs/" + p;
+      }
+      var parts = p.split("/");
+      var fileName = parts.pop().replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
+      if (!fileName) fileName = "component_spec.txt";
+      if (!/\.(txt|md)$/i.test(fileName)) {
+        fileName += ".txt";
+      }
+      parts.push(fileName);
+      return parts.join("/");
+    }
+
+    function encodeUtf8Base64(text) {
+      return btoa(unescape(encodeURIComponent(text)));
+    }
+
+    function triggerLocalTextDownload(filePath, textContent) {
+      var justName = filePath.split("/").pop() || "spec.txt";
+      var blob = new Blob([textContent], { type: "text/plain;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.setAttribute("href", url);
+      a.setAttribute("download", justName);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     function handleDocChange(rowId, compName, currentDocPath) {
       activeDocRowId = rowId;
       pendingDocBase64 = null;
@@ -1455,6 +1529,17 @@
       document.getElementById("doc-path-input").value = currentDocPath || "";
       document.getElementById("doc-file-input").value = "";
       document.getElementById("doc-file-selected-name").style.display = "none";
+
+      // Reset quick-paste Notepad box with clean auto-generated docs/*.txt path
+      var pasteNameEl = document.getElementById("doc-paste-filename");
+      var pasteTextEl = document.getElementById("doc-paste-text");
+      var pasteStatusEl = document.getElementById("doc-paste-status-msg");
+      if (pasteNameEl) {
+        var useExistingTxt = currentDocPath && /^docs\/.+\.(txt|md)$/i.test(currentDocPath);
+        pasteNameEl.value = useExistingTxt ? currentDocPath : buildNotepadFilename(compName);
+      }
+      if (pasteTextEl) pasteTextEl.value = "";
+      if (pasteStatusEl) pasteStatusEl.style.display = "none";
 
       var isWebUrl = currentDocPath && (currentDocPath.indexOf("http://") === 0 || currentDocPath.indexOf("https://") === 0);
       document.getElementById("doc-url-input").value = isWebUrl ? currentDocPath : "";
@@ -1536,6 +1621,53 @@
         pendingDocBase64 = parts[1];
       };
       reader.readAsDataURL(file);
+    }
+
+    function savePastedNotepadDoc(pushImmediately) {
+      var pasteTextEl = document.getElementById("doc-paste-text");
+      var pasteNameEl = document.getElementById("doc-paste-filename");
+      var statusEl = document.getElementById("doc-paste-status-msg");
+      var dlCheck = document.getElementById("doc-paste-download-local");
+      var compName = document.getElementById("doc-modal-comp-name").textContent.replace("Item: ", "");
+
+      var rawText = pasteTextEl ? pasteTextEl.value.trim() : "";
+      if (!rawText) {
+        if (statusEl) {
+          statusEl.style.display = "block";
+          statusEl.style.color = "#f87171";
+          statusEl.textContent = "Please paste specification text before saving.";
+        }
+        return;
+      }
+
+      var targetPath = normalizeNotepadPath(pasteNameEl ? pasteNameEl.value : "", compName);
+      if (pasteNameEl) pasteNameEl.value = targetPath;
+      document.getElementById("doc-path-input").value = targetPath;
+
+      var normalizedText = rawText.replace(/\r\n/g, "\n") + "\n";
+      pendingDocBase64 = encodeUtf8Base64(normalizedText);
+
+      if (dlCheck && dlCheck.checked) {
+        triggerLocalTextDownload(targetPath, normalizedText);
+      }
+
+      if (activeDocRowId === null) return;
+      for (var i = 0; i < masterDataset.length; i++) {
+        if (masterDataset[i][0] === activeDocRowId) {
+          masterDataset[i][11] = targetPath;
+          break;
+        }
+      }
+
+      pendingUploads[targetPath] = pendingDocBase64;
+      dirtyChangesCount++;
+      closeDocModal();
+      refreshUI();
+      showSyncToolbar();
+
+      if (pushImmediately) {
+        syncToGitHub();
+      }
     }
 
     function saveComponentDoc() {
@@ -1989,8 +2121,9 @@
           }).then(function(res) {
             return res.ok ? res.json() : null;
           }).then(function(existing) {
+            var isDocFile = imgPath.indexOf("docs/") === 0;
             var bodyObj = {
-              message: "Upload component photo: " + imgPath,
+              message: (isDocFile ? "Upload spec doc: " : "Upload component photo: ") + imgPath,
               content: fileBase64,
               branch: "main"
             };
