@@ -483,6 +483,11 @@
             </div>
           </div>
 
+          <div style="margin-bottom: 16px;">
+            <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Appears In Docs (pipe <code>|</code> separated, Optional)</label>
+            <input type="text" id="new-comp-appears" class="w3-input" placeholder="e.g. SYSTEM_SPEC_EXPLORER.html | WIRING_DIAGRAM.html | PROJECT.md" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+          </div>
+
           <div style="display: flex; justify-content: flex-end; gap: 8px;">
             <button type="button" class="filter-btn" onclick="closeAddComponentModal()">Cancel</button>
             <button type="submit" class="filter-btn active" style="background: #10b981; border-color: #059669;">
@@ -581,6 +586,11 @@
             </div>
           </div>
 
+          <div style="margin-bottom: 16px;">
+            <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Appears In Docs (pipe <code>|</code> separated)</label>
+            <input type="text" id="edit-comp-appears" class="w3-input" placeholder="SYSTEM_SPEC_EXPLORER.html | WIRING_DIAGRAM.html | PROJECT.md" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+          </div>
+
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <button type="button" class="filter-btn" onclick="handleDeleteComponent()" style="background: #7f1d1d; border-color: #991b1b; color: #fca5a5;">
               🗑 Remove from BOM
@@ -599,7 +609,7 @@
   </div>
 
   <!-- Scripts: xtbl.js only (Zero External Cloud DB) -->
-  <script src="xtbl.js?v=3.0"></script>
+  <script src="xtbl.js?v=3.1"></script>
   <script>
     var masterDataset = [];
     var rawHeaderLine = "";
@@ -763,7 +773,7 @@
           }
         }
 
-        // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc]
+        // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc, AppearsInDocs]
         rows2D.push([
           i,
           cols[0] || "General",
@@ -779,7 +789,8 @@
           docPath,
           cols[9] || "",
           cols[6] || "",
-          cols[7] || ""
+          cols[7] || "",
+          (cols[13] || "").trim()
         ]);
       }
 
@@ -891,9 +902,10 @@
         }
       }
 
-      // Render Table via xtbl.js with interactive status, image, doc and edit callbacks
+      // Render Table via xtbl.js with interactive status, image, doc, cross-references and edit callbacks
       xTbl.renderTable("table-mount", displayData, {
-        headers: ["Category", "Component Name", "Hardware Specification", "Qty", "Unit Rate", "Total", "Status", "Vendor", "Image", "Spec Doc", "Action"],
+        headers: ["Category", "Component Name", "Hardware Specification", "Qty", "Unit Rate", "Total", "Status", "Vendor", "Image", "Spec Doc", "Appears In", "Action"],
+        showAppearsIn: true,
         onStatusChange: handleStatusChange,
         onImageChange: handleImageChange,
         onDocChange: handleDocChange,
@@ -1328,6 +1340,7 @@
       var remarks = document.getElementById("new-comp-remarks").value.trim();
       var img = document.getElementById("new-comp-image").value.trim();
       var doc = document.getElementById("new-comp-doc").value.trim() || "PROJECT.md";
+      var appearsIn = document.getElementById("new-comp-appears").value.trim();
 
       var total = (qty * rate).toFixed(2);
       var rawStatus = "Pending (" + qty + ")";
@@ -1336,7 +1349,7 @@
       else if (statusKey === "omitted") rawStatus = "Omitted";
 
       var newRowId = masterDataset.length + 1;
-      // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc]
+      // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc, AppearsInDocs]
       masterDataset.push([
         newRowId,
         cat,
@@ -1352,7 +1365,8 @@
         doc,
         rawStatus,
         total,
-        total
+        total,
+        appearsIn
       ]);
 
       dirtyChangesCount++;
@@ -1377,6 +1391,7 @@
       document.getElementById("edit-comp-remarks").value = row[9];
       document.getElementById("edit-comp-image").value = row[10] || "";
       document.getElementById("edit-comp-doc").value = row[11] || "";
+      document.getElementById("edit-comp-appears").value = row[15] || "";
 
       document.getElementById("edit-comp-modal").style.display = "block";
     }
@@ -1399,6 +1414,7 @@
       var remarks = document.getElementById("edit-comp-remarks").value.trim();
       var img = document.getElementById("edit-comp-image").value.trim();
       var doc = document.getElementById("edit-comp-doc").value.trim() || "PROJECT.md";
+      var appearsIn = document.getElementById("edit-comp-appears").value.trim();
 
       var total = (qty * rate).toFixed(2);
       var rawStatus = "Pending (" + qty + ")";
@@ -1422,6 +1438,7 @@
           masterDataset[i][12] = rawStatus;
           masterDataset[i][13] = total;
           masterDataset[i][14] = total;
+          masterDataset[i][15] = appearsIn;
           break;
         }
       }
@@ -1468,13 +1485,16 @@
     // TSV Export & Direct GitHub API Sync
     // =========================================================================
     function generateTsvFromDataset() {
-      var header = rawHeaderLine || "Category\tItem\tSpecification\tQty\tUnit\tRate (INR)\tTotal As-Listed (INR)\tTotal Calculated (INR)\tVendor\tStock Status\tRemarks\tImage\tDoc";
+      var header = rawHeaderLine || "Category\tItem\tSpecification\tQty\tUnit\tRate (INR)\tTotal As-Listed (INR)\tTotal Calculated (INR)\tVendor\tStock Status\tRemarks\tImage\tDoc\tAppears In Docs";
       if (header.indexOf("\tDoc") === -1) {
         if (header.indexOf("\tImage") === -1) {
           header += "\tImage\tDoc";
         } else {
           header += "\tDoc";
         }
+      }
+      if (header.indexOf("\tAppears In Docs") === -1) {
+        header += "\tAppears In Docs";
       }
       var lines = [header];
 
@@ -1492,8 +1512,9 @@
         var remarks = row[9];
         var imgPath = row[10] || "";
         var docPath = row[11] || "";
+        var appearsIn = row[15] || "";
 
-        lines.push([cat, item, spec, qty, unit, rate, totalListed, totalCalc, vendor, stockStatus, remarks, imgPath, docPath].join("\t"));
+        lines.push([cat, item, spec, qty, unit, rate, totalListed, totalCalc, vendor, stockStatus, remarks, imgPath, docPath, appearsIn].join("\t"));
       });
 
       return lines.join("\n") + "\n";
