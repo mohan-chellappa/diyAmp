@@ -1,0 +1,6 @@
+"Please ship all inner cutout / scrap material along 
+with the finished sheets (do not discard loose cutouts). 
+Both the Acrylic sheet (REV9_01_ALL_ACRYLIC_3mm_407x364mm.dxf) 
+and the Aluminum Roof (REV9_02_ALUMINUM_3mm_205x362mm.dxf,
+ containing 4x micro-tabbed 46 x 17 mm mounting rails inside
+  the center cutout) require all nested parts."

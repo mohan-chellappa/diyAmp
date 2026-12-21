@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DIY 7-Channel Active Amplifier — Single Source of Truth (Rev 7.2)</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 11mm 11mm 12mm 11mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 11.5px;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .screen-bar {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px solid #0284c7;
+    }
+    .book-sheet {
+      max-width: 210mm;
+      margin: 14px auto 28px auto;
+      background: #ffffff;
+      padding: 12mm 12mm 14mm 12mm;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+      border-radius: 4px;
+    }
+    @media print {
+      body { background: #ffffff; margin: 0; padding: 0; }
+      .no-print { display: none !important; }
+      .book-sheet {
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .chapter { page-break-before: always; break-before: page; }
+      .avoid-break { page-break-inside: avoid; break-inside: avoid; }
+      tr { page-break-inside: avoid; break-inside: avoid; }
+    }
+    .cover-header {
+      border: 2px solid #0f172a;
+      border-top: 8px solid #0284c7;
+      padding: 16px 18px;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+    .cover-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #0284c7;
+    }
+    .cover-title {
+      font-size: 23px;
+      font-weight: 800;
+      margin: 4px 0 6px 0;
+      color: #0f172a;
+    }
+    .cover-sub {
+      font-size: 12px;
+      color: #334155;
+      margin: 0;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0284c7;
+      background: #f8fafc;
+      padding: 8px 10px;
+    }
+    .kpi-val { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .kpi-lbl { font-size: 9.5px; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; }
+    .toc-box {
+      border: 1.5px solid #0f172a;
+      padding: 12px 14px;
+      background: #ffffff;
+      margin-bottom: 14px;
+    }
+    .toc-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .toc-item {
+      border-bottom: 1px dotted #cbd5e1;
+      padding: 6px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .toc-item a {
+      color: #0369a1;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 12px;
+    }
+    .toc-item a:hover { text-decoration: underline; }
+    .toc-desc { color: #475569; font-size: 10.5px; text-align: right; }
+    .ch-banner {
+      border-left: 6px solid #0284c7;
+      background: #f1f5f9;
+      padding: 8px 12px;
+      margin: 6px 0 12px 0;
+      border-top: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .ch-num {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #0284c7;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .ch-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 2px 0 0 0;
+    }
+    h3.sec-sub {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 1.5px solid #94a3b8;
+      padding-bottom: 3px;
+      margin: 12px 0 6px 0;
+    }
+    table.ssot-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 10px;
+    }
+    table.ssot-tbl th {
+      background: #0f172a;
+      color: #ffffff;
+      text-align: left;
+      padding: 5px 6px;
+      border: 1px solid #334155;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    table.ssot-tbl td {
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    table.ssot-tbl tr:nth-child(even) td { background: #f8fafc; }
+    .callout {
+      border: 1px solid #bae6fd;
+      border-left: 4px solid #0284c7;
+      background: #f0f9ff;
+      padding: 7px 10px;
+      margin: 8px 0;
+      font-size: 10.5px;
+    }
+    .callout-warn {
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      background: #fffbeb;
+      padding: 7px 10px;
+      margin: 8px 0;
+      font-size: 10.5px;
+    }
+    .svg-box {
+      border: 1px solid #94a3b8;
+      background: #0b1120;
+      border-radius: 4px;
+      padding: 6px;
+      margin-bottom: 10px;
+    }
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .fig-cap {
+      font-size: 9.5px;
+      color: #475569;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .photo-card {
+      border: 1px solid #cbd5e1;
+      padding: 6px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .photo-card img {
+      max-width: 100%;
+      max-height: 175px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 4px auto;
+    }
+    .mono { font-family: Consolas, "Courier New", monospace; }
+    .tag-ok { display:inline-block; background:#dcfce7; color:#166534; padding:1px 5px; border-radius:3px; font-weight:700; font-size:9px; }
+    .tag-buy { display:inline-block; background:#fef3c7; color:#92400e; padding:1px 5px; border-radius:3px; font-weight:700; font-size:9px; }
+  </style>
+</head>
+<body>
+
+  <div class="screen-bar no-print">
+    <div>
+      <strong>DIY 7-Channel Active Amplifier</strong> &bull; Master Single Source of Truth (Rev 7.2 All-Laser Single-Vendor)
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="index.html" class="w3-button w3-small w3-round w3-dark-grey" style="text-decoration:none;">Master Hub</a>
+      <a href="PLATE_DIMENSIONS_REV7.pdf" target="_blank" class="w3-button w3-small w3-round w3-green" style="text-decoration:none;">All-Plates PDF</a>
+      <a href="SYSTEM_SPEC_EXPLORER.html" class="w3-button w3-small w3-round w3-blue" style="text-decoration:none;">Spec Explorer</a>
+      <a href="BOM_DATABASE_DASHBOARD.html" class="w3-button w3-small w3-round w3-teal" style="text-decoration:none;">BOM Manager</a>
+      <button type="button" id="btnPrintPdf" class="w3-button w3-small w3-round w3-amber" style="font-weight:700;">Print / Export PDF</button>
+    </div>
+  </div>
+
+  <div class="book-sheet">
+
+    <!-- =================================================================== -->
+    <!-- PAGE 1: COVER + CLICKABLE MASTER INDEX                              -->
+    <!-- =================================================================== -->
+    <div class="cover-header">
+      <div class="cover-kicker">Single Source of Truth &bull; Fabrication, Wiring &amp; Hardware Dossier &bull; Rev 7.2</div>
+      <h1 class="cover-title">DIY 7-Channel Active Home-Theater Amplifier</h1>
+      <p class="cover-sub">
+        Dual ESP32 Audio DSP (ESP32-S3-Pico Master + ESP32-WROOM-32 Slave) &bull; 3&times; PCM5102A DACs + GPIO 25 Sub &bull;
+        PCM1808 ADC + JL V09 (B0505S Isolated) &bull; 3&times; XH-M562 + 1&times; TPA3118 PBTL &bull;
+        205 &times; 180 &times; 140 mm Single-Vendor All-Laser 2-Color Acrylic (67+67 mm) + Flat 3 mm 1100 Alu Roof/Floor + 4&times; Standard M6&times;150 mm Bolts
+      </p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-val">205 &times; 180 &times; 140 mm</div>
+        <div class="kpi-lbl">Outer Cabinet (1.46 : 1)</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val">2 Tiers / 50 mm Gap</div>
+        <div class="kpi-lbl">155&times;120 Top | 165&times;140 Btm</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpiSpecCount">Loading...</div>
+        <div class="kpi-lbl">Active SYSTEM_SPEC Specs</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpiBomTotal">Loading...</div>
+        <div class="kpi-lbl">Active BOM Budget</div>
+      </div>
+    </div>
+
+    <div class="toc-box">
+      <div class="toc-title">Master Document Index (Clickable Chapters)</div>
+      <ul class="toc-list" id="tocList"></ul>
+    </div>
+
+    <div class="callout">
+      <strong>Locked Rev 7.2 Single-Vendor All-Laser Guarantees:</strong>
+      (1) <strong>Zero Wood, 1 Vendor (HyperFabs):</strong> All 14 plate designs cut across <strong>3 Compact Tabbed DXFs</strong> (<span class="mono">TABBED_01</span> Smoked Black 314.2&times;330 / 8.28 m, <span class="mono">TABBED_02</span> Clear/White 314.2&times;324 / 7.18 m, <span class="mono">TABBED_03</span> 1100 Alu 205&times;362 / 3.24 m) &mdash; clamped rigid with <strong>24&times; Concave Slide-Under Collars</strong> (paint Gold) + <strong>8&times; Kerf-Relieved Dust-Seal Strips</strong> on 4&times; standard <strong>M6&times;150 mm</strong> bolts + 4&times; M4 feet.
+      (2) <strong>100% Dust-Sealed Passive Thermal Envelope:</strong> Flat 3 mm 1100 Alu roof &amp; floor (205&times;180 mm) + inverted 100&times;41&times;8 mm rear roof heatsink (40 mm convection gap above Top Tier).
+      (3) <strong>Verified 3D Fitment &amp; 4.3B-BOX Ports:</strong> Internal 2-tier stack shifted rearward (+26 mm front LCD bay); Bottom Tier notched (7.5&times;18.5 mm) to clear rear corner seals; 4.3B-BOX takes <strong>+24V &amp; GND on 6&ndash;36V VIN</strong>, communicates via wireless <strong>ESP-NOW</strong>, and leaves right-side USB-C unblocked 12.7 mm inside.
+      (4) <strong>Single Repo Authority:</strong> Generated from <span class="mono">SYSTEM_SPEC.tsv</span> + <span class="mono">BOM.tsv</span> on <span class="mono" id="genStamp">2026-12-14</span>. Companion printable report: <span class="mono">PLATE_DIMENSIONS_REV7.pdf</span>.
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER 1: EXECUTIVE ARCHITECTURE & ACTIVE SYSTEM_SPEC.TSV          -->
+    <!-- =================================================================== -->
+    <section class="chapter" id="ch1">
+      <div class="ch-banner">
+        <div class="ch-num">Chapter 1</div>
+        <h2 class="ch-title">Rev 7.2 Executive Architecture &amp; Active System Specifications</h2>
+      </div>
+
+      <div class="callout avoid-break">
+        <strong>Thermal &amp; Mechanical Budget:</strong> External Mean Well LRS-350-24 wall SMPS keeps AC mains heat outside the cabinet. Typical living-room draw (&le;50 W total acoustic output) produces ~7.1 W continuous internal waste heat (~11.3 W loud continuous). Dual flat 3 mm aluminum top/floor plates plus the inverted 100&times;41&times;8 mm roof heatsink stabilize internal peak air around ~41&ndash;44 &deg;C in 35 &deg;C Pune summer ambient via sealed natural convection.
+      </div>
+
+      <h3 class="sec-sub">1.1 Active Single-Source Specification Matrix (<span class="mono">SYSTEM_SPEC.tsv</span>)</h3>
+      <div id="specTableHost"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER 2: MASTER BILL OF MATERIALS (BOM.TSV)                       -->
+    <!-- =================================================================== -->
+    <section class="chapter" id="ch2">
+      <div class="ch-banner">
+        <div class="ch-num">Chapter 2</div>
+        <h2 class="ch-title">Master Bill of Materials (<span class="mono">BOM.tsv</span> Active Inventory &amp; Vendors)</h2>
+      </div>
+      <div class="callout avoid-break">
+        <strong>Pimpri / Pune Component Vendor Priority:</strong>
+        (1) <strong>Walk-In (~3 km):</strong> <span class="mono">robogears.in</span> &amp; <span class="mono">exbots.in</span> &nbsp;|&nbsp;
+        (2) <strong>Same-City Warehouse:</strong> <span class="mono">robu.in</span> (~8 km) &amp; <span class="mono">hubtronics.in</span> (~11 km) &nbsp;|&nbsp;
+        (3) <strong>Fallback:</strong> <span class="mono">amazon.in</span>.
+      </div>
+      <h3 class="sec-sub">2.1 Active Hardware, Electronics &amp; Enclosure BOM</h3>
+      <div id="bomTableHost"></div>
+      <h3 class="sec-sub">2.2 Retired / Omitted BOM Rows (Historical Reference Only)</h3>
+      <div id="bomOmittedHost"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER 3: 7-CHANNEL SIGNAL FLOW & BLOCK DIAGRAM                    -->
+    <!-- =================================================================== -->
+    <section class="chapter" id="ch3">
+      <div class="ch-banner">
+        <div class="ch-num">Chapter 3</div>
+        <h2 class="ch-title">7-Channel Audio Signal Flow &amp; Dual-ESP32 DSP Architecture</h2>
+      </div>
+      <div class="svg-box avoid-break">
+        <svg id="svgSignalFlow" viewBox="0 0 1000 500" role="img" aria-label="7-Channel Dual-ESP32 Audio Signal Flow"></svg>
+        <div class="fig-cap" style="color:#cbd5e1;">Fig 3.1 &mdash; Complete audio &amp; control chain from inputs (JL V09 / AUX / 4.3B HMI / HW-040) through Dual-ESP32 DSP and 7 hardware L-pads to 7 BTL speaker channels.</div>
+      </div>
+      <h3 class="sec-sub">3.1 Channel Assignment &amp; Acoustic Crossover Summary</h3>
+      <div id="channelTableHost"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER 4: PINOUTS, POWER BUS & MODULE JUMPER CHEAT-SHEETS          -->
+    <!-- =================================================================== -->
+    <section class="chapter" id="ch4">
+      <div class="ch-banner">
+        <div class="ch-num">Chapter 4</div>
+        <h2 class="ch-title">Master Pin-to-Pin Wiring, Power Bus &amp; Module Jumper Tables</h2>
+      </div>
+      <div class="callout-warn avoid-break">
+        <strong>CRITICAL BENCH SAFETY RULES:</strong>
+        (1) Dial <strong>XL4015</strong> to exact <strong>5.00 V DC</strong> with a multimeter BEFORE connecting ESP32s or DACs.
+        (2) Wire <strong>HW-040 `+` pin to 3.3 V ONLY</strong> (never 5 V!).
+        (3) On <strong>JL V09</strong>, power via B0505S isolated 5 V; <strong>NEVER short Black GND to Yellow audio `AG`</strong> (causes ground loop).
+        (4) Solder <strong>HW-280 `SCK` pad to GND</strong> and configure H1L&ndash;H4L before mounting DACs on the `100&times;45` carrier.
+      </div>
+      <h3 class="sec-sub">4.1 Master Wiring &amp; Clock Star-Hub Pin Map</h3>
+      <div id="pinoutTableHost"></div>
+      <h3 class="sec-sub">4.2 Module Configuration Jumpers &amp; Power Bus</h3>
+      <div id="jumperTableHost"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER 5: OUTER ENCLOSURE 1:1 CAD & CUT SCHEDULE                   -->
+    <!-- =================================================================== -->
+    <section class="chapter" id="ch5">
+      <div class="ch-banner">
+        <div class="ch-num">Chapter 5</div>
+        <h2 class="ch-title">Outer Enclosure CAD (205 &times; 180 &times; 140 mm All-Laser 2-Color Acrylic + 1100 Alu)</h2>
+      </div>
+      <div class="svg-box avoid-break">
+        <svg id="svgEnclosure" viewBox="0 0 1000 540" role="img" aria-label="Rev 7.2 All-Laser Enclosure Panel Blueprint"></svg>
+        <div class="fig-cap" style="color:#cbd5e1;">Fig 5.1 &mdash; Rev 7.2 Zero-Wood All-Laser Cabinet: Dual 205&times;180&times;3 mm 1100 Alu Roof &amp; Floor (3.45 mm mortises + M4 feet), Split Smoked + Clear/White Walls (168.6/143.6 &times; 70.0 mm), 24&times; Gold Collars &amp; 8&times; Kerf-Relieved Dust Seals on 4&times; M6&times;150 mm bolts.</div>
+      </div>
+      <div class="callout-warn avoid-break">
+        <strong>All-Laser Cast Acrylic &amp; Fitment Rules:</strong> All plastic panels cut in 2 Cast Acrylic jobs (<span class="mono">TABBED_01</span> 3 mm Dark Smoked + <span class="mono">TABBED_02</span> 3 mm Frosted Silver) plus <span class="mono">TABBED_03</span> 3 mm Aluminum Roof/Floor. Power the 4.3B-BOX from switched <strong>+24V &amp; GND</strong> on its back 6&ndash;36V VIN terminal (NEVER 5V), and never use countersunk screws on acrylic (pan-head + washers only).
+      </div>
+      <h3 class="sec-sub">5.1 Enclosure Plate Cut Schedule (See <span class="mono">PLATE_DIMENSIONS_REV7.pdf</span> for 1:1 Coords)</h3>
+      <div id="enclosureCutHost"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER 6: TOP TIER & VERTICAL L-PAD BLUEPRINTS                     -->
+    <!-- =================================================================== -->
+    <section class="chapter" id="ch6">
+      <div class="ch-banner">
+        <div class="ch-num">Chapter 6</div>
+        <h2 class="ch-title">Top Power Tier (155 &times; 120 &times; 3 mm) &amp; Vertical 7-Ch L-Pad Card (75 &times; 18 mm)</h2>
+      </div>
+      <div class="svg-box avoid-break">
+        <svg id="svgTopTier" viewBox="0 0 1000 470" role="img" aria-label="Top Tier 155x120 and Vertical L-Pad Blueprint"></svg>
+        <div class="fig-cap" style="color:#cbd5e1;">Fig 6.1 &mdash; Left: Top Tier (`155&times;120 mm`, 3&times; XH-M562 rear 3.5 mm overhang on laser slots, TPA3118 PBTL, 2&times; 4700 &micro;F laid flat, 4&times; WAGO 221-415, 141&times;106 plumb grid). Right: Vertical 7-Ch L-Pad (`75&times;18 mm`, &minus;14.88 dB).</div>
+      </div>
+      <h3 class="sec-sub">6.1 Top Tier Holes, Slots &amp; Clearances</h3>
+      <div id="topTierTableHost"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER 7: BOTTOM TIER & 10x10 ZERO-PCB CUT MAP                     -->
+    <!-- =================================================================== -->
+    <section class="chapter" id="ch7">
+      <div class="ch-banner">
+        <div class="ch-num">Chapter 7</div>
+        <h2 class="ch-title">Unified Bottom Tier (165 &times; 140 &times; 3 mm) &amp; 10&times;10 cm Zero-PCB Cut Map</h2>
+      </div>
+      <div class="svg-box avoid-break">
+        <svg id="svgBottomTier" viewBox="0 0 1000 470" role="img" aria-label="Bottom Tier 165x140 and 10x10cm Zero-PCB Cut Map"></svg>
+        <div class="fig-cap" style="color:#cbd5e1;">Fig 7.1 &mdash; Left: Unified Bottom Tier (`165&times;140 mm`) with Dual ESP32s, `100&times;45` DAC Carrier (`CS1&ndash;CS4`), PCM1808, Auto-Mix, Clock Strip &amp; XL4015. Right: All 4 FR-4 sub-boards cut from one `10&times;10 cm` Zero-PCB (`SKU 1031002`).</div>
+      </div>
+      <h3 class="sec-sub">7.1 Sub-Boards Sawn from Single <span class="mono">10&times;10 cm</span> Zero-PCB (<span class="mono">SKU 1031002</span>)</h3>
+      <div id="pcbCutTableHost"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CHAPTER 8: DXF REV 7 PACK & REFERENCE VISUALS                       -->
+    <!-- =================================================================== -->
+    <section class="chapter" id="ch8">
+      <div class="ch-banner">
+        <div class="ch-num">Chapter 8</div>
+        <h2 class="ch-title">Fabrication DXF Index (<span class="mono">dxf/rev7/</span>) &amp; Assembly Visuals</h2>
+      </div>
+      <h3 class="sec-sub">8.1 Shop-Ready 1:1 AutoCAD R12 (<span class="mono">AC1009</span> mm) Files (<span class="mono">TABBED_01..03</span> Single-Vendor 3-Job Masters)</h3>
+      <div id="dxfTableHost"></div>
+
+      <h3 class="sec-sub">8.2 Tabbed Single-Job Laser Nesting &amp; Breakaway Tab Map (Save Per-Job Charges!)</h3>
+      <div class="svg-box avoid-break">
+        <svg id="svgTabbedMap" viewBox="0 0 1000 430" role="img" aria-label="Rev 7.2 Tabbed 3-Job Laser Nesting Map"></svg>
+        <div class="fig-cap" style="color:#cbd5e1;">Fig 8.1 &mdash; All 3 Rev 7.2 Compact Tabbed Masters (<span class="mono">TABBED_01</span> Dark Smoked 314.2&times;330 / 8.28 m, <span class="mono">TABBED_02</span> Clear/White 314.2&times;324 / 7.18 m, <span class="mono">TABBED_03</span> 1100 Alu 205&times;362 / 3.24 m). Every DXF verified: Layer 0 only, 0 TEXT, 0 Duplicates, NonDeg2 = 0.</div>
+      </div>
+
+      <h3 class="sec-sub">8.3 Locked Rev 7.2 Reference Renders</h3>
+      <div class="photo-grid avoid-break">
+        <div class="photo-card">
+          <img src="image/PROJECT/diy_amp_rev70_all_laser_2color_acrylic_alu.jpg" alt="Rev 7.0 All-Laser 2-Color Showcase Enclosure">
+          <div style="font-weight:700; font-size:10px;">Rev 7.0 Single-Vendor Enclosure: 2-Color Laser Acrylic + R13 Corner Wafers + Brushed Alu Roof/Floor</div>
+        </div>
+        <div class="photo-card">
+          <img src="image/PROJECT/tier3_assembly_real_components.jpg" alt="Top Power Tier Layout">
+          <div style="font-weight:700; font-size:10px;">Top Power Tier Reference: 3&times; XH-M562 + TPA3118 PBTL + WAGO Bus + 4700 &micro;F Caps</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="js/ssot_data.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function el(tag, attrs, parent, text) {
+        var node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            if (k === 'className') { node.className = attrs[k]; }
+            else { node.setAttribute(k, attrs[k]); }
+          });
+        }
+        if (text !== undefined && text !== null) {
+          node.textContent = String(text);
+        }
+        if (parent) { parent.appendChild(node); }
+        return node;
+      }
+
+      function sEl(tag, attrs, parent, text) {
+        var node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            node.setAttribute(k, attrs[k]);
+          });
+        }
+        if (text !== undefined && text !== null) {
+          node.textContent = String(text);
+        }
+        if (parent) { parent.appendChild(node); }
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node && node.firstChild) { node.removeChild(node.firstChild); }
+      }
+
+      function buildTable(hostId, headers, rows, colWidths) {
+        var host = document.getElementById(hostId);
+        if (!host) { return; }
+        clearNode(host);
+        var tbl = el('table', { className: 'ssot-tbl' }, host);
+        var thead = el('thead', null, tbl);
+        var htr = el('tr', null, thead);
+        headers.forEach(function (h, idx) {
+          var th = el('th', null, htr, h);
+          if (colWidths && colWidths[idx]) { th.style.width = colWidths[idx]; }
+        });
+        var tbody = el('tbody', null, tbl);
+        rows.forEach(function (r) {
+          var tr = el('tr', null, tbody);
+          headers.forEach(function (_, idx) {
+            el('td', null, tr, r[idx] !== undefined ? r[idx] : '');
+          });
+        });
+      }
+
+      // 1. Render Clickable TOC
+      var TOC_ITEMS = [
+        ['#ch1', 'Chapter 1: Rev 7.0 Executive Architecture & Active SYSTEM_SPEC.tsv', 'Single-vendor all-laser 2-color specs & active matrix'],
+        ['#ch2', 'Chapter 2: Master Bill of Materials (BOM.tsv Active Inventory)', 'Full parts list, INR costs, stock status & Pimpri vendors'],
+        ['#ch3', 'Chapter 3: 7-Channel Audio Signal Flow & Dual-ESP32 Block Diagram', 'Signal chain diagram & 7-channel acoustic crossover table'],
+        ['#ch4', 'Chapter 4: Master Pin-to-Pin Wiring, Power Bus & Jumper Cheat-Sheets', 'ESP32 GPIOs, 4.3B (+24V VIN), HW-040 (3.3V), HW-280 & PCM1808'],
+        ['#ch5', 'Chapter 5: Outer Enclosure 1:1 CAD & Plate Schedule (Rev 7.2)', '205x180x140 All-Laser 2-Color Acrylic + 1100 Alu + M6x150 Bolts'],
+        ['#ch6', 'Chapter 6: Top Power Tier (155x120) & Vertical L-Pad Card (75x18)', 'XH-M562 overhang slots, TPA3118 PBTL, caps, WAGOs & -14.88 dB card'],
+        ['#ch7', 'Chapter 7: Unified Bottom Tier (165x140 Notched) & 10x10 Zero-PCB Cut Map', 'Dual ESP32s, 100x45 DAC carrier, Auto-Mix, XL4015 & FR-4 cut layout'],
+        ['#ch8', 'Chapter 8: dxf/rev7/ Fabrication Pack Index & Assembly Visuals', 'All 17 AutoCAD R12 .dxf files, 3 Tabbed 1-Job sheets & Rev 7.2 photos']
+      ];
+      var tocList = document.getElementById('tocList');
+      TOC_ITEMS.forEach(function (it) {
+        var li = el('li', { className: 'toc-item' }, tocList);
+        el('a', { href: it[0] }, li, it[1]);
+        el('span', { className: 'toc-desc' }, li, it[2]);
+      });
+
+      // 2. Render Dynamic SYSTEM_SPEC.tsv & BOM.tsv Tables
+      var spec2D = window.SSOT_SPEC_2D || [];
+      var bom2D = window.SSOT_BOM_2D || [];
+      var activeSpecRows = [];
+      for (var s = 1; s < spec2D.length; s++) {
+        var sr = spec2D[s];
+        if (sr[9] === '0') {
+          activeSpecRows.push([sr[0], sr[2], sr[4], sr[5], sr[7]]);
+        }
+      }
+      document.getElementById('kpiSpecCount').textContent = activeSpecRows.length + ' Specs (Rev 7.2)';
+      if (window.SSOT_GENERATED_AT) {
+        document.getElementById('genStamp').textContent = window.SSOT_GENERATED_AT;
+      }
+      buildTable('specTableHost', ['ID', 'Section', 'Title', 'Locked Value / Spec', 'Primary File'], activeSpecRows, ['6%', '10%', '22%', '48%', '14%']);
+
+      var activeBom = [];
+      var omittedBom = [];
+      var totalInr = 0;
+      for (var b = 1; b < bom2D.length; b++) {
+        var br = bom2D[b];
+        var status = br[9] || '';
+        var rowCost = parseFloat(br[7] || br[6] || '0') || 0;
+        if (status.toLowerCase().indexOf('omitted') !== -1) {
+          omittedBom.push([br[0], br[1], br[2], br[10]]);
+        } else {
+          totalInr += rowCost;
+          activeBom.push([br[0], br[1], br[2], br[3] + ' ' + br[4], 'Rs ' + rowCost.toFixed(0), br[8], status, br[10]]);
+        }
+      }
+      document.getElementById('kpiBomTotal').textContent = 'Rs ' + totalInr.toFixed(0) + ' (' + activeBom.length + ' items)';
+      buildTable('bomTableHost', ['Category', 'Item', 'Specification', 'Qty', 'Total', 'Vendor', 'Status', 'Remarks'], activeBom, ['9%', '14%', '20%', '6%', '6%', '9%', '10%', '26%']);
+      buildTable('bomOmittedHost', ['Category', 'Item', 'Retired Spec', 'Reason / Replaced By'], omittedBom, ['14%', '18%', '24%', '44%']);
+
+      // 3. Chapter 3 Data & SVG
+      var CHANNELS_2D = [
+        ['Ch 1–2', 'Front Left & Right (>100 Hz)', 'ESP32-S3 GPIO 7 -> DAC #1', '10k/2.2k L-Pad (-14.88 dB)', 'Amp #1 XH-M562', '4" Queena + 360° Gold Dome'],
+        ['Ch 3–4', 'Center Voice (4") + Body (8")', 'ESP32-S3 GPIO 6 -> DAC #2', '10k/2.2k L-Pad (-14.88 dB)', 'Amp #2 XH-M562', 'Voice 2x 10 uF (1-2k) | Body 100-500 Hz'],
+        ['Ch 5–6', 'Surround L & R (+15 ms Delay)', 'WROOM-32 D27 -> DAC #3', '10k/2.2k L-Pad (-14.88 dB)', 'Amp #3 XH-M562', 'Silver Dome (4.7 uF) + Piezo (2.2 uF)'],
+        ['Ch 7', 'Dedicated 8" Subwoofer (<100 Hz)', 'WROOM-32 GPIO 25 (DAC1)', '10k/2.2k L-Pad (-14.88 dB)', 'Amp #4 TPA3118 PBTL', '8" Sub Direct BTL (<100 Hz LPF)']
+      ];
+      buildTable('channelTableHost', ['Ch', 'Role', 'DSP & DAC Source', 'Gain Staging', 'Amplifier', 'Speakers & External Crossover'], CHANNELS_2D);
+
+      (function renderSignalSvg() {
+        var svg = document.getElementById('svgSignalFlow');
+        function box(x, y, w, h, fill, stroke, t1, t2) {
+          sEl('rect', { x: x, y: y, width: w, height: h, fill: fill, stroke: stroke, 'stroke-width': 2, rx: 5 }, svg);
+          sEl('text', { x: x + w / 2, y: y + h / 2 - (t2 ? 4 : -4), fill: '#f8fafc', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, t1);
+          if (t2) {
+            sEl('text', { x: x + w / 2, y: y + h / 2 + 12, fill: '#cbd5e1', 'font-size': 9.2, 'text-anchor': 'middle' }, svg, t2);
+          }
+        }
+        function wire(pts, col, dash) {
+          var a = { points: pts, fill: 'none', stroke: col, 'stroke-width': 2.4 };
+          if (dash) { a['stroke-dasharray'] = dash; }
+          sEl('polyline', a, svg);
+        }
+
+        // Inputs
+        box(18, 28, 155, 52, '#1e293b', '#94a3b8', '3.5mm AUX IN', 'PJ392A-1 Line-In');
+        box(18, 96, 155, 52, '#082f49', '#38bdf8', 'JL V09 BT/USB/IR', 'B0505S Iso 5V + 2N2222 Gate');
+        box(18, 166, 155, 48, '#451a03', '#f59e0b', '4x 10k Auto-Mix', 'Passive Mix -> PCM1808');
+        box(18, 232, 155, 62, '#422006', '#f59e0b', 'PCM1808 24-bit ADC', 'MD0=0, MD1=0 Slave');
+        box(18, 326, 155, 62, '#082f49', '#38bdf8', '4.3B Touch LCD', 'ESP-NOW Wireless HMI');
+        box(18, 408, 155, 62, '#1e293b', '#f43f5e', 'HW-040 Encoder', '3.3V! Vol / Mute / Standby');
+
+        // Dual MCUs
+        box(225, 110, 195, 145, '#1e1b4b', '#8b5cf6', 'ESP32-S3-Pico (MASTER)', 'I2S0/1 DSP | BCK 15 LRCK 16');
+        sEl('text', { x: 322, y: 204, fill: '#c4b5fd', 'font-size': 9, 'text-anchor': 'middle' }, svg, 'MCLK 2 | DIN 4 | DOUT1 7 | DOUT2 6');
+        sEl('text', { x: 322, y: 222, fill: '#fda4af', 'font-size': 9, 'text-anchor': 'middle' }, svg, '+ HW-040 (3.3V) & ESP-NOW');
+
+        box(225, 295, 195, 130, '#3b0764', '#e879f9', 'ESP32-WROOM-32 (SLAVE)', 'I2S Slave + Sub LPF <100Hz');
+        sEl('text', { x: 322, y: 378, fill: '#f5d0fe', 'font-size': 9, 'text-anchor': 'middle' }, svg, 'D32 BCK | D33 LRCK | D35 DIN');
+        sEl('text', { x: 322, y: 396, fill: '#fde047', 'font-size': 9, 'text-anchor': 'middle' }, svg, 'D27 DOUT | GPIO 25 Sub DAC1');
+
+        // Bottom Tier DAC Carrier
+        box(470, 50, 155, 68, '#052e16', '#10b981', 'PCM5102A DAC #1', 'Front L/R (>100 Hz)');
+        box(470, 155, 155, 68, '#052e16', '#10b981', 'PCM5102A DAC #2', 'Center Voice + Body');
+        box(470, 260, 155, 68, '#052e16', '#10b981', 'PCM5102A DAC #3', 'Surround L/R (+15ms)');
+        box(470, 365, 155, 68, '#422006', '#f59e0b', 'GPIO 25 Mono Out', 'Native 8-bit Hardware DAC1');
+
+        // Top Tier L-Pad + Amps
+        box(675, 50, 145, 68, '#14532d', '#22c55e', 'Amp #1 XH-M562', 'L-Pad 10k/2.2k -> 2x50W');
+        box(675, 155, 145, 68, '#14532d', '#22c55e', 'Amp #2 XH-M562', 'L-Pad 10k/2.2k -> 2x50W');
+        box(675, 260, 145, 68, '#14532d', '#22c55e', 'Amp #3 XH-M562', 'L-Pad 10k/2.2k -> 2x50W');
+        box(675, 365, 145, 68, '#78350f', '#f59e0b', 'Amp #4 TPA3118', 'L-Pad 10k/2.2k -> 1x60W');
+
+        // Speakers
+        box(855, 42, 130, 82, '#1e293b', '#f8fafc', 'Front L & R', '4" Queena + Reflector');
+        box(855, 147, 130, 82, '#1e293b', '#f8fafc', 'Center Bi-Amp', '4" Voice (10uF) + 8" Body');
+        box(855, 252, 130, 82, '#1e293b', '#f59e0b', 'Surround L & R', 'Dome(4.7uF)+Piezo(2.2uF)');
+        box(855, 357, 130, 82, '#422006', '#f59e0b', '8" Subwoofer', 'Dedicated PBTL <100Hz');
+
+        // Wires
+        wire('95,80 95,166', '#94a3b8');
+        wire('173,122 195,122 195,190 173,190', '#38bdf8');
+        wire('95,214 95,232', '#f59e0b');
+        wire('173,263 200,263 200,185 225,185', '#f59e0b');
+        wire('200,263 200,340 225,340', '#f59e0b');
+        wire('173,357 205,357 205,215 225,215', '#38bdf8', '5 3');
+        wire('173,439 212,439 212,235 225,235', '#f43f5e');
+        wire('420,150 445,150 445,84 470,84', '#10b981');
+        wire('445,150 445,189 470,189', '#10b981');
+        wire('420,335 445,335 445,294 470,294', '#e879f9');
+        wire('420,399 470,399', '#f59e0b');
+        [84, 189, 294, 399].forEach(function (y) {
+          wire('625,' + y + ' 675,' + y, '#22c55e');
+          wire('820,' + y + ' 855,' + y, '#f8fafc');
+        });
+      })();
+
+      // 4. Chapter 4 Pinouts & Jumpers
+      var PINOUTS_2D = [
+        ['ESP32-S3-Pico -> I2S Clocks', 'GPIO 15 (BCK), GPIO 16 (LRCK), GPIO 2 (MCLK)', 'Star-branch via 9x 47 ohm resistors', 'DAC #1/2/3 + PCM1808 + WROOM D32/D33'],
+        ['ESP32-S3-Pico -> Data', 'GPIO 4 (ADC DIN), GPIO 7 (DOUT1), GPIO 6 (DOUT2)', 'Direct shielded data stubs', 'GPIO 7 -> DAC #1, GPIO 6 -> DAC #2'],
+        ['ESP32-WROOM-32 Slave', 'D32 (BCK in), D33 (LRCK in), D35 (ADC DIN)', '47 ohm damping on D32/D33/D35', 'D27 DOUT -> DAC #3; GPIO 25 -> TPA3118 Sub'],
+        ['HW-040 Rotary Encoder', '+ -> 3.3V ONLY (NEVER 5V!), GND -> GND', 'CLK / DT / SW -> 3 free Pico GPIOs', 'Push = Mute | 2s Long-Press = Standby/Wake'],
+        ['XH-M562 10-Pin Header', 'INL | GND | INR | SPL- | SPL+ | SPR- | SPR+ | VCC | GND | CS', '10k/2.2k L-Pads at INL/INR; 18 AWG spk', '3.5 mm rear overhang on Top Tier']
+      ];
+      buildTable('pinoutTableHost', ['Subsystem', 'Pin Allocation', 'Series / Conditioning', 'Destination / Rule'], PINOUTS_2D);
+
+      var JUMPERS_2D = [
+        ['PCM5102A (HW-280) x3', 'H1L=GND | H2L=GND | H3L=3.3V | H4L=GND', 'MUST bridge SCK pad to GND for internal PLL; L/G/R out -> Vertical L-Pad Card'],
+        ['PCM1808 Stereo ADC', 'MD0 = GND (0) | MD1 = GND (0)', '24-bit I2S Slave; SCKI <- Pico GPIO 2 (47 ohm); BCK/LRCK <- Pico 15/16'],
+        ['JL V09 BT/USB/IR + B0505S', 'Red=+5V, Black=GND (B0505S only); Blue=LO, Orange=RO, Yellow=AG', 'Power via B0505S + 2N2222 + 1k gate. NEVER tie Black GND & Yellow AG together!'],
+        ['24V Trunk -> WAGO -> 5V Buck', 'Mean Well +V -> 10A Fuse -> GX16 (1+2=+24V, 3+4=GND) -> KCD4', '4x WAGO 221-415 (+24V & GND) + 2x 4700uF caps + XL4015 preset to exact 5.00V DC']
+      ];
+      buildTable('jumperTableHost', ['Module', 'Jumper / Pin State', 'Critical Bench Rule'], JUMPERS_2D);
+
+      // 5. Chapter 5 Enclosure Cut Table & SVG (Rev 7.2 All-Laser Single Vendor)
+      var ENCLOSURE_2D = [
+        ['01 ALU-TOP', '3 mm 1100 Aluminum', '1', '205.0 x 180.0 (R15)', '100x52 window + 4x Ø6.4 M6 + 16x 3.45 mm mortises + 4x M3 (84x29) inverted sink'],
+        ['02 ALU-BTM', '3 mm 1100 Aluminum', '1', '205.0 x 180.0 (R15)', '4x Ø6.4 M6 + 4x Ø4.2 M4 feet @ (36/169,16/164) + 16x mortises + 4x Ø3.2 tier'],
+        ['03 & 04 FRONT', '3 mm Smoked + Clear/Wht', '1+1', '168.6 x 70.0 ea (67+3)', '112.0x74.8 LCD window + Ø7.2 HW-040 @ local (143.8,49) / box (162,49)'],
+        ['05 & 06 REAR', '3 mm Smoked + Clear/Wht', '1+1', '168.6 x 70.0 ea (67+3)', '14x Ø8.0 BTL posts (Z=89/115); GX16-4, KCD4, AUX & USB-C (Z=42)'],
+        ['07..09 SIDES', '3 mm Smoked + Clear/Wht', '4', '143.6 x 70.0 ea (67+3)', '2x Upper Smoked showcase walls; Lower Left 107x27 JL V09; Lower Right solid'],
+        ['10A & 10B', '3 mm Dark Smoked Acrylic', '1+1+8', '108x60 & 146x18', 'Top Window + Rear M4 LCD Clamp Bar (75 C-C) + 8x (18x14) Spacer Pads'],
+        ['11A & 11B CORNERS', 'Smoked + Clear/Wht Acrylic', '24 + 8', '20x20 & 138.8x16', 'Concave U-Slot Collars (3.40 rabbet, paint Gold!) + Kerf-Relieved Dust Seals'],
+        ['12 & 13 TIERS', 'Smoked + Clear/Wht Acrylic', '1+1', '155x120 & 165x140', 'Top Tier (Y_box=31..151) + Bottom Tier (Y_box=31..171 w/ 7.5x18.5 rear reliefs)']
+      ];
+      buildTable('enclosureCutHost', ['Code', 'Material', 'Qty', 'Finished Size (mm)', 'Cutouts, Mortises & Hardware Notes'], ENCLOSURE_2D);
+
+      (function renderEnclosureSvg() {
+        var svg = document.getElementById('svgEnclosure');
+        function panel(ox, oy, w, h, sc, col, stroke, label, rxv) {
+          sEl('rect', { x: ox, y: oy, width: w * sc, height: h * sc, fill: col, stroke: stroke, 'stroke-width': 1.8, rx: rxv || 3 }, svg);
+          sEl('text', { x: ox + (w * sc) / 2, y: oy - 6, fill: '#f8fafc', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, label);
+        }
+        var s1 = 1.15;
+        panel(25, 25, 205, 180, s1, '#334155', '#cbd5e1', '01 ALU-TOP 205x180x3 (R15, Inverted HS)', 15 * s1);
+        sEl('rect', { x: 25 + 52.5 * s1, y: 25 + 24 * s1, width: 100 * s1, height: 41 * s1, fill: '#475569', stroke: '#38bdf8', 'stroke-dasharray': '4 2' }, svg);
+        sEl('text', { x: 25 + 102.5 * s1, y: 25 + 48 * s1, fill: '#e0f2fe', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '100x41x8 INVERTED HS');
+        sEl('rect', { x: 25 + 52.5 * s1, y: 25 + 90 * s1, width: 100 * s1, height: 52 * s1, fill: '#090e1a', stroke: '#10b981' }, svg);
+        sEl('text', { x: 25 + 102.5 * s1, y: 25 + 120 * s1, fill: '#34d399', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '100x52 TOP WINDOW');
+
+        // Split Front Wall (Plates 03 + 04 @ 168.6 x 134)
+        var sF = 1.35;
+        panel(305, 25, 168.6, 67, sF, '#1e293b', '#cbd5e1', '03+04 SPLIT FRONT 168.6x134 (LCD + HW-040)');
+        sEl('rect', { x: 305, y: 25 + 67 * sF, width: 168.6 * sF, height: 67 * sF, fill: '#94a3b8', stroke: '#f8fafc', 'stroke-width': 1.8 }, svg);
+        sEl('rect', { x: 305 + 12.8 * sF, y: 25 + 29.6 * sF, width: 112 * sF, height: 74.8 * sF, fill: '#090e1a', stroke: '#38bdf8', 'stroke-width': 1.8 }, svg);
+        sEl('text', { x: 305 + 68.8 * sF, y: 25 + 69 * sF, fill: '#fbbf24', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '4.3B 112x74.8 (+24V VIN)');
+        sEl('circle', { cx: 305 + 143.8 * sF, cy: 25 + 88 * sF, r: 5.5, fill: '#090e1a', stroke: '#ef4444', 'stroke-width': 1.6 }, svg);
+        sEl('text', { x: 305 + 143.8 * sF, y: 25 + 107 * sF, fill: '#0f172a', 'font-size': 8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'HW-040');
+
+        // Split Rear Wall (Plates 05 + 06 @ 168.6 x 134)
+        panel(585, 25, 168.6, 67, sF, '#1e293b', '#cbd5e1', '05+06 SPLIT REAR 168.6x134 (14 Posts + Power)');
+        sEl('rect', { x: 585, y: 25 + 67 * sF, width: 168.6 * sF, height: 67 * sF, fill: '#94a3b8', stroke: '#f8fafc', 'stroke-width': 1.8 }, svg);
+        [21.8, 58.8, 95.8, 132.8].forEach(function (px) {
+          sEl('circle', { cx: 585 + px * sF, cy: 25 + 22 * sF, r: 4.5, fill: '#ef4444' }, svg);
+          sEl('circle', { cx: 585 + (px + 15) * sF, cy: 25 + 22 * sF, r: 4.5, fill: '#090e1a', stroke: '#cbd5e1' }, svg);
+        });
+        [35.8, 76.8, 117.8].forEach(function (px) {
+          sEl('circle', { cx: 585 + px * sF, cy: 25 + 48 * sF, r: 4.5, fill: '#ef4444' }, svg);
+          sEl('circle', { cx: 585 + (px + 15) * sF, cy: 25 + 48 * sF, r: 4.5, fill: '#090e1a', stroke: '#cbd5e1' }, svg);
+        });
+        sEl('circle', { cx: 585 + 33.8 * sF, cy: 25 + 95 * sF, r: 8, fill: '#090e1a', stroke: '#38bdf8' }, svg);
+        sEl('rect', { x: 585 + 65.8 * sF, y: 25 + 84 * sF, width: 28.5 * sF, height: 21.5 * sF, fill: '#090e1a', stroke: '#ef4444' }, svg);
+        sEl('circle', { cx: 585 + 119.8 * sF, cy: 25 + 95 * sF, r: 4.5, fill: '#090e1a', stroke: '#10b981' }, svg);
+
+        // Alu Bottom Floor (205x180 @ scale 1.15)
+        panel(25, 280, 205, 180, s1, '#334155', '#cbd5e1', '02 ALU-BTM 205x180x3 (Y=38/144 + M4 Feet)', 15 * s1);
+        [[32, 38], [173, 38], [32, 144], [173, 144]].forEach(function (pt) {
+          sEl('circle', { cx: 25 + pt[0] * s1, cy: 280 + (180 - pt[1]) * s1, r: 3.5, fill: '#10b981' }, svg);
+        });
+        [[15, 15], [190, 15], [15, 165], [190, 165]].forEach(function (pt) {
+          sEl('circle', { cx: 25 + pt[0] * s1, cy: 280 + (180 - pt[1]) * s1, r: 4, fill: '#f59e0b' }, svg);
+        });
+
+        // Side Walls + Fitment Box
+        var s3 = 1.35;
+        panel(305, 280, 143.6, 67, s3, '#1e293b', '#38bdf8', '07+08 LEFT SIDE (143.6x134, JL V09)');
+        sEl('rect', { x: 305, y: 280 + 67 * s3, width: 143.6 * s3, height: 67 * s3, fill: '#94a3b8', stroke: '#f8fafc' }, svg);
+        sEl('rect', { x: 305 + 18.3 * s3, y: 280 + 82 * s3, width: 107 * s3, height: 27 * s3, fill: '#090e1a', stroke: '#10b981' }, svg);
+        sEl('text', { x: 305 + 71.8 * s3, y: 280 + 98 * s3, fill: '#34d399', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'JL V09 107x27');
+
+        sEl('rect', { x: 545, y: 265, width: 425, height: 215, fill: '#0f172a', stroke: '#475569', rx: 4 }, svg);
+        var stackLines = [
+          'REV 7.2 PRECISION SLIP-FIT GUARANTEES (140 mm CABINET):',
+          '• 4x M6x150 mm Standard Bolts (8.5 mm thread in Dome Nuts) + M4 Feet',
+          '• 3.45 mm Alu mortises accept up to 3.35 mm Cast Acrylic with zero filing',
+          '• 11B Dust-Seals (133.4 body) keep waist seam 100% tight & clear 3.35 walls',
+          '• 4.3B-BOX: +24V/GND on 6-36V VIN, ESP-NOW wireless, USB-C open inside',
+          '• Inverted 100x41x8 Roof Heatsink: ~40 mm air gap above 9x9 mm chip sinks'
+        ];
+        stackLines.forEach(function (ln, idx) {
+          sEl('text', { x: 560, y: 295 + idx * 28, fill: idx === 0 ? '#38bdf8' : '#e2e8f0', 'font-size': idx === 0 ? 11 : 10, 'font-weight': idx === 0 ? 'bold' : 'normal' }, svg, ln);
+        });
+      })();
+
+      // 6. Chapter 6 Top Tier & Vertical L-Pad
+      var TOP_TIER_2D = [
+        ['Deck Size & Grid', '155.0 x 120.0 x 3.0 mm', 'Plumb M3 corners at X=7/148, Y=7/113 (141 x 106 mm C-C)'],
+        ['3x XH-M562 Rear Amps', 'Rear edge w/ 3.5 mm overhang', '6x M3 laser slots (3.5x7.0 mm) + 9x9 mm IC heatsinks'],
+        ['Amp #4 TPA3118 PBTL', 'Horizontal middle-right', '4x M3 laser slots (8.0x3.5 mm) for direct mono sub board mounting'],
+        ['Vertical L-Pad Slot', '75.5 x 2.0 mm thru slot', 'Holds 75x18x1.6 mm FR-4 card w/ 7x (10k series + 2.2k shunt = -14.88 dB)'],
+        ['2x 4700uF 50V Caps', 'Laid flat on left (18 mm H)', '4x zip-tie slots + 4x WAGO 221-415 at front + H1-H4 / V1-V2 wire holes']
+      ];
+      buildTable('topTierTableHost', ['Feature', 'Dimension / Spec', 'Fabrication & Assembly Notes'], TOP_TIER_2D);
+
+      (function renderTopTierSvg() {
+        var svg = document.getElementById('svgTopTier');
+        var sc = 2.85, ox = 35, oy = 40;
+        sEl('rect', { x: ox, y: oy, width: 155 * sc, height: 120 * sc, fill: '#111827', stroke: '#38bdf8', 'stroke-width': 2.2, rx: 4 }, svg);
+        sEl('text', { x: ox + 77.5 * sc, y: oy - 10, fill: '#38bdf8', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'TOP TIER: 155.0 x 120.0 x 3.0 mm (REAR AT TOP)');
+        // 3x XH-M562 along rear
+        for (var i = 0; i < 3; i++) {
+          var ax = ox + (15 + i * 44) * sc;
+          sEl('rect', { x: ax, y: oy - 3.5 * sc, width: 37.2 * sc, height: 25.6 * sc, fill: '#082f49', stroke: '#38bdf8', 'stroke-width': 1.5 }, svg);
+          sEl('text', { x: ax + 18.6 * sc, y: oy + 11 * sc, fill: '#f8fafc', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'XH-M562 #' + (i + 1));
+        }
+        // TPA3118 PBTL
+        sEl('rect', { x: ox + 92 * sc, y: oy + 42 * sc, width: 45 * sc, height: 35 * sc, fill: '#422006', stroke: '#f59e0b', 'stroke-width': 1.5 }, svg);
+        sEl('text', { x: ox + 114.5 * sc, y: oy + 62 * sc, fill: '#fde047', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'TPA3118 PBTL');
+        // Vertical L-Pad slot
+        sEl('rect', { x: ox + 10 * sc, y: oy + 36 * sc, width: 75.5 * sc, height: 2.5 * sc, fill: '#10b981', stroke: '#34d399' }, svg);
+        sEl('text', { x: ox + 47 * sc, y: oy + 49 * sc, fill: '#6ee7b7', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'VERTICAL L-PAD SLOT (75.5x2)');
+        // Caps laid flat
+        sEl('rect', { x: ox + 12 * sc, y: oy + 58 * sc, width: 35 * sc, height: 18 * sc, fill: '#1e293b', stroke: '#94a3b8', rx: 3 }, svg);
+        sEl('rect', { x: ox + 52 * sc, y: oy + 58 * sc, width: 35 * sc, height: 18 * sc, fill: '#1e293b', stroke: '#94a3b8', rx: 3 }, svg);
+        sEl('text', { x: ox + 48 * sc, y: oy + 86 * sc, fill: '#cbd5e1', 'font-size': 8.5, 'text-anchor': 'middle' }, svg, '2x 4700uF 50V Caps (Laid Flat)');
+        // 4x WAGOs front
+        sEl('rect', { x: ox + 22 * sc, y: oy + 96 * sc, width: 110 * sc, height: 16 * sc, fill: '#451a03', stroke: '#f97316' }, svg);
+        sEl('text', { x: ox + 77 * sc, y: oy + 107 * sc, fill: '#fed7aa', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '4x WAGO 221-415 (+24V & GND BUS)');
+
+        // Vertical L-Pad Card Detail on Right
+        sEl('rect', { x: 545, y: 40, width: 420, height: 340, fill: '#0f172a', stroke: '#10b981', 'stroke-width': 1.8, rx: 4 }, svg);
+        sEl('text', { x: 755, y: 65, fill: '#34d399', 'font-size': 12, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'VERTICAL 7-CH L-PAD CARD (75.0 x 18.0 mm)');
+        sEl('rect', { x: 585, y: 95, width: 340, height: 95, fill: '#064e3b', stroke: '#34d399', 'stroke-width': 2 }, svg);
+        for (var ch = 0; ch < 7; ch++) {
+          var cx = 612 + ch * 47;
+          sEl('rect', { x: cx - 10, y: 112, width: 20, height: 22, fill: '#d97706', stroke: '#fde68a' }, svg);
+          sEl('rect', { x: cx - 10, y: 146, width: 20, height: 22, fill: '#0284c7', stroke: '#bae6fd' }, svg);
+          sEl('text', { x: cx, y: 106, fill: '#f8fafc', 'font-size': 9, 'text-anchor': 'middle' }, svg, 'CH' + (ch + 1));
+        }
+        sEl('text', { x: 755, y: 215, fill: '#e2e8f0', 'font-size': 10, 'text-anchor': 'middle' }, svg, 'Top row: 7x 10k Series (Orange) | Bottom row: 7x 2.2k Shunt to GND (Blue)');
+        sEl('text', { x: 755, y: 245, fill: '#fbbf24', 'font-size': 10.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'Gain Pad Ratio = 2.2k / (10k + 2.2k) = -14.88 dB');
+        sEl('text', { x: 755, y: 275, fill: '#cbd5e1', 'font-size': 10, 'text-anchor': 'middle' }, svg, 'Sawn from 10x10 cm FR-4 Zero-PCB (SKU 1031002): 28x6 active holes + 3 mm slot tab');
+        sEl('text', { x: 755, y: 305, fill: '#cbd5e1', 'font-size': 10, 'text-anchor': 'middle' }, svg, 'Tames fixed 36 dB TPA3116D2 gain, kills hiss & protects 8-bit Sub resolution');
+      })();
+
+      // 7. Chapter 7 Bottom Tier & 10x10 Zero-PCB Cut Map
+      var PCB_CUT_2D = [
+        ['Board A', '3x PCM5102A DAC Carrier + 6x 47 ohm Clock Hub', '100.0 x 45.0 mm', 'Mounted on Bottom Tier CS1-CS4 slots'],
+        ['Board B', '7-Ch Vertical Hardware L-Pad Card', '75.0 x 18.0 mm', 'Inserted into Top Tier 75.5x2.0 mm slot'],
+        ['Board C', 'B0505S + 2N2222 + 1k Gate + 4x 10k Auto-Mix', '40.0 x 24.0 mm', 'Mounted on Bottom Tier near PCM1808 ADC'],
+        ['Board D', '3x 47 ohm ADC / Slave Clock Damping Strip', '42.0 x 14.0 mm', 'Inline star clock damping on Bottom Tier']
+      ];
+      buildTable('pcbCutTableHost', ['Piece', 'Function', 'Cut Size', 'Mounting Location'], PCB_CUT_2D);
+
+      (function renderBottomTierSvg() {
+        var svg = document.getElementById('svgBottomTier');
+        var sc = 2.65, ox = 35, oy = 40;
+        sEl('rect', { x: ox, y: oy, width: 165 * sc, height: 140 * sc, fill: '#111827', stroke: '#38bdf8', 'stroke-width': 2.2, rx: 4 }, svg);
+        sEl('text', { x: ox + 82.5 * sc, y: oy - 10, fill: '#38bdf8', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'BOTTOM TIER: 165.0 x 140.0 x 3.0 mm (141x106 PLUMB GRID)');
+
+        sEl('rect', { x: ox + 22 * sc, y: oy + 14 * sc, width: 100 * sc, height: 45 * sc, fill: '#052e16', stroke: '#10b981', 'stroke-width': 1.8 }, svg);
+        sEl('text', { x: ox + 72 * sc, y: oy + 39 * sc, fill: '#6ee7b7', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '100x45 DAC CARRIER (3x PCM5102A)');
+
+        sEl('rect', { x: ox + 14 * sc, y: oy + 68 * sc, width: 52 * sc, height: 22 * sc, fill: '#1e1b4b', stroke: '#8b5cf6' }, svg);
+        sEl('text', { x: ox + 40 * sc, y: oy + 82 * sc, fill: '#ddd6fe', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'ESP32-S3-Pico');
+
+        sEl('rect', { x: ox + 72 * sc, y: oy + 68 * sc, width: 52 * sc, height: 25 * sc, fill: '#3b0764', stroke: '#e879f9' }, svg);
+        sEl('text', { x: ox + 98 * sc, y: oy + 83 * sc, fill: '#f5d0fe', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'WROOM-32 Slave');
+
+        sEl('rect', { x: ox + 14 * sc, y: oy + 98 * sc, width: 32 * sc, height: 24 * sc, fill: '#422006', stroke: '#f59e0b' }, svg);
+        sEl('text', { x: ox + 30 * sc, y: oy + 113 * sc, fill: '#fde047', 'font-size': 8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'PCM1808');
+
+        sEl('rect', { x: ox + 52 * sc, y: oy + 98 * sc, width: 40 * sc, height: 24 * sc, fill: '#082f49', stroke: '#38bdf8' }, svg);
+        sEl('text', { x: ox + 72 * sc, y: oy + 113 * sc, fill: '#bae6fd', 'font-size': 8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'B0505S+Mix');
+
+        sEl('rect', { x: ox + 132 * sc, y: oy + 24 * sc, width: 24 * sc, height: 62 * sc, fill: '#451a03', stroke: '#f97316' }, svg);
+        sEl('text', { x: ox + 144 * sc, y: oy + 58 * sc, fill: '#fed7aa', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'XL4015');
+
+        // 10x10 Zero-PCB Cut Map on Right (320x320 px = 100x100 mm @ 3.2x)
+        var zx = 550, zy = 55, zs = 3.2;
+        sEl('rect', { x: zx, y: zy, width: 100 * zs, height: 100 * zs, fill: '#713f12', stroke: '#f59e0b', 'stroke-width': 2 }, svg);
+        sEl('text', { x: zx + 50 * zs, y: zy - 12, fill: '#fbbf24', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '10x10 cm ZERO-PCB MASTER CUT MAP (SKU 1031002)');
+
+        sEl('rect', { x: zx, y: zy, width: 100 * zs, height: 45 * zs, fill: '#064e3b', stroke: '#34d399', 'stroke-width': 1.5 }, svg);
+        sEl('text', { x: zx + 50 * zs, y: zy + 24 * zs, fill: '#ecfdf5', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'Board A: 100 x 45 mm (DAC Carrier)');
+
+        sEl('rect', { x: zx, y: zy + 48 * zs, width: 75 * zs, height: 18 * zs, fill: '#075985', stroke: '#38bdf8', 'stroke-width': 1.5 }, svg);
+        sEl('text', { x: zx + 37.5 * zs, y: zy + 59 * zs, fill: '#f0f9ff', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'Board B: 75 x 18 mm (L-Pad)');
+
+        sEl('rect', { x: zx, y: zy + 70 * zs, width: 40 * zs, height: 24 * zs, fill: '#581c87', stroke: '#e879f9', 'stroke-width': 1.5 }, svg);
+        sEl('text', { x: zx + 20 * zs, y: zy + 83 * zs, fill: '#fdf4ff', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'C: 40x24');
+
+        sEl('rect', { x: zx + 44 * zs, y: zy + 70 * zs, width: 42 * zs, height: 14 * zs, fill: '#7c2d12', stroke: '#fb923c', 'stroke-width': 1.5 }, svg);
+        sEl('text', { x: zx + 65 * zs, y: zy + 79 * zs, fill: '#fff7ed', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'D: 42x14');
+      })();
+
+      // 8. Chapter 8 DXF Table & Tabbed Nesting Map SVG (Rev 7.0)
+      var DXF_2D = [
+        ['TABBED_01_DARK_SMOKED_ACRYLIC_3mm_314x330mm.dxf', '3 mm Translucent Black Acrylic', 'HyperFabs (Rs 1,167)', '314.2x330 mm (8.28 m): 03, 05, 2x 07, 10A, 10B, 12, 12x Collars, 4x Seals'],
+        ['TABBED_02_FROSTED_SILVER_ACRYLIC_3mm_314x324mm.dxf', '3 mm Transparent / White Acrylic', 'HyperFabs (Rs 966)', '314.2x324 mm (7.18 m): 04, 06, 08, 09, 13, 12x Collars, 4x Seals'],
+        ['TABBED_03_BRUSHED_ALUMINUM_3mm_205x362mm.dxf', '3 mm 1100 Aluminum', 'HyperFabs (Rs 1,547)', '205x362 mm (3.24 m): Plate 01 Top Roof + Plate 02 Bottom Floor (3.45 mm mortises)'],
+        ['01..02 ALU ROOF/FLOOR (.dxf)', '3 mm Aluminum (Layer 0)', 'Individual Plate DXFs', 'Top Roof (100x52 win + 84x29 HS) & Bottom Floor (32/173, 38/144)'],
+        ['03..11B SHELL, COLLARS & SEALS (.dxf)', '3 mm Acrylic (Layer 0)', 'Individual Plate DXFs', 'Front/Rear/Side walls, LCD Clamp Bar, Window, Concave Collar & Dust Strip'],
+        ['12..13 INTERNAL TIERS (.dxf)', '3 mm Acrylic (Layer 0)', 'Individual Plate DXFs', 'Top Tier (155x120, 3.5 slots) & Bottom Tier (165x140 notched)']
+      ];
+      buildTable('dxfTableHost', ['DXF File (dxf/rev7/)', 'Material', 'Process / Role', 'Key Geometry'], DXF_2D);
+
+      (function renderTabbedMapSvg() {
+        var svg = document.getElementById('svgTabbedMap');
+        function drawSheet(ox, oy, w, h, sc, title, fill, items) {
+          sEl('text', { x: ox + (w * sc) / 2, y: oy - 8, fill: '#38bdf8', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, title);
+          sEl('rect', { x: ox, y: oy, width: w * sc, height: h * sc, fill: fill, stroke: '#fbbf24', 'stroke-width': 2 }, svg);
+          items.forEach(function (it) {
+            sEl('rect', { x: ox + it[0] * sc, y: oy + (h - it[1] - it[3]) * sc, width: it[2] * sc, height: it[3] * sc, fill: 'rgba(16,185,129,0.2)', stroke: '#34d399' }, svg);
+            sEl('text', { x: ox + (it[0] + it[2] / 2) * sc, y: oy + (h - it[1] - it[3] / 2) * sc + 3, fill: '#f8fafc', 'font-size': 7.8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, it[4]);
+          });
+        }
+        drawSheet(30, 38, 314.2, 330, 0.90, 'TABBED_01: 3mm SMOKED (314.2x330, 8.28m)', '#0f172a', [
+          [0,0,168.6,70,'05 REAR'],[170.6,0,143.6,70,'07 R'],[0,72,155,120,'12 TOP TIER'],
+          [160,75,108,60,'10A WIN'],[160,138,146,18,'10B CLAMP'],[0,194,314.2,64,'12 COLLARS + 4 SEALS'],
+          [0,260,168.6,70,'03 FRONT'],[170.6,260,143.6,70,'07 L']
+        ]);
+        drawSheet(355, 38, 314.2, 324, 0.90, 'TABBED_02: 3mm CLEAR/WHT (314.2x324, 7.18m)', '#1e293b', [
+          [0,0,168.6,70,'06 REAR'],[170.6,0,143.6,70,'09 R'],[4,72,165,140,'13 BTM TIER'],
+          [174,75,136,134,'12 COLLARS'],[0,214,314.2,38,'4 DUST SEALS'],[0,254,168.6,70,'04 FRONT'],[170.6,254,143.6,70,'08 JL V09']
+        ]);
+        drawSheet(690, 38, 205, 362, 0.85, 'TABBED_03: 1100 ALU (205x362)', '#334155', [
+          [0,0,205,180,'01 TOP ROOF'],[0,182,205,180,'02 BTM FLOOR']
+        ]);
+        sEl('text', { x: 500, y: 416, fill: '#fda4af', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'All 17 Rev 7.2 DXF files verified PASS: Layer 0 only, 0 TEXT, 0 Dups, NonDeg2 = 0 (Dimensioned Report -> PLATE_DIMENSIONS_REV7.pdf)');
+      })();
+
+      document.getElementById('btnPrintPdf').addEventListener('click', function () {
+        window.print();
+      });
+    })();
+  </script>
+</body>
+</html>

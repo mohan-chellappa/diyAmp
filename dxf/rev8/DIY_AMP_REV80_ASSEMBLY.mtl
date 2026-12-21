@@ -1,0 +1,81 @@
+# DIY Amp Rev 8.0 Material Library
+
+newmtl Brushed_Alu
+Ka 0.25 0.26 0.28
+Kd 0.76 0.78 0.81
+Ks 0.85 0.87 0.90
+Ns 120.0
+d 1.0
+illum 2
+
+newmtl ABS_Black
+Ka 0.04 0.04 0.05
+Kd 0.12 0.12 0.13
+Ks 0.25 0.25 0.26
+Ns 45.0
+d 1.0
+illum 2
+
+newmtl Acrylic_Wall
+Ka 0.08 0.09 0.10
+Kd 0.28 0.31 0.35
+Ks 0.85 0.88 0.92
+Ns 180.0
+d 0.58
+illum 2
+
+newmtl Tier_Slate
+Ka 0.10 0.14 0.18
+Kd 0.32 0.45 0.58
+Ks 0.70 0.75 0.80
+Ns 120.0
+d 0.85
+illum 2
+
+newmtl Brass_Hardware
+Ka 0.24 0.18 0.06
+Kd 0.82 0.64 0.24
+Ks 0.92 0.82 0.45
+Ns 160.0
+d 1.0
+illum 2
+
+newmtl Steel_Hardware
+Ka 0.18 0.19 0.20
+Kd 0.55 0.57 0.60
+Ks 0.80 0.82 0.85
+Ns 140.0
+d 1.0
+illum 2
+
+newmtl Display_Bezel
+Ka 0.02 0.02 0.03
+Kd 0.06 0.07 0.09
+Ks 0.40 0.45 0.55
+Ns 90.0
+d 1.0
+illum 2
+
+newmtl Component_Power
+Ka 0.22 0.04 0.04
+Kd 0.85 0.18 0.18
+Ks 0.60 0.40 0.40
+Ns 80.0
+d 1.0
+illum 2
+
+newmtl Component_Audio
+Ka 0.04 0.18 0.12
+Kd 0.10 0.68 0.45
+Ks 0.60 0.80 0.70
+Ns 100.0
+d 1.0
+illum 2
+
+newmtl Component_Thermal
+Ka 0.04 0.14 0.24
+Kd 0.12 0.52 0.88
+Ks 0.75 0.85 0.95
+Ns 140.0
+d 1.0
+illum 2

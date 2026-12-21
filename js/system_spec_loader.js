@@ -223,6 +223,12 @@
 
     var right = el('span', { style: 'display:flex; gap:8px; align-items:center;' }, bar);
     el('a', {
+      href: 'DIY_AMP_SINGLE_SOURCE_OF_TRUTH.pdf',
+      className: 'w3-button w3-tiny w3-round w3-amber',
+      style: 'padding:4px 10px; text-decoration:none; font-weight:bold;',
+      text: 'Master PDF'
+    }, right);
+    el('a', {
       href: 'SYSTEM_SPEC_EXPLORER.html',
       className: 'w3-button w3-tiny w3-round w3-blue',
       style: 'padding:4px 10px; text-decoration:none;',

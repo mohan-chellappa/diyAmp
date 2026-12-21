@@ -18,14 +18,20 @@
 </head>
 <body>
   <div class="page-wrap">
+    <div class="w3-bar" style="margin-bottom:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <a href="index.html" class="w3-button w3-tiny w3-round w3-dark-grey" style="text-decoration:none;">Home Hub</a>
+      <a href="DIY_AMP_SINGLE_SOURCE_OF_TRUTH.pdf" class="w3-button w3-tiny w3-round w3-amber" style="text-decoration:none; font-weight:bold;">Master SSOT PDF</a>
+      <a href="WIRING_DIAGRAM.html" class="w3-button w3-tiny w3-round w3-indigo" style="text-decoration:none;">Wiring Diagram</a>
+      <a href="ENCLOSURE_CAD_DRAWING.html" class="w3-button w3-tiny w3-round w3-teal" style="text-decoration:none;">Rev 6.2 CAD</a>
+    </div>
     <div id="ssot-banner"></div>
     <div class="w3-center" style="margin: 6px 0 12px 0;">
       <div style="font-size: 26px; font-weight: 300;" data-spec-title="project_title">Simplified Application Diagram (v3.1 Final — 7-Channel / 4-Amp)</div>
-      <div style="font-size: 13px; color: #94a3b8;" data-spec-value="project_title">DIY 7-Ch Active Amp &bull; ESP32-S3 (Master) + WROOM-32 (Slave) &bull; 3&times; PCM5102A + GPIO 25 Sub &bull; 3&times; XH-M562 + 1&times; TPA3118 PBTL &bull; 10k/2.2k Pads &bull; Sealed 3-Tier Stack</div>
+      <div style="font-size: 13px; color: #94a3b8;" data-spec-value="project_title">DIY 7-Ch Active Amp &bull; ESP32-S3 (Master) + WROOM-32 (Slave) &bull; 3&times; PCM5102A + GPIO 25 Sub &bull; 3&times; XH-M562 + 1&times; TPA3118 PBTL &bull; 10k/2.2k Pads &bull; Rev 6.2 Sealed 2-Tier Stack (205&times;180&times;150 mm)</div>
     </div>
 
     <div class="diagram-card">
-      <svg id="diagram" viewBox="0 0 1200 660" role="img" aria-label="Simplified Application Diagram v3.1 Final — 7-Channel 4-Amp Sealed 3-Tier Architecture"></svg>
+      <svg id="diagram" viewBox="0 0 1200 660" role="img" aria-label="Simplified Application Diagram v3.1 Final — 7-Channel 4-Amp Rev 6.2 2-Tier Architecture"></svg>
     </div>
 
     <div id="legend" class="w3-margin-top" style="font-size: 13px;"></div>
@@ -55,12 +61,12 @@ var BLOCKS = [
   [240, 95,  185, 220, '#8b5cf6', '#1e1b4b', 'ESP32-S3-Pico (MASTER)', 'I2S0 TX+RX, I2S1 TX', '32-bit float DSP', 'BCK 15 | LRCK 16 | MCLK 2\nDIN 4 | DOUT1 7 | DOUT2 6\nUART to slave (pins TBD)\nAmp MUTE out (pins TBD)', false],
   [240, 395, 185, 155, '#e879f9', '#3b0764', 'ESP32-WROOM-32 (SLAVE)', 'I2S slave + Sub LPF (<100Hz)', 'D32 BCK in | D33 LRCK in', 'D35 DIN in | D27 DOUT\nD25 (DAC1) -> Sub Mono Out\nUART in (D16/D17)', true],
 
-  // DACs (HW-280 — Tier 2 Middle Shelf)
+  // DACs (HW-280 — Bottom Tier 100x45 Carrier)
   [535, 95,  140,  70, '#10b981', '#052e16', 'PCM5102A DAC #1', 'Front L & R (>100Hz)', '32-bit / 112dB SNR', '', false],
   [535, 225, 140,  70, '#10b981', '#052e16', 'PCM5102A DAC #2', 'Center Voice(L) + Body(R)', 'Summed (L+R)/2 DSP', '', true],
   [535, 395, 140,  70, '#10b981', '#052e16', 'PCM5102A DAC #3', 'Surround L & R (+15ms)', '32-bit / 112dB SNR', '', false],
 
-  // Amps (Tier 3 Top Shelf — 3x XH-M562 + 1x TPA3118 PBTL under Silver Finned Top)
+  // Amps (Top Tier 155x120 Shelf — 3x XH-M562 + 1x TPA3118 PBTL under Inverted Roof Heatsink)
   [770, 95,  155,  70, '#22c55e', '#14532d', 'Amp #1 XH-M562', 'TPA3116D2 2×50 W', 'In: 10k/2.2k (-15dB)', '', true],
   [770, 225, 155,  70, '#22c55e', '#14532d', 'Amp #2 XH-M562', 'TPA3116D2 2×50 W', 'In: 10k/2.2k (-15dB)', '', true],
   [770, 395, 155,  70, '#22c55e', '#14532d', 'Amp #3 XH-M562', 'TPA3116D2 2×50 W', 'In: 10k/2.2k (-15dB)', '', true],

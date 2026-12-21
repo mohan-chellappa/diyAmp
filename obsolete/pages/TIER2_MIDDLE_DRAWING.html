@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tier 2 (Middle Tier) 179&times;136 mm CAD Blueprint — 3&times; PCM5102A DAC Carrier &amp; I2S Clock Hub</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    body.light-mode {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --panel: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      font-size: 13px;
+      margin: 0;
+    }
+    .topbar {
+      background: var(--card);
+      border-bottom: 2px solid var(--purple);
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cad-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .cad-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--purple);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cad-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    body.light-mode .cad-svg {
+      background: #ffffff;
+    }
+    .ctrl-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .ctrl-btn.active {
+      background: #7e22ce;
+      border-color: #c084fc;
+      color: #ffffff;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .data-table th {
+      background: var(--panel);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+    }
+    .data-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      vertical-align: top;
+    }
+    .badge-ok {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid #10b981;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-purp {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+      border: 1px solid #a855f7;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .cad-card { border: 1px solid #000 !important; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div>
+      <strong style="color: #c084fc; font-size: 15px;">TIER 2 (MIDDLE TIER) &mdash; 179 &times; 136 mm CAD BLUEPRINT &amp; DAC CARRIER (REV 3.5)</strong>
+      <div style="color: #94a3b8; font-size: 11px;">
+        Pure 6-Ch DAC Output Stage &bull; 100&times;45 mm FR-4 Carrier on 4&times; M3 Laser Slots &bull; 3&times; PCM5102A + 6&times; 47&Omega; Star-Clock Hub &bull; 141&times;106 mm Plumb M3 Grid
+      </div>
+    </div>
+    <div id="toolbar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+  </header>
+
+  <main class="w3-container" style="max-width: 1440px; margin: 14px auto;">
+    <div id="kpi-row" class="w3-row-padding" style="margin: 0 -8px 12px -8px;"></div>
+
+    <div class="cad-card">
+      <div class="cad-title">
+        <span>VIEW 1: TIER 2 TOP-DOWN LASER-CUT FLOORPLAN (179.0 &times; 136.0 mm &mdash; ORIGIN AT REAR-LEFT)</span>
+        <span class="badge-purp">ALIGNED PLUMB WITH TIER 3 (155&times;120) ABOVE &amp; TIER 1 (203&times;152) BELOW</span>
+      </div>
+      <svg id="svg-top" class="cad-svg" viewBox="0 0 980 720"></svg>
+    </div>
+
+    <div class="cad-card">
+      <div class="cad-title">
+        <span>VIEW 2: 100.0 &times; 45.0 mm FR-4 DAC CARRIER BOARD LAYOUT (3&times; PCM5102A + 6&times; 47&Omega; CLOCK STAR-HUB)</span>
+        <span class="badge-ok">CUT FROM LEFTOVER 100&times;80 mm ZERO-PCB &bull; ZERO LOOSE FLYING WIRES</span>
+      </div>
+      <svg id="svg-carrier" class="cad-svg" viewBox="0 0 1080 460"></svg>
+    </div>
+
+    <div class="w3-row-padding" style="margin: 0 -8px;">
+      <div class="w3-col l5 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title"><span>VIEW 3: MASTER 100&times;100 mm ZERO-PCB CUT MAP (SKU 1031002)</span></div>
+          <svg id="svg-cutmap" class="cad-svg" viewBox="0 0 460 360"></svg>
+        </div>
+      </div>
+      <div class="w3-col l7 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title"><span>TIER 2 LASER-CUT HOLE &amp; SLOT SCHEDULE (179.0 &times; 136.0 mm)</span></div>
+          <div class="w3-responsive"><table id="tbl-holes" class="data-table"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cad-card">
+      <div class="cad-title"><span>COMPLETE TIER 2 COMPONENT, FASTENER &amp; WIRING SCHEDULE (NOTHING OMITTED)</span></div>
+      <div class="w3-responsive"><table id="tbl-bom" class="data-table"></table></div>
+    </div>
+  </main>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var state = {
+    showTier3Ghost: true,
+    showSlots: true,
+    showWires: true,
+    showDims: true,
+    lightMode: false
+  };
+
+  var KPIS = [
+    ['Tier 2 Deck Size', '179.0 \u00d7 136.0 \u00d7 3.0 mm', 'Middle pyramid step (12 mm L/R & 16 mm rear step to T3 & T1)', '#a855f7'],
+    ['DAC Carrier Board', '100.0 \u00d7 45.0 \u00d7 1.6 mm', 'Cut from 10\u00d710 cm FR-4 Zero-PCB; bolts on 4\u00d7 M3 laser slots', '#10b981'],
+    ['Pure DAC Stage', '3\u00d7 PCM5102A + 6\u00d7 47\u03a9', '4\u00d7 10k\u03a9 Auto-Mix moved to Tier 1 \u2192 zero input detour/crosstalk', '#38bdf8'],
+    ['Shared M3 Grid', '141.0 \u00d7 106.0 mm C-C', '100% plumb with Tier 3 (7/148) & Tier 1 (31/172)', '#f59e0b']
+  ];
+
+  // Coordinate System on Tier 2 (179 x 136 mm):
+  //   X2 = X3 + 12.0 mm  |  Y2 = Y3 + 16.0 mm (Front edge aligned at Y2=136 / Y3=120!)
+  var LASER_CUTS = [
+    ['M1..M4', '4\u00d7 Hole', '19.0 / 160.0', '23.0 / 129.0', '\u00d83.2', '\u2014', '4\u00d7 Plumb M3 Corner Standoff Towers (141.0 \u00d7 106.0 mm C-C)'],
+    ['CS1\u2013CS4', '4\u00d7 Slot', '43.5 / 135.5', '38.0 / 75.0', '8.0 W', '3.2 H', '100\u00d745 mm DAC Carrier M3 Laser Screw Slots (92\u00d737 mm C-C, \u00b12.4 mm X-adjust)'],
+    ['H2-I2S', '1\u00d7 Slot', '89.5 (ctr)', '21.0 (ctr)', '26.0 W', '8.0 H', 'I2S Digital & 5V Up-Chute from Tier 1 MCUs \u2192 Rear of DAC Carrier'],
+    ['H2-P1', '1\u00d7 Hole', '68.0', '100.0', '\u00d812.0', '\u2014', 'Plumb Below Tier 3 H3: 24V Incoming Trunk / XL4015 Down-Feed'],
+    ['H2-P2', '1\u00d7 Hole', '100.0', '100.0', '\u00d812.0', '\u2014', 'Plumb Below Tier 3 H4: 24V / GND Power Pass-Through'],
+    ['H2-SUB', '1\u00d7 Hole', '118.0', '94.0', '\u00d810.0', '\u2014', 'Subwoofer Mono Pass-Through (Tier 1 WROOM GPIO 25 \u2192 Tier 3 L-Pad Ch 7)'],
+    ['V2-L', '1\u00d7 Slot', '21.0 (ctr)', '68.0 (ctr)', '10.0 W', '28.0 H', 'Left Convection & Wire Chute (Warm air rise from Tier 1 ESP32s)'],
+    ['V2-R', '1\u00d7 Slot', '158.0 (ctr)', '68.0 (ctr)', '10.0 W', '28.0 H', 'Right Convection & Wire Chute (Warm air rise from Tier 1 XL4015)']
+  ];
+
+  var BOM_ROWS = [
+    ['DECK2', 'Tier 2 Laser-Cut Shelf (3 mm Polycarbonate/Acrylic)', '1', '179.0 \u00d7 136.0 \u00d7 3.0', 'X:0..179, Y:0..136', '3.0 mm', 'Sandwiched between Tier 1\u21922 & Tier 2\u21923 M3 standoffs'],
+    ['CARR', 'Tier 2 DAC + Clock Hub Carrier (Single-Sided FR-4)', '1', '100.0 \u00d7 45.0 \u00d7 1.6', 'X:39.5..139.5, Y:34..79', '1.6 + 5 mm spacer', 'Bolted via 4\u00d7 M3\u00d710 screws + 5 mm spacers on slots CS1\u2013CS4'],
+    ['D1', 'PCM5102A DAC #1 (Front L/R >100 Hz, Pico DOUT1)', '1', '31.8 \u00d7 17.8 \u00d7 7.5', 'Left Bay on Carrier', '~12\u201317 mm total', 'Soldered/socketed on carrier; jumpers SCK/FLT/DMP/FMT\u2192GND'],
+    ['D2', 'PCM5102A DAC #2 (Center V/B, Pico DOUT2)', '1', '31.8 \u00d7 17.8 \u00d7 7.5', 'Center Bay on Carrier', '~12\u201317 mm total', 'Soldered/socketed on carrier; jumpers SCK/FLT/DMP/FMT\u2192GND'],
+    ['D3', 'PCM5102A DAC #3 (Surround L/R, WROOM D27)', '1', '31.8 \u00d7 17.8 \u00d7 7.5', 'Right Bay on Carrier', '~12\u201317 mm total', 'Soldered/socketed on carrier; jumpers SCK/FLT/DMP/FMT\u2192GND'],
+    ['RC1\u20136', '47 \u03a9 1/4W Metal Film Resistors (I2S Clock Damping)', '6', '\u00d82.3 \u00d7 6.3 mm body', 'Rear Bus of Carrier', '3.5 mm', '3\u00d7 on BCK stubs + 3\u00d7 on LRCK stubs (1 pair per DAC)'],
+    ['HDR', '2.54 mm Male Pin Headers + Female Berg Blocks', '30M + 16F', '2.54 mm pitch', 'Carrier I2S-In & Out', '8.5\u201312 mm', '1\u00d7 7P Digital/5V In + 3\u00d7 3P Analog Out (L/G/R)'],
+    ['CFAST', 'Carrier M3 Fasteners + 5 mm Nylon Spacers', '4 sets', 'M3\u00d710 + Nut + 5 mm Spcr', 'CS1..CS4 Laser Slots', '5 mm clearance', 'Clears bottom FR-4 solder pins above polycarbonate deck'],
+    ['ST12', 'Corner Tier Standoffs (M3\u00d710 mm, SKU 806698)', '8 or 12', '5.5 AF \u00d7 10 mm (+6M)', 'M1..M4 (Tier 1\u21922)', '20 or 30 mm gap', 'Male studs thread straight into Tier 2\u21923 standoffs (+4\u00d7 M3 W)'],
+    ['W-DIG', 'I2S Digital (5\u00d7 28 AWG) + 5.0V/GND (2\u00d7 24 AWG)', '7 wires', '\u00d80.9 / \u00d81.3 mm OD', 'Via Slot H2-I2S', 'Direct vertical', 'Separated 40 mm away from analog outputs'],
+    ['W-ANA', 'Shielded HDMI Stereo Pairs (DAC #1\u20133 \u2192 Tier 3)', '3 cables', '\u00d82.2 mm OD each', 'Carrier Front \u2192 T3 H1/H2', 'Direct vertical', '~25\u201330 mm straight up into Tier 3 Vertical L-Pad Card']
+  ];
+
+  function el(tag, attrs, parent, text) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'class') { node.className = attrs[k]; }
+      else { node.setAttribute(k, attrs[k]); }
+    });
+    if (text !== undefined && text !== null) { node.textContent = text; }
+    if (parent) { parent.appendChild(node); }
+    return node;
+  }
+
+  function sEl(tag, attrs, parent, text) {
+    var node = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    if (text !== undefined && text !== null) { node.textContent = text; }
+    if (parent) { parent.appendChild(node); }
+    return node;
+  }
+
+  function clearEl(node) {
+    while (node.firstChild) { node.removeChild(node.firstChild); }
+  }
+
+  function buildKPIs() {
+    var row = document.getElementById('kpi-row');
+    KPIS.forEach(function (k) {
+      var col = el('div', { 'class': 'w3-col l3 m6 s12', style: 'padding: 6px 8px;' }, row);
+      var card = el('div', { 'class': 'cad-card', style: 'margin:0; border-left:4px solid ' + k[3] + '; padding:10px 12px;' }, col);
+      el('div', { style: 'font-size:11px; color:#94a3b8; text-transform:uppercase;' }, card, k[0]);
+      el('div', { style: 'font-size:16px; font-weight:800; color:' + k[3] + '; margin:2px 0;' }, card, k[1]);
+      el('div', { style: 'font-size:11px; color:#cbd5e1;' }, card, k[2]);
+    });
+  }
+
+  function buildToolbar() {
+    var bar = document.getElementById('toolbar');
+    el('a', { 'class': 'ctrl-btn', href: 'TIER3_TOP_DRAWING.html', style: 'border-color:#38bdf8; color:#38bdf8;' }, bar, '\u2190 Tier 3 Top CAD');
+    el('a', { 'class': 'ctrl-btn', href: 'LPAD_BOARD_DRAWING.html', style: 'border-color:#10b981; color:#34d399;' }, bar, 'L-Pad Strip');
+    var toggles = [
+      ['showTier3Ghost', 'Tier 3 Overhead Alignment'],
+      ['showSlots', 'Laser Slots & Holes'],
+      ['showWires', 'Signal & Power Flow'],
+      ['showDims', 'Dimensions'],
+      ['lightMode', 'Light Print Mode']
+    ];
+    toggles.forEach(function (t) {
+      var b = el('button', { 'class': 'ctrl-btn' + (state[t[0]] ? ' active' : '') }, bar, t[1]);
+      b.addEventListener('click', function () {
+        state[t[0]] = !state[t[0]];
+        b.classList.toggle('active', state[t[0]]);
+        document.body.classList.toggle('light-mode', state.lightMode);
+        renderAll();
+      });
+    });
+    var pBtn = el('button', { 'class': 'ctrl-btn active' }, bar, 'Print / PDF');
+    pBtn.addEventListener('click', function () { window.print(); });
+  }
+
+  function buildTable(id, headers, rows) {
+    var tbl = document.getElementById(id);
+    clearEl(tbl);
+    var thead = el('thead', {}, tbl);
+    var hr = el('tr', {}, thead);
+    headers.forEach(function (h) { el('th', {}, hr, h); });
+    var tbody = el('tbody', {}, tbl);
+    rows.forEach(function (r) {
+      var tr = el('tr', {}, tbody);
+      r.forEach(function (cell) { el('td', {}, tr, String(cell)); });
+    });
+  }
+
+  function drawDimH(svg, x1, x2, y, label, color) {
+    if (!state.showDims) { return; }
+    var c = color || '#38bdf8';
+    sEl('line', { x1: x1, y1: y, x2: x2, y2: y, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('line', { x1: x1, y1: y - 5, x2: x1, y2: y + 5, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('line', { x1: x2, y1: y - 5, x2: x2, y2: y + 5, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('text', { x: (x1 + x2) / 2, y: y - 4, fill: c, 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, label);
+  }
+
+  function drawDimV(svg, x, y1, y2, label, color) {
+    if (!state.showDims) { return; }
+    var c = color || '#38bdf8';
+    sEl('line', { x1: x, y1: y1, x2: x, y2: y2, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('line', { x1: x - 5, y1: y1, x2: x + 5, y2: y1, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('line', { x1: x - 5, y1: y2, x2: x + 5, y2: y2, stroke: c, 'stroke-width': 1.2 }, svg);
+    var mx = x - 6;
+    var my = (y1 + y2) / 2;
+    sEl('text', { x: mx, y: my, fill: c, 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle', transform: 'rotate(-90 ' + mx + ' ' + my + ')' }, svg, label);
+  }
+
+  // =========================================================================
+  // VIEW 1: TIER 2 TOP-DOWN LASER-CUT FLOORPLAN (179.0 x 136.0 mm)
+  // =========================================================================
+  function renderTopView() {
+    var svg = document.getElementById('svg-top');
+    clearEl(svg);
+    var S = 3.7;
+    var OX = 158;
+    var OY = 122;
+    var mutedCol = state.lightMode ? '#475569' : '#94a3b8';
+
+    function px(mm) { return OX + mm * S; }
+    function py(mm) { return OY + mm * S; }
+
+    // Ghost Tier 1 Below (203 x 152 mm -> X2 = -12..191, Y2 = -16..136)
+    sEl('rect', {
+      x: px(-12), y: py(-16), width: 203 * S, height: 152 * S,
+      fill: 'none', stroke: '#475569', 'stroke-width': 1.2, 'stroke-dasharray': '6 4', rx: 6
+    }, svg);
+    sEl('text', { x: px(-12) + 6, y: py(-16) + 12, fill: mutedCol, 'font-size': 9.5 }, svg, 'TIER 1 BOTTOM BELOW (203 \u00d7 152 mm) — 12 mm Side & 16 mm Rear Step');
+
+    // Tier 2 Main Polycarbonate Deck (179.0 x 136.0 mm)
+    sEl('rect', {
+      x: px(0), y: py(0), width: 179 * S, height: 136 * S,
+      fill: state.lightMode ? '#f8fafc' : '#151226', stroke: '#a855f7', 'stroke-width': 2.5, rx: 5
+    }, svg);
+
+    // 10 mm grid
+    for (var gx = 10; gx < 179; gx += 10) {
+      sEl('line', { x1: px(gx), y1: py(0), x2: px(gx), y2: py(136), stroke: 'rgba(168,85,247,0.1)', 'stroke-width': 0.8 }, svg);
+    }
+    for (var gy = 10; gy < 136; gy += 10) {
+      sEl('line', { x1: px(0), y1: py(gy), x2: px(179), y2: py(gy), stroke: 'rgba(168,85,247,0.1)', 'stroke-width': 0.8 }, svg);
+    }
+
+    // Centerline X2 = 89.5
+    sEl('line', { x1: px(89.5), y1: py(-12), x2: px(89.5), y2: py(142), stroke: '#f43f5e', 'stroke-width': 1, 'stroke-dasharray': '8 4 2 4' }, svg);
+
+    // Edge direction labels
+    sEl('text', { x: px(89.5), y: py(-22), fill: '#f59e0b', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '\u25b2 REAR PANEL SIDE (I2S Digital Enters Rear of Carrier) \u25b2');
+    sEl('text', { x: px(89.5), y: py(136) + 28, fill: '#38bdf8', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '\u25bc FRONT PANEL SIDE (4.3" Touch LCD Side) \u25bc');
+
+    // Ghost Tier 3 Overhead Projection (155 x 120 mm -> X2 = 12..167, Y2 = 16..136)
+    if (state.showTier3Ghost) {
+      sEl('rect', {
+        x: px(12), y: py(16), width: 155 * S, height: 120 * S,
+        fill: 'none', stroke: '#38bdf8', 'stroke-width': 1.3, 'stroke-dasharray': '5 4', rx: 4
+      }, svg);
+      sEl('text', { x: px(14), y: py(16) + 12, fill: '#38bdf8', 'font-size': 8.5, 'font-weight': 'bold' }, svg, 'TIER 3 FOOTPRINT ABOVE (155 \u00d7 120 mm)');
+      // Ghost Tier 3 Vertical L-Pad line (Y3=43 -> Y2=59) & H1/H2 above (68/100, 78)
+      sEl('line', { x1: px(52), y1: py(59), x2: px(127), y2: py(59), stroke: '#4ade80', 'stroke-width': 1.5, 'stroke-dasharray': '3 3', opacity: '0.6' }, svg);
+      [[68, 78, 'T3 H1'], [100, 78, 'T3 H2']].forEach(function (th) {
+        sEl('circle', { cx: px(th[0]), cy: py(th[1]), r: 5 * S, fill: 'none', stroke: '#38bdf8', 'stroke-width': 1.1, 'stroke-dasharray': '2 2' }, svg);
+        sEl('text', { x: px(th[0]), y: py(th[1]) + 15, fill: '#7dd3fc', 'font-size': 7.5, 'text-anchor': 'middle' }, svg, th[2] + ' ABOVE');
+      });
+    }
+
+    // 4x Shared Plumb M3 Standoffs (X2=19/160, Y2=23/129)
+    [[19, 23, 'M1'], [160, 23, 'M2'], [19, 129, 'M3'], [160, 129, 'M4']].forEach(function (m) {
+      sEl('circle', { cx: px(m[0]), cy: py(m[1]), r: 3.5 * S, fill: 'rgba(168,85,247,0.25)', stroke: '#c084fc', 'stroke-width': 1.3 }, svg);
+      sEl('circle', { cx: px(m[0]), cy: py(m[1]), r: 1.6 * S, fill: '#0b1120', stroke: '#e2e8f0', 'stroke-width': 1.2 }, svg);
+      sEl('text', { x: px(m[0]), y: py(m[1]) + (m[1] < 50 ? -16 : -16), fill: '#e9d5ff', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, m[2] + ' M3');
+    });
+
+    // LASER-CUT HOLES & SLOTS ON TIER 2
+    if (state.showSlots) {
+      // H2-I2S Slot (26 x 8 mm at 89.5, 21)
+      sEl('rect', { x: px(76.5), y: py(17), width: 26 * S, height: 8 * S, fill: state.lightMode ? '#e2e8f0' : '#050811', stroke: '#f43f5e', 'stroke-width': 1.5, rx: 3 }, svg);
+      sEl('text', { x: px(89.5), y: py(21) + 3, fill: '#fb7185', 'font-size': 8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'H2-I2S (26\u00d78)');
+
+      // Convection/Wire Slots V2-L & V2-R (10 x 28 mm)
+      [[16, 54, 'V2-L'], [153, 54, 'V2-R']].forEach(function (v) {
+        sEl('rect', { x: px(v[0]), y: py(v[1]), width: 10 * S, height: 28 * S, fill: state.lightMode ? '#e2e8f0' : '#050811', stroke: '#f43f5e', 'stroke-width': 1.4, rx: 3 }, svg);
+        sEl('text', { x: px(v[0] + 5), y: py(v[1] + 14) + 3, fill: '#fb7185', 'font-size': 8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, v[2]);
+      });
+
+      // Power & Sub Pass-Through Holes: H2-P1 (68,100), H2-P2 (100,100), H2-SUB (118,94)
+      [[68, 100, 12, 'H2-P1'], [100, 100, 12, 'H2-P2'], [118, 94, 10, 'H2-SUB']].forEach(function (h) {
+        sEl('circle', { cx: px(h[0]), cy: py(h[1]), r: (h[2] / 2) * S, fill: state.lightMode ? '#e2e8f0' : '#050811', stroke: '#f43f5e', 'stroke-width': 1.5 }, svg);
+        sEl('text', { x: px(h[0]), y: py(h[1]) + 3, fill: '#fb7185', 'font-size': 7.8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, h[3]);
+      });
+    }
+
+    // 100.0 x 45.0 mm FR-4 DAC + CLOCK STAR-HUB CARRIER BOARD (X2=39.5..139.5, Y2=34..79)
+    sEl('rect', {
+      x: px(39.5), y: py(34.0), width: 100.0 * S, height: 45.0 * S,
+      fill: '#14532d', stroke: '#22c55e', 'stroke-width': 2.2, rx: 3
+    }, svg);
+
+    // 4x Laser M3 Screw Slots under Carrier Corners (CS1..CS4: 43.5/135.5, 38/75)
+    if (state.showSlots) {
+      [[43.5, 38.0], [135.5, 38.0], [43.5, 75.0], [135.5, 75.0]].forEach(function (cs) {
+        sEl('rect', { x: px(cs[0] - 4.0), y: py(cs[1] - 1.6), width: 8.0 * S, height: 3.2 * S, fill: 'rgba(244,63,94,0.35)', stroke: '#fb7185', 'stroke-width': 1.1, rx: 4 }, svg);
+        sEl('circle', { cx: px(cs[0]), cy: py(cs[1]), r: 1.5 * S, fill: '#e2e8f0', stroke: '#0f172a', 'stroke-width': 0.9 }, svg);
+      });
+    }
+
+    // 3x Purple PCM5102A DAC Modules on the Carrier (31.8 x 17.8 mm vertical orientation, 30.5 mm pitch!)
+    var dacs = [
+      [50.1, 'DAC #1', 'FL / FR'],
+      [80.6, 'DAC #2', 'C-V / C-B'],
+      [111.1, 'DAC #3', 'SL / SR']
+    ];
+    dacs.forEach(function (d) {
+      var dx = d[0], dy = 43.0;
+      sEl('rect', { x: px(dx), y: py(dy), width: 17.8 * S, height: 31.8 * S, fill: '#581c87', stroke: '#d8b4fe', 'stroke-width': 1.6, rx: 2 }, svg);
+      // 3.5mm jack silhouette at front/bottom of board
+      sEl('rect', { x: px(dx + 4.9), y: py(dy + 21.5), width: 8.0 * S, height: 11.5 * S, fill: '#111827', stroke: '#94a3b8', rx: 1 }, svg);
+      // PCM5102A IC
+      sEl('rect', { x: px(dx + 5.2), y: py(dy + 9.5), width: 7.4 * S, height: 8.5 * S, fill: '#0f172a', stroke: '#c084fc', 'stroke-width': 0.9 }, svg);
+      // 6-pin digital header at rear edge (dy + 1.5)
+      sEl('rect', { x: px(dx + 1.3), y: py(dy + 0.8), width: 15.2 * S, height: 2.2 * S, fill: '#0f172a', stroke: '#06b6d4', 'stroke-width': 0.9 }, svg);
+      sEl('text', { x: px(dx + 8.9), y: py(dy + 7.5), fill: '#ffffff', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, d[1]);
+      sEl('text', { x: px(dx + 8.9), y: py(dy + 20.5), fill: '#e9d5ff', 'font-size': 7.5, 'text-anchor': 'middle' }, svg, d[2]);
+    });
+
+    // 6x 47 Ohm Star-Branch Clock Damping Resistors along Rear Strip of Carrier (Y2 = 36..41)
+    [52, 59, 82.5, 89.5, 113, 120].forEach(function (rx) {
+      sEl('rect', { x: px(rx), y: py(36.0), width: 5.5 * S, height: 2.3 * S, fill: '#2563eb', stroke: '#93c5fd', 'stroke-width': 0.8, rx: 1 }, svg);
+    });
+    sEl('text', { x: px(89.5), y: py(33.0) - 2, fill: '#4ade80', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '100 \u00d7 45 mm FR-4 DAC CARRIER (3\u00d7 PCM5102A + 6\u00d7 47\u03a9 CLOCK HUB)');
+
+    // Clean Signal/Power Flow Overlay
+    if (state.showWires) {
+      // Digital I2S + 5V from H2-I2S -> Carrier rear edge
+      sEl('line', { x1: px(84), y1: py(25), x2: px(84), y2: py(34), stroke: '#06b6d4', 'stroke-width': 2.2 }, svg);
+      sEl('line', { x1: px(89.5), y1: py(25), x2: px(89.5), y2: py(34), stroke: '#a855f7', 'stroke-width': 2.2 }, svg);
+      sEl('line', { x1: px(95), y1: py(25), x2: px(95), y2: py(34), stroke: '#f97316', 'stroke-width': 2.2 }, svg);
+      // Shielded Analog Outputs from DACs Front Edge (Y2=77) straight to Tier 3 H1 (68,78) & H2 (100,78)!
+      sEl('polyline', { points: px(59) + ',' + py(76) + ' ' + px(59) + ',' + py(82) + ' ' + px(68) + ',' + py(82) + ' ' + px(68) + ',' + py(78), fill: 'none', stroke: '#10b981', 'stroke-width': 2 }, svg);
+      sEl('polyline', { points: px(89.5) + ',' + py(76) + ' ' + px(89.5) + ',' + py(83) + ' ' + px(68) + ',' + py(83), fill: 'none', stroke: '#10b981', 'stroke-width': 2 }, svg);
+      sEl('polyline', { points: px(120) + ',' + py(76) + ' ' + px(120) + ',' + py(82) + ' ' + px(100) + ',' + py(82) + ' ' + px(100) + ',' + py(78), fill: 'none', stroke: '#10b981', 'stroke-width': 2 }, svg);
+      // Sub wire rising from H2-SUB -> T3 H2
+      sEl('polyline', { points: px(118) + ',' + py(94) + ' ' + px(100) + ',' + py(94) + ' ' + px(100) + ',' + py(78), fill: 'none', stroke: '#f59e0b', 'stroke-width': 1.8, 'stroke-dasharray': '4 2' }, svg);
+    }
+
+    // Dimensions
+    drawDimH(svg, px(0), px(179), py(136) + 46, 'TIER 2 WIDTH = 179.0 mm (T3=155 Above, T1=203 Below)', '#a855f7');
+    drawDimH(svg, px(19), px(160), py(136) + 12, 'SHARED PLUMB M3 SPAN = 141.0 mm C-C', '#f59e0b');
+    drawDimH(svg, px(39.5), px(139.5), py(29), 'FR-4 CARRIER = 100.0 mm', '#10b981');
+    drawDimV(svg, px(0) - 62, py(0), py(136), 'TIER 2 DEPTH = 136.0 mm', '#a855f7');
+    drawDimV(svg, px(179) + 34, py(34), py(79), 'CARRIER = 45.0 mm', '#10b981');
+    drawDimV(svg, px(179) + 64, py(23), py(129), 'M3 SPAN = 106.0 mm C-C', '#f59e0b');
+  }
+
+  // =========================================================================
+  // VIEW 2: DETAILED 100 x 45 mm FR-4 DAC CARRIER BOARD LAYOUT
+  // =========================================================================
+  function renderCarrierView() {
+    var svg = document.getElementById('svg-carrier');
+    clearEl(svg);
+    var OX = 52, OY = 48, S = 7.4; // 740 x 333 px for 100 x 45 mm carrier!
+    function cx(mm) { return OX + mm * S; }
+    function cy(mm) { return OY + mm * S; }
+
+    // FR-4 Carrier Outline (100 x 45 mm)
+    sEl('rect', { x: cx(0), y: cy(0), width: 100 * S, height: 45 * S, fill: '#14532d', stroke: '#22c55e', 'stroke-width': 2.5, rx: 5 }, svg);
+
+    // 2.54 mm Perfboard Hole Grid (37 x 16)
+    for (var r = 0; r < 16; r++) {
+      for (var c = 0; c < 37; c++) {
+        var hx = 4.3 + c * 2.54;
+        var hy = 3.5 + r * 2.54;
+        sEl('circle', { cx: cx(hx), cy: cy(hy), r: 2.3, fill: '#92400e', opacity: '0.7' }, svg);
+      }
+    }
+
+    // 4x Corner M3 Mounting Holes (4,4), (96,4), (4,41), (96,41)
+    [[4, 4], [96, 4], [4, 41], [96, 41]].forEach(function (m) {
+      sEl('circle', { cx: cx(m[0]), cy: cy(m[1]), r: 1.6 * S, fill: '#090e1a', stroke: '#e2e8f0', 'stroke-width': 1.5 }, svg);
+    });
+
+    // Top-Left 7-Pin Input Header (from Tier 1 H2-I2S)
+    sEl('rect', { x: cx(10), y: cy(1.5), width: 18 * S, height: 3.5 * S, fill: '#0f172a', stroke: '#38bdf8', 'stroke-width': 1.5, rx: 2 }, svg);
+    sEl('text', { x: cx(19), y: cy(0) - 8, fill: '#38bdf8', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '7-PIN IN: 5V | GND | BCK | LRCK | D1 | D2 | D3');
+
+    // Horizontal Star Buses across Rear Strip (Y = 6..10 mm)
+    sEl('line', { x1: cx(12), y1: cy(5.8), x2: cx(86), y2: cy(5.8), stroke: '#f97316', 'stroke-width': 2.5 }, svg); // 5V
+    sEl('line', { x1: cx(14), y1: cy(7.6), x2: cx(86), y2: cy(7.6), stroke: '#cbd5e1', 'stroke-width': 2.5 }, svg); // GND
+    sEl('line', { x1: cx(17), y1: cy(9.4), x2: cx(82), y2: cy(9.4), stroke: '#06b6d4', 'stroke-width': 2.2 }, svg); // BCK Star
+    sEl('line', { x1: cx(20), y1: cy(11.2), x2: cx(84), y2: cy(11.2), stroke: '#3b82f6', 'stroke-width': 2.2 }, svg); // LRCK Star
+
+    // 3x PCM5102A DACs + 6x 47 Ohm Star-Damping Resistors + 3x 3-Pin Output Headers
+    var bays = [
+      [11, 'DAC #1 (FL / FR)', 'DOUT1 (Pico G7)'],
+      [41, 'DAC #2 (C-V / C-B)', 'DOUT2 (Pico G6)'],
+      [71, 'DAC #3 (SL / SR)', 'DOUT3 (WROOM D27)']
+    ];
+    bays.forEach(function (b, idx) {
+      var bx = b[0];
+      // 2x 47 Ohm Resistors (BCK & LRCK stubs right above DAC!)
+      [bx + 3, bx + 11].forEach(function (rx, ri) {
+        sEl('rect', { x: cx(rx), y: cy(10.0), width: 6.2 * S, height: 2.3 * S, fill: '#2563eb', stroke: '#93c5fd', 'stroke-width': 1, rx: 3 }, svg);
+        // 47 Ohm bands: Yellow-Violet-Black-Gold
+        ['#facc15', '#9333ea', '#000000', '#ca8a04'].forEach(function (col, bi) {
+          sEl('rect', { x: cx(rx + 0.8 + bi * 1.3), y: cy(10.1), width: 0.7 * S, height: 2.1 * S, fill: col }, svg);
+        });
+        sEl('text', { x: cx(rx + 3.1), y: cy(14.0), fill: ri === 0 ? '#22d3ee' : '#60a5fa', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, ri === 0 ? '47\u03a9 BCK' : '47\u03a9 LCK');
+      });
+
+      // Purple PCM5102A Board (17.8 x 25 mm drawn cleanly inside carrier, jack aligned at front)
+      sEl('rect', { x: cx(bx + 1), y: cy(15.2), width: 17.8 * S, height: 24.5 * S, fill: '#581c87', stroke: '#d8b4fe', 'stroke-width': 1.8, rx: 3 }, svg);
+      sEl('rect', { x: cx(bx + 6), y: cy(21), width: 7.5 * S, height: 8 * S, fill: '#0f172a', stroke: '#c084fc' }, svg);
+      sEl('text', { x: cx(bx + 9.9), y: cy(19.5), fill: '#ffffff', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, b[1]);
+      sEl('text', { x: cx(bx + 9.9), y: cy(33.5), fill: '#e9d5ff', 'font-size': 8.5, 'text-anchor': 'middle' }, svg, b[2]);
+
+      // 3-Pin Shielded Output Header (L | AGND | R) along Front Edge (Y = 40.5)
+      sEl('rect', { x: cx(bx + 5), y: cy(40.2), width: 9.5 * S, height: 3.3 * S, fill: '#0f172a', stroke: '#10b981', 'stroke-width': 1.5, rx: 2 }, svg);
+      sEl('text', { x: cx(bx + 9.75), y: cy(45) + 16, fill: '#34d399', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'OUT #' + (idx + 1) + ': L | G | R \u2192 T3 L-PAD');
+    });
+
+    // Right-Side Mandatory HW-280 Back Solder-Jumper Checklist Box
+    var jx = 815;
+    sEl('rect', { x: jx, y: 48, width: 245, height: 333, fill: '#0f172a', stroke: '#a855f7', 'stroke-width': 1.8, rx: 6 }, svg);
+    sEl('text', { x: jx + 122, y: 74, fill: '#d8b4fe', 'font-size': 12, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'PCM5102A BACK JUMPERS');
+    sEl('text', { x: jx + 122, y: 92, fill: '#94a3b8', 'font-size': 9.5, 'text-anchor': 'middle' }, svg, '(Verify on ALL 3 Boards!)');
+    var jLines = [
+      ['1. SCK Pin \u2192 GND', 'Enables internal PLL (no MCLK!)', '#22d3ee'],
+      ['2. H1L (FLT) \u2192 L (GND)', 'Normal latency FIR filter', '#e2e8f0'],
+      ['3. H2L (DMP) \u2192 L (GND)', 'De-emphasis OFF', '#e2e8f0'],
+      ['4. H3L (FMT) \u2192 L (GND)', 'Standard I2S format', '#e2e8f0'],
+      ['5. H4L (XMT) \u2192 H (3.3V)', 'Soft-mute OFF (Unmuted)', '#4ade80'],
+      ['47\u03a9 Color Code:', 'Yel - Vio - Blk - Gold (5%)', '#facc15'],
+      ['  or 1% 5-band:', 'Yel - Vio - Blk - Blk - Brn', '#fde68a']
+    ];
+    jLines.forEach(function (jl, i) {
+      var y = 122 + i * 35;
+      sEl('text', { x: jx + 14, y: y, fill: jl[2], 'font-size': 10.5, 'font-weight': 'bold' }, svg, jl[0]);
+      sEl('text', { x: jx + 14, y: y + 14, fill: '#94a3b8', 'font-size': 9.2 }, svg, jl[1]);
+    });
+  }
+
+  // =========================================================================
+  // VIEW 3: MASTER 100 x 100 mm ZERO-PCB CUT MAP (SKU 1031002)
+  // =========================================================================
+  function renderCutMap() {
+    var svg = document.getElementById('svg-cutmap');
+    clearEl(svg);
+    var OX = 75, OY = 38, S = 2.8;
+    function mx(mm) { return OX + mm * S; }
+    function my(mm) { return OY + mm * S; }
+
+    // Outer 100x100 mm Board
+    sEl('rect', { x: mx(0), y: my(0), width: 100 * S, height: 100 * S, fill: '#0f172a', stroke: '#94a3b8', 'stroke-width': 2 }, svg);
+
+    // Piece 1A: Tier 3 Vertical L-Pad (75 x 18 mm)
+    sEl('rect', { x: mx(0), y: my(0), width: 75 * S, height: 18 * S, fill: 'rgba(16,185,129,0.28)', stroke: '#10b981', 'stroke-width': 1.8 }, svg);
+    sEl('text', { x: mx(37.5), y: my(8), fill: '#4ade80', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'PIECE 1A: 75 \u00d7 18 mm');
+    sEl('text', { x: mx(37.5), y: my(14), fill: '#bbf7d0', 'font-size': 8.2, 'text-anchor': 'middle' }, svg, 'Tier 3 Vertical L-Pad Card');
+
+    // Piece 1B: Tier 1 B0505S + 2N2222 (25 x 18 mm)
+    sEl('rect', { x: mx(75), y: my(0), width: 25 * S, height: 18 * S, fill: 'rgba(245,158,11,0.25)', stroke: '#f59e0b', 'stroke-width': 1.8 }, svg);
+    sEl('text', { x: mx(87.5), y: my(8.5), fill: '#fbbf24', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '1B: 25\u00d718');
+    sEl('text', { x: mx(87.5), y: my(14), fill: '#fde68a', 'font-size': 7.5, 'text-anchor': 'middle' }, svg, 'T1 BT Gate');
+
+    // Piece 2: Tier 2 DAC Carrier (100 x 45 mm, Y = 20..65, 2 mm kerf sacrifice row)
+    sEl('rect', { x: mx(0), y: my(20), width: 100 * S, height: 45 * S, fill: 'rgba(168,85,247,0.28)', stroke: '#a855f7', 'stroke-width': 2 }, svg);
+    sEl('text', { x: mx(50), y: my(39), fill: '#d8b4fe', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'PIECE 2: 100 \u00d7 45 mm');
+    sEl('text', { x: mx(50), y: my(48), fill: '#f3e8ff', 'font-size': 9, 'text-anchor': 'middle' }, svg, 'Tier 2: 3\u00d7 PCM5102A + 6\u00d7 47\u03a9 Clock Hub');
+
+    // Remaining Piece 3: Tier 1 Reserve (100 x 33 mm, Y = 67..100)
+    sEl('rect', { x: mx(0), y: my(67), width: 100 * S, height: 33 * S, fill: 'rgba(56,189,248,0.2)', stroke: '#38bdf8', 'stroke-width': 1.8, 'stroke-dasharray': '5 3' }, svg);
+    sEl('text', { x: mx(50), y: my(81), fill: '#38bdf8', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'PIECE 3 (FREE): 100 \u00d7 33 mm');
+    sEl('text', { x: mx(50), y: my(89), fill: '#bae6fd', 'font-size': 8.5, 'text-anchor': 'middle' }, svg, 'Tier 1: 4\u00d7 10k\u03a9 Auto-Mix + ADC/Clock Stubs');
+
+    // Cut lines
+    sEl('line', { x1: mx(-6), y1: my(19), x2: mx(106), y2: my(19), stroke: '#f43f5e', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, svg);
+    sEl('line', { x1: mx(-6), y1: my(66), x2: mx(106), y2: my(66), stroke: '#f43f5e', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, svg);
+    sEl('text', { x: mx(50), y: my(107), fill: '#cbd5e1', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'ONE 100\u00d7100 mm BOARD COVERS ALL 3 TIERS (ZERO WASTE!)');
+  }
+
+  function renderAll() {
+    renderTopView();
+    renderCarrierView();
+    renderCutMap();
+  }
+
+  buildKPIs();
+  buildToolbar();
+  buildTable('tbl-holes', ['Cut ID', 'Type', 'X2 (mm)', 'Y2 (mm)', 'W / \u00d8', 'H (mm)', 'Laser Fabrication & Alignment Purpose'], LASER_CUTS);
+  buildTable('tbl-bom', ['Ref', 'Component', 'Qty', 'Size (mm)', 'Tier 2 Position', 'Z-Height', 'Mounting & Wiring Details'], BOM_ROWS);
+  renderAll();
+})();
+</script>
+</body>
+</html>

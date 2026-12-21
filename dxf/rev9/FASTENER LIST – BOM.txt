@@ -1,0 +1,48 @@
+FASTENER LIST – BOM
+Qty (including spares)
+
+1. M4 × 16 mm Screws
+CSK / Button-Head
+Qty: 8 (10)
+Use: Clamp Alu Roof & Floor to 4 ABS corner pillars.
+
+2. M4 Hex Nuts
+ISO 4032, 7 × 3.2 mm
+Qty: 12 (15)
+Use: 8 ABS pillar captive pockets + 4 cabinet feet.
+
+3. M4 × 10 mm Screws
+Qty: 6 (8)
+Use: 4 cabinet feet + 2 LCD clamp screws into 4.3B-BOX rear inserts.
+
+4. M4 Rubber / Brass Cabinet Feet
+Qty: 4
+Use: Lift bottom screw heads 6–10 mm above desk.
+
+5. M3 × 6/8 mm Screws
+CSK / Button-Head
+Qty: 12 (20)
+Use: 4 Alu window rails + 8 Tier 12/13 standoffs (+ PCB mounts).
+
+6. M3 × 16 mm Screws + Nyloc Nuts
+Qty: 4 screws + 4 nuts (6 spares-inclusive)
+Use: 100 × 41 × 8 mm Alu heatsink mounting.
+
+7. M3 × 4/6 mm Flush Grub Screws
+Qty: 4 (6)
+Use: 4 reversible thermal relief plugs on Alu Roof.
+
+8. M2.5 × 8 mm Screws + Nuts
+Qty: 2 screws + 2 nuts (4 spares-inclusive)
+Use: Rear USB-C breakout mounting (Ø2.7 mm holes).
+
+9. M3 × 0.5 Hand Tap
+Qty: 1
+Use: Tap 4 Alu window rails + 4 Roof grub-screw holes.
+
+10. M3 Crimp Ring Lugs
+Qty: 2
+Use: Connect Alu Roof & Floor to Star 0V/GND.
+
+━━━━━━━━━━━━━━━━
+Note: Quantities in brackets indicate total recommended purchase quantities including spares.

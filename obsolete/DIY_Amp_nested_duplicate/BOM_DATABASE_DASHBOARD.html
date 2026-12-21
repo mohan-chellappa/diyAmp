@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOM &amp; Hardware Manager — DIY 5.1 Hybrid Amp</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <style>
+    body { background: #060a12; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 0; }
+    .page-wrap { max-width: 1560px; margin: 0 auto; padding: 18px 16px; }
+    .db-card {
+      background: #0d1522;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    .stat-box {
+      background: #0f1929;
+      border-radius: 6px;
+      padding: 14px 16px;
+      border: 1px solid #1e293b;
+    }
+    .stat-val { font-size: 24px; font-weight: bold; }
+    .stat-lbl { font-size: 11.5px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+    .prog-bar-bg { background: #1e293b; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+    .prog-bar-fill { background: #10b981; height: 100%; transition: width 0.4s ease; }
+    .filter-btn {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 6px;
+      transition: all 0.2s ease;
+    }
+    .filter-btn:hover { background: #334155; color: #f8fafc; }
+    .filter-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .top-nav-btn {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+      margin-left: 6px;
+    }
+    .top-nav-btn:hover { background: #334155; color: #fff; }
+
+    /* Premium, Eye-Comfort Dark-Mode Table Styling (No Glare, No White Flash) */
+    .w3-table {
+      background: #090e17 !important;
+      border-collapse: separate !important;
+      border-spacing: 0 !important;
+    }
+    .w3-table th {
+      background: #0f172a !important;
+      color: #94a3b8 !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 2px solid #1e293b !important;
+      border-top: none !important;
+      padding: 10px 12px !important;
+    }
+    .w3-table td {
+      border-top: 1px solid #141e2e !important;
+      border-bottom: none !important;
+      font-size: 12.5px;
+      padding: 9px 12px !important;
+      color: #cbd5e1;
+    }
+    /* Soft, calm row hover (Never turns white or irritating) */
+    .w3-table tbody tr,
+    .w3-hoverable tbody tr {
+      transition: background-color 0.15s ease;
+    }
+    .w3-hoverable tbody tr:hover,
+    .w3-hoverable tr:hover,
+    .w3-table tbody tr:hover,
+    table.w3-table tr:hover {
+      background-color: #172438 !important; /* Gentle dark slate/navy, soft on the eyes */
+    }
+    .w3-hoverable tbody tr:hover td,
+    .w3-hoverable tr:hover td,
+    .w3-table tbody tr:hover td,
+    table.w3-table tr:hover td {
+      color: #f1f5f9 !important;
+    }
+    /* Subtle zebra striping */
+    .w3-table tbody tr:nth-child(even) {
+      background-color: rgba(15, 23, 42, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    
+    <!-- Top Header -->
+    <div class="w3-row w3-margin-bottom" style="align-items: center;">
+      <div class="w3-col l7 m12">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 400; color: #38bdf8;">
+          DIY 5.1 Amp &bull; Master BOM &amp; Asset Manager
+        </h2>
+        <div style="font-size: 13px; color: #94a3b8; margin-top: 4px;">
+          Git-Native Cloud Architecture &bull; Powered Directly by <code>BOM.tsv</code> &bull; Live Image Lightbox &amp; Spec Links
+        </div>
+      </div>
+      <div class="w3-col l5 m12 w3-right-align" style="margin-top: 8px;">
+        <span id="vault-status-indicator" style="display: none; font-size: 11.5px; margin-right: 8px; vertical-align: middle;">
+          <span style="color: #4ade80;">🔒 Cloud Sync Active</span>
+          <button onclick="forgetToken()" title="Clear saved token from this device" style="background: none; border: none; color: #f87171; text-decoration: underline; cursor: pointer; font-size: 11px; padding: 0 4px;">(Forget)</button>
+        </span>
+        <a href="CARRIER_MOTHERBOARD_DIAGRAM.html" class="top-nav-btn">⚡ Circuit Schematic</a>
+        <a href="PROJECT.html" class="top-nav-btn">📖 Project Spec</a>
+        <a href="https://github.com/mohan-chellappa/diyAmp" target="_blank" class="top-nav-btn" style="color: #4ade80;">
+          🐙 GitHub Repo
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Dynamic KPI Cards -->
+    <div class="w3-row-padding w3-margin-bottom" style="margin-left: -8px; margin-right: -8px;">
+      <div class="w3-col l3 m6 s12 w3-margin-bottom">
+        <div class="stat-box" style="border-left: 4px solid #10b981;">
+          <div class="stat-val" style="color: #4ade80;" id="kpi-inhand">0 Items</div>
+          <div class="stat-lbl">In Hand (Verified in Lab)</div>
+        </div>
+      </div>
+      <div class="w3-col l3 m6 s12 w3-margin-bottom">
+        <div class="stat-box" style="border-left: 4px solid #0284c7;">
+          <div class="stat-val" style="color: #38bdf8;" id="kpi-ordered">0 Items</div>
+          <div class="stat-lbl">In Transit (Ordered Online)</div>
+        </div>
+      </div>
+      <div class="w3-col l3 m6 s12 w3-margin-bottom">
+        <div class="stat-box" style="border-left: 4px solid #ef4444;">
+          <div class="stat-val" style="color: #f87171;" id="kpi-missing">0 Items</div>
+          <div class="stat-lbl">Pending Procurement (To Buy)</div>
+        </div>
+      </div>
+      <div class="w3-col l3 m6 s12 w3-margin-bottom">
+        <div class="stat-box" style="border-left: 4px solid #c084fc;">
+          <div class="stat-val" style="color: #e879f9;" id="kpi-totalval">₹ 0.00</div>
+          <div class="stat-lbl">Total BOM Valuation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Readiness Progress Bar -->
+    <div class="db-card w3-margin-bottom" style="padding: 12px 16px;">
+      <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: bold; color: #cbd5e1;">
+        <span>Hardware Procurement Readiness</span>
+        <span id="readiness-label" style="color: #38bdf8;">Loading BOM.tsv...</span>
+      </div>
+      <div class="prog-bar-bg">
+        <div id="readiness-bar" class="prog-bar-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Category-Wise Interactive Chart Mount -->
+    <div id="category-chart-mount" class="db-card w3-margin-bottom" style="padding: 16px;"></div>
+
+    <!-- Filter Buttons Bar -->
+    <div class="w3-margin-bottom" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
+        <button id="btn-all" class="filter-btn active" onclick="applyFilter('all')">All Items</button>
+        <button id="btn-inhand" class="filter-btn" onclick="applyFilter('inhand')">✔ In Hand</button>
+        <button id="btn-ordered" class="filter-btn" onclick="applyFilter('ordered')">✈ In Transit</button>
+        <button id="btn-missing" class="filter-btn" onclick="applyFilter('missing')">⚠ Pending / To Buy</button>
+
+        <button class="filter-btn active" onclick="openAddComponentModal()" style="background: #10b981; border-color: #059669; font-weight: 600;">
+          ➕ Add Component
+        </button>
+
+        <span id="active-cat-badge" style="display: none; align-items: center; gap: 6px; background: #0369a1; color: #fff; border-radius: 4px; padding: 4px 8px; font-size: 11.5px; font-weight: 600;">
+          <span id="active-cat-text">Category</span>
+          <span onclick="resetCategoryFilter()" title="Clear category filter" style="cursor: pointer; margin-left: 4px; font-weight: bold;">&times;</span>
+        </span>
+      </div>
+      <div style="font-size: 12px; color: #94a3b8;">
+        Click any photo to zoom &bull; Click "Doc" to open spec sheets &bull; SSOT: <code>BOM.tsv</code>
+      </div>
+    </div>
+
+    <!-- Table Container rendered by xtbl.js -->
+    <div class="db-card" style="padding: 0; overflow-x: auto;">
+      <div id="table-mount"></div>
+    </div>
+
+    <!-- Floating Sync / Changes Banner -->
+    <div id="sync-banner" class="db-card" style="display: none; position: sticky; bottom: 20px; z-index: 999; background: #0c1829; border: 1px solid #0284c7; box-shadow: 0 10px 40px rgba(0,0,0,0.8); margin-top: 20px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 20px;">⚡</span>
+          <div>
+            <div style="font-size: 13px; font-weight: bold; color: #38bdf8;" id="sync-status-text">
+              Status changes detected in memory
+            </div>
+            <div style="font-size: 11px; color: #94a3b8;">
+              Sync changes directly to Git repository or download updated BOM.tsv
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="btn-sync-git" class="filter-btn active" onclick="syncToGitHub()" style="background: #0284c7; border-color: #38bdf8;">
+            💾 Save to GitHub
+          </button>
+          <button class="filter-btn" onclick="downloadUpdatedTsv()" style="background: #166534; border-color: #22c55e; color: #4ade80;">
+            📥 Download BOM.tsv
+          </button>
+          <button class="filter-btn" onclick="copyTsvToClipboard()">
+            📋 Copy TSV
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GitHub PAT Modal -->
+    <div id="gh-token-modal" class="w3-modal" style="display: none;">
+      <div class="w3-modal-content w3-animate-zoom db-card" style="max-width: 540px; background: #0f172a; border: 1px solid #334155;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h4 style="margin: 0; color: #38bdf8; font-size: 16px; font-weight: bold;">🐙 GitHub Cloud Sync Setup</h4>
+          <span onclick="closeTokenModal()" style="cursor: pointer; color: #94a3b8; font-size: 20px;">&times;</span>
+        </div>
+        <p style="font-size: 12.5px; color: #cbd5e1; line-height: 1.5; margin-bottom: 12px;">
+          GitHub requires an authorized <strong>Personal Access Token</strong> (starts with <code>ghp_</code>) to commit changes to your repository.
+        </p>
+
+        <div style="background: #090e17; border-left: 3px solid #38bdf8; padding: 10px 12px; border-radius: 4px; margin-bottom: 14px; font-size: 12px;">
+          👉 <a href="https://github.com/settings/tokens/new?scopes=repo&description=diyAmp-Dashboard" target="_blank" style="color: #38bdf8; text-decoration: underline; font-weight: 600;">Click here to create your token on GitHub (Pre-configured)</a>
+          <div style="color: #94a3b8; font-size: 11px; margin-top: 4px;">
+            (The link automatically checks the required <strong>repo</strong> permission — just click "Generate token" at the bottom of GitHub's page).
+          </div>
+        </div>
+
+        <div style="margin: 12px 0;">
+          <label style="font-size: 11.5px; color: #94a3b8; font-weight: 600; display: block; margin-bottom: 4px;">Paste Token Here (Starts with ghp_ or github_pat_):</label>
+          <input id="gh-pat-input" type="password" class="w3-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12.5px; padding: 8px 10px; font-family: monospace;">
+          
+          <div style="margin-top: 10px;">
+            <label style="font-size: 12px; color: #cbd5e1; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" id="remember-token-check" checked style="cursor: pointer; accent-color: #0284c7; width: 16px; height: 16px;">
+              <span><strong>Remember permanently on this device</strong> (Encrypted IndexedDB)</span>
+            </label>
+          </div>
+
+          <div style="font-size: 10.5px; color: #64748b; margin-top: 6px;">
+            🔒 Security: Encrypted client-side via AES-GCM-256. Stored only inside your browser's isolated vault.
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
+          <button class="filter-btn" onclick="closeTokenModal()">Cancel</button>
+          <button class="filter-btn active" onclick="saveTokenAndCommit()">Save &amp; Commit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Component Picture Upload / Internet Link Modal -->
+    <div id="pic-upload-modal" class="w3-modal" style="display: none; z-index: 1000;">
+      <div class="w3-modal-content w3-animate-zoom db-card" style="max-width: 550px; background: #0f172a; border: 1px solid #334155;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h4 style="margin: 0; color: #38bdf8; font-size: 16px; font-weight: bold;">📷 Component Picture Manager</h4>
+          <span onclick="closePicModal()" style="cursor: pointer; color: #94a3b8; font-size: 20px;">&times;</span>
+        </div>
+        
+        <div id="pic-modal-comp-name" style="font-size: 13.5px; font-weight: 600; color: #e2e8f0; margin-bottom: 14px;"></div>
+
+        <!-- Live Preview Container -->
+        <div id="pic-preview-container" style="display: none; text-align: center; margin-bottom: 14px; background: #090e17; padding: 12px; border-radius: 6px; border: 1px solid #1e293b;">
+          <img id="pic-modal-preview" src="" style="max-width: 160px; max-height: 160px; border-radius: 6px; border: 1px solid #475569; object-fit: contain;">
+          <div id="pic-preview-meta" style="font-size: 11px; color: #94a3b8; margin-top: 6px;"></div>
+        </div>
+
+        <!-- Option 1: Internet Image URL -->
+        <div style="margin-bottom: 14px; background: #090e17; padding: 12px; border-radius: 6px; border: 1px solid #1e293b;">
+          <label style="font-size: 11.5px; color: #38bdf8; font-weight: 600; display: block; margin-bottom: 6px;">
+            🌐 Option 1: Pull from Internet Image URL (Robu, Amazon, Vendor):
+          </label>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="pic-url-input" class="w3-input" placeholder="https://example.com/component-photo.jpg" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 8px;">
+            <button class="filter-btn active" type="button" onclick="pullInternetImage()" style="white-space: nowrap; background: #0284c7; padding: 6px 12px;">
+              📥 Pull &amp; Preview
+            </button>
+          </div>
+          <div id="pull-status-msg" style="font-size: 11px; margin-top: 6px; display: none;"></div>
+        </div>
+
+        <!-- Option 2: Device File / Camera -->
+        <div style="margin-bottom: 14px; text-align: center; border: 1px dashed #334155; border-radius: 6px; padding: 12px; background: #090e17;">
+          <label style="font-size: 11.5px; color: #94a3b8; font-weight: 600; display: block; margin-bottom: 6px;">
+            📁 Option 2: Upload from Device or Phone Camera:
+          </label>
+          <label for="pic-file-input" class="filter-btn" style="display: inline-block; cursor: pointer; padding: 6px 14px; font-size: 12px; background: #1e293b; color: #cbd5e1;">
+            Choose File / Snap Photo
+          </label>
+          <input type="file" id="pic-file-input" accept="image/*" style="display: none;" onchange="handlePicFileSelect(event)">
+          <div style="font-size: 10.5px; color: #64748b; margin-top: 4px;">
+            Supports JPG, PNG, WEBP, AVIF.
+          </div>
+        </div>
+
+        <!-- Target BOM.tsv Image Path -->
+        <div style="margin-bottom: 16px;">
+          <label style="font-size: 11px; color: #94a3b8; font-weight: 600; display: block; margin-bottom: 4px;">
+            Assigned Path / URL in BOM.tsv:
+          </label>
+          <input type="text" id="pic-path-input" class="w3-input" placeholder="image/part.jpg or https://..." style="background: #060a12; color: #cbd5e1; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 8px;">
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button class="filter-btn" onclick="closePicModal()">Cancel</button>
+          <button class="filter-btn active" onclick="saveComponentPic()" style="background: #0284c7;">
+            💾 Apply &amp; Save to BOM
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Component Document / Spec Sheet Modal -->
+    <div id="doc-upload-modal" class="w3-modal" style="display: none; z-index: 1000;">
+      <div class="w3-modal-content w3-animate-zoom db-card" style="max-width: 550px; background: #0f172a; border: 1px solid #334155;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h4 style="margin: 0; color: #38bdf8; font-size: 16px; font-weight: bold;">📄 Component Document Manager</h4>
+          <span onclick="closeDocModal()" style="cursor: pointer; color: #94a3b8; font-size: 20px;">&times;</span>
+        </div>
+        
+        <div id="doc-modal-comp-name" style="font-size: 13.5px; font-weight: 600; color: #e2e8f0; margin-bottom: 14px;"></div>
+
+        <!-- Current Document Status / Link Preview -->
+        <div id="doc-preview-container" style="display: none; margin-bottom: 14px; background: #090e17; padding: 12px; border-radius: 6px; border: 1px solid #1e293b;">
+          <div style="font-size: 11px; color: #38bdf8; font-weight: 600; margin-bottom: 4px;">Current Attached Document:</div>
+          <div id="doc-preview-meta" style="font-size: 12px; color: #f8fafc; word-break: break-all;"></div>
+          <a id="doc-preview-link" href="#" target="_blank" class="w3-button w3-tiny" style="margin-top: 8px; background: #1e293b; color: #38bdf8; border: 1px solid #0284c7; border-radius: 4px; display: inline-block; padding: 4px 10px; text-decoration: none;">
+            🔗 Open Document in New Tab
+          </a>
+        </div>
+
+        <!-- Option 1: Internet Document / Datasheet URL -->
+        <div style="margin-bottom: 14px; background: #090e17; padding: 12px; border-radius: 6px; border: 1px solid #1e293b;">
+          <label style="font-size: 11.5px; color: #38bdf8; font-weight: 600; display: block; margin-bottom: 6px;">
+            🌐 Option 1: Link Internet Datasheet / Spec Sheet URL (PDF, Web, Vendor):
+          </label>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="doc-url-input" class="w3-input" placeholder="https://example.com/datasheet.pdf or spec page" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 8px;">
+            <button class="filter-btn active" type="button" onclick="linkInternetDoc()" style="white-space: nowrap; background: #0284c7; padding: 6px 12px;">
+              🔗 Link URL
+            </button>
+          </div>
+          <div id="doc-pull-status-msg" style="font-size: 11px; margin-top: 6px; display: none;"></div>
+        </div>
+
+        <!-- Option 2: Select Existing Repository Spec or Upload from Device -->
+        <div style="margin-bottom: 14px; background: #090e17; padding: 12px; border-radius: 6px; border: 1px solid #1e293b;">
+          <label style="font-size: 11.5px; color: #38bdf8; font-weight: 600; display: block; margin-bottom: 6px;">
+            📂 Option 2: Choose from Project Specs or Upload File:
+          </label>
+          
+          <div style="margin-bottom: 8px;">
+            <select id="doc-repo-select" onchange="handleRepoDocSelect(this.value)" class="w3-select" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 6px;">
+              <option value="">-- Select from Project Repository Docs (.md / .pdf) --</option>
+            </select>
+          </div>
+
+          <div style="text-align: center; border: 1px dashed #334155; border-radius: 6px; padding: 10px; background: #060a12;">
+            <label for="doc-file-input" class="filter-btn" style="display: inline-block; cursor: pointer; padding: 6px 14px; font-size: 11.5px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155;">
+              📁 Upload New Doc / PDF from Device
+            </label>
+            <input type="file" id="doc-file-input" accept=".md,.txt,.pdf,.html,.doc,.docx" onchange="handleDocFileSelect(event)" style="display: none;">
+            <div id="doc-file-selected-name" style="font-size: 11px; color: #4ade80; margin-top: 5px; display: none;"></div>
+          </div>
+        </div>
+
+        <!-- Target Document Path in BOM.tsv -->
+        <div style="margin-bottom: 16px;">
+          <label style="font-size: 11px; color: #94a3b8; font-weight: 600; display: block; margin-bottom: 4px;">
+            Assigned Document Path / URL in BOM.tsv:
+          </label>
+          <input type="text" id="doc-path-input" class="w3-input" placeholder="e.g. XL4015 Spec.md or https://..." style="background: #060a12; color: #cbd5e1; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 8px;">
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button class="filter-btn" onclick="closeDocModal()">Cancel</button>
+          <button class="filter-btn active" onclick="saveComponentDoc()" style="background: #0284c7;">
+            💾 Apply &amp; Save to BOM
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add New Component Modal -->
+    <div id="add-comp-modal" class="w3-modal" style="display: none; z-index: 1000;">
+      <div class="w3-modal-content w3-animate-zoom db-card" style="max-width: 580px; background: #0f172a; border: 1px solid #334155;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <h4 style="margin: 0; color: #4ade80; font-size: 16px; font-weight: bold;">➕ Add New Component to BOM</h4>
+          <span onclick="closeAddComponentModal()" style="cursor: pointer; color: #94a3b8; font-size: 20px;">&times;</span>
+        </div>
+
+        <form id="add-comp-form" onsubmit="handleAddComponentSubmit(event)">
+          <div class="w3-row-padding" style="margin-left: -6px; margin-right: -6px; margin-bottom: 10px;">
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Category *</label>
+              <select id="new-comp-category" class="w3-select" required style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+                <option value="Power">Power</option>
+                <option value="Amplifiers">Amplifiers</option>
+                <option value="DAC + Brain">DAC + Brain</option>
+                <option value="Wiring / Protection">Wiring / Protection</option>
+                <option value="Mechanical & Hardware">Mechanical & Hardware</option>
+                <option value="Passive Crossover">Passive Crossover</option>
+                <option value="Optional / Audio Control">Optional / Audio Control</option>
+              </select>
+            </div>
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Component Name *</label>
+              <input type="text" id="new-comp-name" class="w3-input" required placeholder="e.g. 10k Resistor (10-Pack)" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Hardware Specification</label>
+            <input type="text" id="new-comp-spec" class="w3-input" placeholder="e.g. 1/4W Metal Film 1% tolerance" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+          </div>
+
+          <div class="w3-row-padding" style="margin-left: -6px; margin-right: -6px; margin-bottom: 10px;">
+            <div class="w3-col m4 s6" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Quantity *</label>
+              <input type="number" id="new-comp-qty" class="w3-input" required min="1" value="1" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+            <div class="w3-col m4 s6" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Unit</label>
+              <select id="new-comp-unit" class="w3-select" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+                <option value="pcs">pcs</option>
+                <option value="set">set</option>
+                <option value="pack">pack</option>
+                <option value="m">m</option>
+                <option value="pairs">pairs</option>
+              </select>
+            </div>
+            <div class="w3-col m4 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Unit Rate (₹) *</label>
+              <input type="number" step="0.01" min="0" id="new-comp-rate" class="w3-input" required value="0.00" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+          </div>
+
+          <div class="w3-row-padding" style="margin-left: -6px; margin-right: -6px; margin-bottom: 10px;">
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Vendor / Source</label>
+              <input type="text" id="new-comp-vendor" class="w3-input" placeholder="e.g. robu.in, hubtronics.in, In Lab" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Initial Status</label>
+              <select id="new-comp-status" class="w3-select" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+                <option value="inhand">✔ In Hand (Available)</option>
+                <option value="ordered">✈ In Transit (Ordered)</option>
+                <option value="missing" selected>⚠ Pending (To Buy)</option>
+                <option value="omitted">⊘ Omitted / Not Needed</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Remarks / Circuit Role</label>
+            <input type="text" id="new-comp-remarks" class="w3-input" placeholder="e.g. Used for ADC input attenuation" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+          </div>
+
+          <div class="w3-row-padding" style="margin-left: -6px; margin-right: -6px; margin-bottom: 16px;">
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Image Path / Web URL (Optional)</label>
+              <input type="text" id="new-comp-image" class="w3-input" placeholder="image/item.jpg or https://..." style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Spec Sheet / Doc (Optional)</label>
+              <input type="text" id="new-comp-doc" class="w3-input" placeholder="e.g. PROJECT.md or https://..." style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="filter-btn" onclick="closeAddComponentModal()">Cancel</button>
+            <button type="submit" class="filter-btn active" style="background: #10b981; border-color: #059669;">
+              ➕ Insert Component to BOM
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Existing Component Modal -->
+    <div id="edit-comp-modal" class="w3-modal" style="display: none; z-index: 1000;">
+      <div class="w3-modal-content w3-animate-zoom db-card" style="max-width: 580px; background: #0f172a; border: 1px solid #334155;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <h4 style="margin: 0; color: #38bdf8; font-size: 16px; font-weight: bold;">✏️ Edit Component Details</h4>
+          <span onclick="closeEditComponentModal()" style="cursor: pointer; color: #94a3b8; font-size: 20px;">&times;</span>
+        </div>
+
+        <form id="edit-comp-form" onsubmit="handleEditComponentSubmit(event)">
+          <input type="hidden" id="edit-comp-id">
+
+          <div class="w3-row-padding" style="margin-left: -6px; margin-right: -6px; margin-bottom: 10px;">
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Category *</label>
+              <select id="edit-comp-category" class="w3-select" required style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+                <option value="Power">Power</option>
+                <option value="Amplifiers">Amplifiers</option>
+                <option value="DAC + Brain">DAC + Brain</option>
+                <option value="Wiring / Protection">Wiring / Protection</option>
+                <option value="Mechanical & Hardware">Mechanical & Hardware</option>
+                <option value="Passive Crossover">Passive Crossover</option>
+                <option value="Optional / Audio Control">Optional / Audio Control</option>
+              </select>
+            </div>
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Component Name *</label>
+              <input type="text" id="edit-comp-name" class="w3-input" required style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Hardware Specification</label>
+            <input type="text" id="edit-comp-spec" class="w3-input" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+          </div>
+
+          <div class="w3-row-padding" style="margin-left: -6px; margin-right: -6px; margin-bottom: 10px;">
+            <div class="w3-col m4 s6" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Quantity *</label>
+              <input type="number" id="edit-comp-qty" class="w3-input" required min="1" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+            <div class="w3-col m4 s6" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Unit</label>
+              <select id="edit-comp-unit" class="w3-select" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+                <option value="pcs">pcs</option>
+                <option value="set">set</option>
+                <option value="pack">pack</option>
+                <option value="m">m</option>
+                <option value="pairs">pairs</option>
+              </select>
+            </div>
+            <div class="w3-col m4 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Unit Rate (₹) *</label>
+              <input type="number" step="0.01" min="0" id="edit-comp-rate" class="w3-input" required style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+          </div>
+
+          <div class="w3-row-padding" style="margin-left: -6px; margin-right: -6px; margin-bottom: 10px;">
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Vendor / Source</label>
+              <input type="text" id="edit-comp-vendor" class="w3-input" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Stock Status</label>
+              <select id="edit-comp-status" class="w3-select" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+                <option value="inhand">✔ In Hand (Available)</option>
+                <option value="ordered">✈ In Transit (Ordered)</option>
+                <option value="missing">⚠ Pending (To Buy)</option>
+                <option value="omitted">⊘ Omitted / Not Needed</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Remarks / Circuit Role</label>
+            <input type="text" id="edit-comp-remarks" class="w3-input" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+          </div>
+
+          <div class="w3-row-padding" style="margin-left: -6px; margin-right: -6px; margin-bottom: 16px;">
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Image Path / Web URL</label>
+              <input type="text" id="edit-comp-image" class="w3-input" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+            <div class="w3-col m6 s12" style="margin-bottom: 8px;">
+              <label style="font-size: 11.5px; color: #94a3b8; display: block; margin-bottom: 4px;">Spec Sheet / Doc Path</label>
+              <input type="text" id="edit-comp-doc" class="w3-input" style="background: #060a12; color: #fff; border: 1px solid #334155; border-radius: 4px; font-size: 12px; padding: 7px;">
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <button type="button" class="filter-btn" onclick="handleDeleteComponent()" style="background: #7f1d1d; border-color: #991b1b; color: #fca5a5;">
+              🗑 Remove from BOM
+            </button>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="filter-btn" onclick="closeEditComponentModal()">Cancel</button>
+              <button type="submit" class="filter-btn active" style="background: #0284c7;">
+                💾 Save Changes
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts: xtbl.js only (Zero External Cloud DB) -->
+  <script src="xtbl.js?v=3.0"></script>
+  <script>
+    var masterDataset = [];
+    var rawHeaderLine = "";
+    var activeFilterKey = "all";
+    var activeCategoryFilter = "all";
+    var currentChartMode = "cost"; // "cost" or "count"
+    var dirtyChangesCount = 0;
+    var activeToken = null;
+    var activePicRowId = null;
+    var pendingUploads = {};
+    var pendingFileBase64 = null;
+
+    document.addEventListener("DOMContentLoaded", function() {
+      loadBomTsv();
+      initVault();
+    });
+
+    // Initialize Encrypted Vault on load
+    function initVault() {
+      Vault.getPat().then(function(savedToken) {
+        if (savedToken) {
+          activeToken = savedToken;
+          updateVaultUIStatus(true);
+        } else {
+          // Fall back to session memory if present
+          var sess = sessionStorage.getItem("gh_pat");
+          if (sess) {
+            activeToken = sess;
+            updateVaultUIStatus(true);
+          }
+        }
+      }).catch(function(e) {
+        console.warn("Vault init notice:", e);
+      });
+    }
+
+    function updateVaultUIStatus(isConnected) {
+      var ind = document.getElementById("vault-status-indicator");
+      if (ind) ind.style.display = isConnected ? "inline-block" : "none";
+    }
+
+    function forgetToken() {
+      if (confirm("Disconnect and remove saved GitHub token from this device?")) {
+        Vault.clearPat().then(function() {
+          activeToken = null;
+          sessionStorage.removeItem("gh_pat");
+          updateVaultUIStatus(false);
+          alert("Token removed from this device.");
+        });
+      }
+    }
+
+    // Fetch and Parse BOM.tsv directly with cache-busting timestamp
+    function loadBomTsv() {
+      var tsvUrl = "BOM.tsv?t=" + Date.now();
+      
+      fetch(tsvUrl)
+        .then(function(res) {
+          if (!res.ok) throw new Error("Failed to load BOM.tsv: " + res.status);
+          return res.text();
+        })
+        .then(function(tsvText) {
+          masterDataset = parseTsvTo2D(tsvText);
+          refreshUI();
+        })
+        .catch(function(err) {
+          console.error("Error loading BOM:", err);
+          document.getElementById("readiness-label").textContent = "Error loading BOM.tsv from Git repository.";
+        });
+    }
+
+    // Convert TSV text to 2D Array
+    function parseTsvTo2D(tsvText) {
+      var lines = tsvText.trim().split("\n");
+      var rows2D = [];
+      rawHeaderLine = lines[0];
+
+      for (var i = 1; i < lines.length; i++) { // Skip header row
+        var line = lines[i].trim();
+        if (!line) continue;
+        var cols = line.split("\t");
+
+        // Normalize Stock Status
+        var rawStatus = (cols[9] || "").toLowerCase();
+        var statusKey = "missing";
+        if (rawStatus.indexOf("available") !== -1 || rawStatus.indexOf("in stock") !== -1 || rawStatus.indexOf("in hand") !== -1) {
+          statusKey = "inhand";
+        } else if (rawStatus.indexOf("ordered") !== -1 || rawStatus.indexOf("transit") !== -1) {
+          statusKey = "ordered";
+        } else if (rawStatus.indexOf("omitted") !== -1) {
+          statusKey = "omitted";
+        }
+
+        var qty = parseInt(cols[3], 10) || 1;
+        var rate = parseFloat(cols[5]) || 0;
+
+        // Direct Image and Doc columns from BOM.tsv (col 11 and col 12), with smart fallbacks
+        var itemLower = (cols[1] || "").toLowerCase();
+        var imgPath = (cols[11] || "").trim();
+        var docPath = (cols[12] || "").trim();
+
+        if (!imgPath) {
+          if (itemLower.indexOf("mean well") !== -1) {
+            imgPath = "Meanwell LRS-350-24 SMPS.png";
+          } else if (itemLower.indexOf("wago 221-415") !== -1) {
+            imgPath = "WAGO 221-415 5-Conductor Lever Splicing Connector.png";
+          } else if (itemLower.indexOf("wago 221-412") !== -1) {
+            imgPath = "WAGO 221-412 2-Conductor Lever Splicing Connector.png";
+          } else if (itemLower.indexOf("bulk capacitor") !== -1) {
+            imgPath = "4700uF 50V Electrolytic Capacitor.png";
+          } else if (itemLower.indexOf("ams1117") !== -1) {
+            imgPath = "image/PROJECT/1791221023178.png";
+          } else if (itemLower.indexOf("tpa3116") !== -1 || itemLower.indexOf("xh-m562") !== -1) {
+            imgPath = "image/PROJECT/1791126129975.png";
+          } else if (itemLower.indexOf("4.3b") !== -1) {
+            imgPath = "image/PROJECT/1791222659512.png";
+          } else if (itemLower.indexOf("pico") !== -1) {
+            imgPath = "image/PROJECT/waveshare_esp32_s3_pico_1552780.jpg";
+          } else if (itemLower.indexOf("wroom") !== -1) {
+            imgPath = "image/PROJECT/esp32_wroom32_30pin_slave.jpg";
+          } else if (itemLower.indexOf("pcm5102") !== -1) {
+            imgPath = "image/PROJECT/1791016549053.png";
+          } else if (itemLower.indexOf("pcm1808") !== -1) {
+            imgPath = "image/PROJECT/1791122464907.png";
+          } else if (itemLower.indexOf("xl4015") !== -1) {
+            imgPath = "image/XL4015 5A DC-DC Buck Step Down Adjustable Power Supply Module.avif";
+          } else if (itemLower.indexOf("vhm-314") !== -1) {
+            imgPath = "image/PROJECT/vhm314_bluetooth_5_decoder.jpg";
+          }
+        }
+
+        if (!docPath) {
+          if (itemLower.indexOf("mean well") !== -1) {
+            docPath = "Meanwell LRS-350-24 SMPS Power Supply.md";
+          } else if (itemLower.indexOf("wago 221-415") !== -1) {
+            docPath = "wago 221 specs.md";
+          } else if (itemLower.indexOf("wago 221-412") !== -1) {
+            docPath = "wago 221 412 2way spec.md";
+          } else if (itemLower.indexOf("bulk capacitor") !== -1) {
+            docPath = "4700uF capacitor Spec Sheet.md";
+          } else if (itemLower.indexOf("ams1117") !== -1) {
+            docPath = "AMS 117 3.3 V power supply module.md";
+          } else if (itemLower.indexOf("tpa3116") !== -1 || itemLower.indexOf("xh-m562") !== -1) {
+            docPath = "XH-M562 TPA3116D2.md";
+          } else if (itemLower.indexOf("hy510") !== -1 || itemLower.indexOf("thermal") !== -1) {
+            docPath = "arctic mx-4 4g thermal paste.md";
+          } else if (itemLower.indexOf("4.3b") !== -1) {
+            docPath = "Waveshare ESP32-S3 with Touch spec.md";
+          } else if (itemLower.indexOf("pico") !== -1 || itemLower.indexOf("wroom") !== -1) {
+            docPath = "esp32.md";
+          } else if (itemLower.indexOf("pcm5102") !== -1) {
+            docPath = "PCM5102 12S Spec.md";
+          } else if (itemLower.indexOf("pcm1808") !== -1) {
+            docPath = "PCM1808 24bit SNR Audio Stereo ADC Single-Ended Analog-Input Decoder.md";
+          } else if (itemLower.indexOf("xl4015") !== -1) {
+            docPath = "XL4015 Spec.md";
+          } else if (itemLower.indexOf("vhm-314") !== -1 || itemLower.indexOf("b0505s") !== -1) {
+            docPath = "BT_RECEIVER_PCM1808.md";
+          } else {
+            docPath = "PROJECT.md";
+          }
+        }
+
+        // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc]
+        rows2D.push([
+          i,
+          cols[0] || "General",
+          cols[1] || "",
+          cols[2] || "",
+          qty,
+          cols[4] || "pcs",
+          rate,
+          cols[8] || "",
+          statusKey,
+          cols[10] || "",
+          imgPath,
+          docPath,
+          cols[9] || "",
+          cols[6] || "",
+          cols[7] || ""
+        ]);
+      }
+
+      return rows2D;
+    }
+
+    // Live KPI Updater (Does not tear down or re-render table)
+    function updateKPIs() {
+      var stats = xTbl.calculateStats(masterDataset);
+
+      document.getElementById("kpi-inhand").textContent = stats.inHandCount + " Items";
+      document.getElementById("kpi-ordered").textContent = stats.orderedCount + " Items";
+      document.getElementById("kpi-missing").textContent = stats.missingCount + " Items";
+      document.getElementById("kpi-totalval").textContent = "₹ " + stats.totalValue.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      var activeItems = stats.inHandCount + stats.orderedCount;
+      var totalActive = activeItems + stats.missingCount;
+      var readyPct = totalActive > 0 ? Math.round((activeItems / totalActive) * 100) : 0;
+
+      document.getElementById("readiness-label").textContent = readyPct + "% Secured (" + activeItems + " of " + totalActive + " active items)";
+      document.getElementById("readiness-bar").style.width = readyPct + "%";
+    }
+
+    // Handles user changing status dropdown in any table row
+    function handleStatusChange(rowId, newStatusKey) {
+      for (var i = 0; i < masterDataset.length; i++) {
+        if (masterDataset[i][0] === rowId) {
+          masterDataset[i][8] = newStatusKey;
+          var qty = masterDataset[i][4];
+          if (newStatusKey === "inhand") {
+            masterDataset[i][12] = "Available (" + qty + ")";
+          } else if (newStatusKey === "ordered") {
+            masterDataset[i][12] = "Ordered (" + qty + ")";
+          } else if (newStatusKey === "missing") {
+            masterDataset[i][12] = "Pending (" + qty + ")";
+          } else {
+            masterDataset[i][12] = "Omitted";
+          }
+          break;
+        }
+      }
+
+      dirtyChangesCount++;
+      updateKPIs();
+      showSyncToolbar();
+    }
+
+    function showSyncToolbar() {
+      var banner = document.getElementById("sync-banner");
+      if (banner) {
+        banner.style.display = "block";
+        document.getElementById("sync-status-text").textContent = "⚡ " + dirtyChangesCount + " item status change(s) pending save in memory";
+      }
+    }
+
+    function hideSyncToolbar() {
+      var banner = document.getElementById("sync-banner");
+      if (banner) banner.style.display = "none";
+    }
+
+    function resetCategoryFilter() {
+      activeCategoryFilter = "all";
+      refreshUI();
+    }
+
+    function refreshUI() {
+      updateKPIs();
+
+      // Render Category-Wise Distribution Chart via xtbl.js
+      xTbl.renderCategoryChart("category-chart-mount", masterDataset, {
+        activeCategory: activeCategoryFilter,
+        chartMode: currentChartMode,
+        onCategoryClick: function(catName) {
+          if (activeCategoryFilter === catName) {
+            activeCategoryFilter = "all";
+          } else {
+            activeCategoryFilter = catName;
+          }
+          refreshUI();
+        },
+        onModeChange: function(newMode) {
+          currentChartMode = newMode;
+          refreshUI();
+        }
+      });
+
+      // Filter dataset by status and category
+      var displayData = masterDataset;
+      if (activeFilterKey !== "all") {
+        displayData = displayData.filter(function(row) {
+          return row[8] === activeFilterKey;
+        });
+      }
+      if (activeCategoryFilter !== "all") {
+        displayData = displayData.filter(function(row) {
+          return row[1] === activeCategoryFilter;
+        });
+      }
+
+      // Update active category badge in filter bar
+      var catBadge = document.getElementById("active-cat-badge");
+      var catText = document.getElementById("active-cat-text");
+      if (catBadge && catText) {
+        if (activeCategoryFilter !== "all") {
+          catBadge.style.display = "inline-flex";
+          catText.textContent = "Category: " + activeCategoryFilter;
+        } else {
+          catBadge.style.display = "none";
+        }
+      }
+
+      // Render Table via xtbl.js with interactive status, image, doc and edit callbacks
+      xTbl.renderTable("table-mount", displayData, {
+        headers: ["Category", "Component Name", "Hardware Specification", "Qty", "Unit Rate", "Total", "Status", "Vendor", "Image", "Spec Doc", "Action"],
+        onStatusChange: handleStatusChange,
+        onImageChange: handleImageChange,
+        onDocChange: handleDocChange,
+        onEditRow: handleOpenEditModal
+      });
+    }
+
+    // Component Picture Handlers
+    function handleImageChange(rowId, compName, currentImgPath) {
+      activePicRowId = rowId;
+      pendingFileBase64 = null;
+      document.getElementById("pic-modal-comp-name").textContent = "Item: " + compName;
+      document.getElementById("pic-path-input").value = currentImgPath || "";
+      document.getElementById("pic-file-input").value = "";
+
+      var isWebUrl = currentImgPath && (currentImgPath.indexOf("http://") === 0 || currentImgPath.indexOf("https://") === 0);
+      document.getElementById("pic-url-input").value = isWebUrl ? currentImgPath : "";
+      
+      var pullStatus = document.getElementById("pull-status-msg");
+      if (pullStatus) pullStatus.style.display = "none";
+
+      var prevWrap = document.getElementById("pic-preview-container");
+      var prevImg = document.getElementById("pic-modal-preview");
+      var prevMeta = document.getElementById("pic-preview-meta");
+      if (currentImgPath && currentImgPath.length > 2) {
+        prevImg.src = currentImgPath;
+        prevWrap.style.display = "block";
+        prevMeta.textContent = isWebUrl ? "Linked Web Image: " + currentImgPath.substring(0, 45) + "..." : "Repository File: " + currentImgPath;
+      } else {
+        prevWrap.style.display = "none";
+      }
+
+      document.getElementById("pic-upload-modal").style.display = "block";
+    }
+
+    function closePicModal() {
+      document.getElementById("pic-upload-modal").style.display = "none";
+      activePicRowId = null;
+      pendingFileBase64 = null;
+    }
+
+    // Helper: unwraps Next.js, Cloudinary, Imgix, or Google Image proxy wrappers to extract the raw source URL
+    function unwrapImageUrl(rawUrl) {
+      if (!rawUrl) return "";
+      try {
+        var u = new URL(rawUrl);
+        var inner = u.searchParams.get("url") || 
+                    u.searchParams.get("imgurl") || 
+                    u.searchParams.get("src") || 
+                    u.searchParams.get("image") ||
+                    u.searchParams.get("media");
+        if (inner) {
+          inner = decodeURIComponent(inner);
+          if (inner.indexOf("http://") === 0 || inner.indexOf("https://") === 0) {
+            return inner;
+          }
+          if (inner.indexOf("/") === 0) {
+            return u.origin + inner;
+          }
+        }
+      } catch (e) {
+        var m = rawUrl.match(/[?&](?:url|imgurl|src|image)=([^&]+)/i);
+        if (m && m[1]) {
+          try {
+            var dec = decodeURIComponent(m[1]);
+            if (dec.indexOf("http") === 0) return dec;
+          } catch (e2) {}
+        }
+      }
+      return rawUrl;
+    }
+
+    // Helper: fetch image via CORS proxy with timeout to extract base64
+    function fetchImageProxyBase64(imageUrl, onResult) {
+      var proxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent(imageUrl);
+      var abortCtrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function() {
+        if (abortCtrl) abortCtrl.abort();
+      }, 3500);
+
+      fetch(proxyUrl, { signal: abortCtrl ? abortCtrl.signal : undefined })
+        .then(function(res) {
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("Proxy error");
+          return res.blob();
+        })
+        .then(function(blob) {
+          var reader = new FileReader();
+          reader.onloadend = function() {
+            var dataUrl = reader.result;
+            if (dataUrl && dataUrl.indexOf(",") !== -1) {
+              onResult(true, dataUrl.split(",")[1]);
+            } else {
+              onResult(false, null);
+            }
+          };
+          reader.readAsDataURL(blob);
+        })
+        .catch(function(err) {
+          clearTimeout(timer);
+          onResult(false, null);
+        });
+    }
+
+    // Pull from internet URL (Option 1) - Resilient to CORS, Next.js wrappers & Direct CDN links
+    function pullInternetImage() {
+      var rawUrl = document.getElementById("pic-url-input").value.trim();
+      var statusEl = document.getElementById("pull-status-msg");
+      if (!rawUrl) {
+        alert("Please paste an image URL first.");
+        return;
+      }
+      if (rawUrl.indexOf("http://") !== 0 && rawUrl.indexOf("https://") !== 0) {
+        alert("Please enter a valid URL starting with http:// or https://");
+        return;
+      }
+
+      statusEl.style.display = "block";
+      statusEl.style.color = "#38bdf8";
+
+      // Automatically unwrap Next.js / CDN wrappers to extract the raw direct image URL
+      var cleanUrl = unwrapImageUrl(rawUrl);
+      if (cleanUrl !== rawUrl) {
+        document.getElementById("pic-url-input").value = cleanUrl;
+        statusEl.textContent = "🔍 Extracted direct raw image URL from vendor wrapper...";
+      } else {
+        statusEl.textContent = "⏳ Testing and pulling image from web...";
+      }
+
+      var compName = document.getElementById("pic-modal-comp-name").textContent.replace("Item: ", "");
+      var cleanSlug = compName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      var targetPath = "image/" + cleanSlug + ".jpg";
+
+      // By default, set the target path to cleanUrl so user can ALWAYS save it as a live web link
+      document.getElementById("pic-path-input").value = cleanUrl;
+      pendingFileBase64 = null;
+
+      var prevImg = document.getElementById("pic-modal-preview");
+      prevImg.removeAttribute("crossorigin");
+
+      var attempt = 1; // 1 = direct, 2 = CDN mirror
+
+      function tryLoad(srcToLoad) {
+        prevImg.onload = function() {
+          document.getElementById("pic-preview-container").style.display = "block";
+          document.getElementById("pic-preview-meta").textContent = "Resolution: " + (prevImg.naturalWidth || "Web") + " × " + (prevImg.naturalHeight || "Image") + " px";
+
+          statusEl.style.color = "#38bdf8";
+          statusEl.textContent = "⏳ Image loaded! Checking if repository file export is allowed...";
+
+          // Attempt canvas conversion
+          var corsImg = new Image();
+          corsImg.crossOrigin = "anonymous";
+          corsImg.onload = function() {
+            try {
+              var canvas = document.createElement("canvas");
+              canvas.width = corsImg.naturalWidth;
+              canvas.height = corsImg.naturalHeight;
+              var ctx = canvas.getContext("2d");
+              ctx.drawImage(corsImg, 0, 0);
+
+              var dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+              pendingFileBase64 = dataUrl.split(",")[1];
+              document.getElementById("pic-path-input").value = targetPath;
+              statusEl.style.color = "#4ade80";
+              statusEl.textContent = "✔ Direct pull successful! Ready to save into repository as '" + targetPath + "'.";
+            } catch (e) {
+              handleFallback();
+            }
+          };
+          corsImg.onerror = function() {
+            handleFallback();
+          };
+
+          function handleFallback() {
+            statusEl.textContent = "⏳ Downloading image bytes into repository via proxy...";
+            fetchImageProxyBase64(cleanUrl, function(success, b64) {
+              if (success && b64) {
+                pendingFileBase64 = b64;
+                document.getElementById("pic-path-input").value = targetPath;
+                statusEl.style.color = "#4ade80";
+                statusEl.textContent = "✔ Pulled via proxy! Prepped to save into repository as '" + targetPath + "'.";
+              } else {
+                pendingFileBase64 = null;
+                document.getElementById("pic-path-input").value = cleanUrl;
+                statusEl.style.color = "#38bdf8";
+                statusEl.textContent = "✔ Live web image verified! (Linked directly via URL in BOM.tsv)";
+              }
+            });
+          }
+
+          // If attempt 2 (mirror), corsImg loads from mirror directly with CORS headers
+          corsImg.src = (attempt === 2) ? srcToLoad : cleanUrl;
+        };
+
+        prevImg.onerror = function() {
+          if (attempt === 1) {
+            // Attempt 2: Try CORS-friendly image mirror
+            attempt = 2;
+            statusEl.textContent = "⏳ Direct URL blocked by host; trying image CDN mirror...";
+            var mirrorUrl = "https://images.weserv.nl/?url=" + encodeURIComponent(cleanUrl);
+            tryLoad(mirrorUrl);
+          } else {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = "❌ Could not load image from this URL. Verify it points directly to an image (.jpg, .png, etc.).";
+          }
+        };
+
+        prevImg.src = srcToLoad;
+      }
+
+      tryLoad(cleanUrl);
+    }
+
+    // Choose file from device / camera (Option 2)
+    function handlePicFileSelect(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      var cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      var proposedPath = "image/" + cleanName;
+      document.getElementById("pic-path-input").value = proposedPath;
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var dataUrl = e.target.result;
+        var prevImg = document.getElementById("pic-modal-preview");
+        prevImg.removeAttribute("crossorigin");
+        prevImg.src = dataUrl;
+        document.getElementById("pic-preview-container").style.display = "block";
+        document.getElementById("pic-preview-meta").textContent = "File: " + file.name + " (" + Math.round(file.size / 1024) + " KB)";
+
+        var parts = dataUrl.split(",");
+        pendingFileBase64 = parts[1];
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveComponentPic() {
+      var newPath = document.getElementById("pic-path-input").value.trim();
+      if (!newPath) {
+        alert("Please paste an internet URL or choose an image file.");
+        return;
+      }
+
+      if (activePicRowId === null) return;
+
+      for (var i = 0; i < masterDataset.length; i++) {
+        if (masterDataset[i][0] === activePicRowId) {
+          masterDataset[i][10] = newPath;
+          break;
+        }
+      }
+
+      if (pendingFileBase64) {
+        pendingUploads[newPath] = pendingFileBase64;
+      }
+
+      dirtyChangesCount++;
+      closePicModal();
+      refreshUI();
+      showSyncToolbar();
+    }
+
+    // =========================================================================
+    // Component Document Handlers
+    // =========================================================================
+    var activeDocRowId = null;
+    var pendingDocBase64 = null;
+
+    var REPO_DOCS = [
+      "Meanwell LRS-350-24 SMPS Power Supply.md",
+      "wago 221 specs.md",
+      "wago 221 412 2way spec.md",
+      "4700uF capacitor Spec Sheet.md",
+      "AMS 117 3.3 V power supply module.md",
+      "XH-M562 TPA3116D2.md",
+      "TPA3116D2 Stere Board spec sheet.md",
+      "arctic mx-4 4g thermal paste.md",
+      "Waveshare ESP32-S3 with Touch spec.md",
+      "esp32.md",
+      "PCM5102 12S Spec.md",
+      "PCM1808 24bit SNR Audio Stereo ADC Single-Ended Analog-Input Decoder.md",
+      "XL4015 Spec.md",
+      "BT_RECEIVER_PCM1808.md",
+      "PROJECT.md",
+      "AMP_DESIGN_DRAWING.md",
+      "WIRING_DIAGRAM.md",
+      "ASSEMBLY_GUIDE.md"
+    ];
+
+    function handleDocChange(rowId, compName, currentDocPath) {
+      activeDocRowId = rowId;
+      pendingDocBase64 = null;
+
+      document.getElementById("doc-modal-comp-name").textContent = "Item: " + compName;
+      document.getElementById("doc-path-input").value = currentDocPath || "";
+      document.getElementById("doc-file-input").value = "";
+      document.getElementById("doc-file-selected-name").style.display = "none";
+
+      var isWebUrl = currentDocPath && (currentDocPath.indexOf("http://") === 0 || currentDocPath.indexOf("https://") === 0);
+      document.getElementById("doc-url-input").value = isWebUrl ? currentDocPath : "";
+
+      var pullStatus = document.getElementById("doc-pull-status-msg");
+      if (pullStatus) pullStatus.style.display = "none";
+
+      var prevContainer = document.getElementById("doc-preview-container");
+      var prevMeta = document.getElementById("doc-preview-meta");
+      var prevLink = document.getElementById("doc-preview-link");
+
+      if (currentDocPath && currentDocPath.length > 1) {
+        prevContainer.style.display = "block";
+        prevMeta.textContent = currentDocPath;
+        prevLink.href = currentDocPath;
+      } else {
+        prevContainer.style.display = "none";
+      }
+
+      // Populate repo docs dropdown
+      var selectEl = document.getElementById("doc-repo-select");
+      while (selectEl.options.length > 1) selectEl.remove(1);
+      REPO_DOCS.forEach(function(docName) {
+        var opt = document.createElement("option");
+        opt.value = docName;
+        opt.textContent = docName;
+        if (docName === currentDocPath) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+
+      document.getElementById("doc-upload-modal").style.display = "block";
+    }
+
+    function closeDocModal() {
+      document.getElementById("doc-upload-modal").style.display = "none";
+      activeDocRowId = null;
+      pendingDocBase64 = null;
+    }
+
+    function linkInternetDoc() {
+      var url = document.getElementById("doc-url-input").value.trim();
+      var statusEl = document.getElementById("doc-pull-status-msg");
+      if (!url) {
+        alert("Please paste a document or datasheet URL first.");
+        return;
+      }
+      if (url.indexOf("http://") !== 0 && url.indexOf("https://") !== 0) {
+        alert("Please enter a valid URL starting with http:// or https://");
+        return;
+      }
+      document.getElementById("doc-path-input").value = url;
+      statusEl.style.display = "block";
+      statusEl.style.color = "#4ade80";
+      statusEl.textContent = "✔ Web document URL linked! Click 'Apply & Save to BOM' to commit.";
+    }
+
+    function handleRepoDocSelect(val) {
+      if (val) {
+        document.getElementById("doc-path-input").value = val;
+      }
+    }
+
+    function handleDocFileSelect(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      var cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      var proposedPath = "docs/" + cleanName;
+      document.getElementById("doc-path-input").value = proposedPath;
+
+      var nameEl = document.getElementById("doc-file-selected-name");
+      nameEl.style.display = "block";
+      nameEl.textContent = "✔ File selected: " + file.name + " (" + Math.round(file.size / 1024) + " KB)";
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var dataUrl = e.target.result;
+        var parts = dataUrl.split(",");
+        pendingDocBase64 = parts[1];
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveComponentDoc() {
+      var newPath = document.getElementById("doc-path-input").value.trim();
+      if (!newPath) {
+        alert("Please specify a document path, select a repo document, or enter a URL.");
+        return;
+      }
+
+      if (activeDocRowId === null) return;
+
+      for (var i = 0; i < masterDataset.length; i++) {
+        if (masterDataset[i][0] === activeDocRowId) {
+          masterDataset[i][11] = newPath;
+          break;
+        }
+      }
+
+      if (pendingDocBase64) {
+        pendingUploads[newPath] = pendingDocBase64;
+      }
+
+      dirtyChangesCount++;
+      closeDocModal();
+      refreshUI();
+      showSyncToolbar();
+    }
+
+    // =========================================================================
+    // Add New Component Handlers
+    // =========================================================================
+    function openAddComponentModal() {
+      var form = document.getElementById("add-comp-form");
+      if (form) form.reset();
+      document.getElementById("add-comp-modal").style.display = "block";
+    }
+
+    function closeAddComponentModal() {
+      document.getElementById("add-comp-modal").style.display = "none";
+    }
+
+    function handleAddComponentSubmit(e) {
+      e.preventDefault();
+      var cat = document.getElementById("new-comp-category").value;
+      var name = document.getElementById("new-comp-name").value.trim();
+      var spec = document.getElementById("new-comp-spec").value.trim();
+      var qty = parseInt(document.getElementById("new-comp-qty").value, 10) || 1;
+      var unit = document.getElementById("new-comp-unit").value;
+      var rate = parseFloat(document.getElementById("new-comp-rate").value) || 0;
+      var vendor = document.getElementById("new-comp-vendor").value.trim() || "Local Electronics";
+      var statusKey = document.getElementById("new-comp-status").value;
+      var remarks = document.getElementById("new-comp-remarks").value.trim();
+      var img = document.getElementById("new-comp-image").value.trim();
+      var doc = document.getElementById("new-comp-doc").value.trim() || "PROJECT.md";
+
+      var total = (qty * rate).toFixed(2);
+      var rawStatus = "Pending (" + qty + ")";
+      if (statusKey === "inhand") rawStatus = "Available (" + qty + ")";
+      else if (statusKey === "ordered") rawStatus = "Ordered (" + qty + ")";
+      else if (statusKey === "omitted") rawStatus = "Omitted";
+
+      var newRowId = masterDataset.length + 1;
+      // Row format: [ID, Category, Item, Spec, Qty, Unit, Rate, Vendor, StockStatusKey, Remarks, ImagePath, DocPath, RawStatus, TotalAsListed, TotalCalc]
+      masterDataset.push([
+        newRowId,
+        cat,
+        name,
+        spec,
+        qty,
+        unit,
+        rate,
+        vendor,
+        statusKey,
+        remarks,
+        img,
+        doc,
+        rawStatus,
+        total,
+        total
+      ]);
+
+      dirtyChangesCount++;
+      closeAddComponentModal();
+      refreshUI();
+      showSyncToolbar();
+    }
+
+    // =========================================================================
+    // Edit Existing Component Handlers
+    // =========================================================================
+    function handleOpenEditModal(row) {
+      document.getElementById("edit-comp-id").value = row[0];
+      document.getElementById("edit-comp-category").value = row[1];
+      document.getElementById("edit-comp-name").value = row[2];
+      document.getElementById("edit-comp-spec").value = row[3];
+      document.getElementById("edit-comp-qty").value = row[4];
+      document.getElementById("edit-comp-unit").value = row[5];
+      document.getElementById("edit-comp-rate").value = Number(row[6]).toFixed(2);
+      document.getElementById("edit-comp-vendor").value = row[7];
+      document.getElementById("edit-comp-status").value = row[8];
+      document.getElementById("edit-comp-remarks").value = row[9];
+      document.getElementById("edit-comp-image").value = row[10] || "";
+      document.getElementById("edit-comp-doc").value = row[11] || "";
+
+      document.getElementById("edit-comp-modal").style.display = "block";
+    }
+
+    function closeEditComponentModal() {
+      document.getElementById("edit-comp-modal").style.display = "none";
+    }
+
+    function handleEditComponentSubmit(e) {
+      e.preventDefault();
+      var id = parseInt(document.getElementById("edit-comp-id").value, 10);
+      var cat = document.getElementById("edit-comp-category").value;
+      var name = document.getElementById("edit-comp-name").value.trim();
+      var spec = document.getElementById("edit-comp-spec").value.trim();
+      var qty = parseInt(document.getElementById("edit-comp-qty").value, 10) || 1;
+      var unit = document.getElementById("edit-comp-unit").value;
+      var rate = parseFloat(document.getElementById("edit-comp-rate").value) || 0;
+      var vendor = document.getElementById("edit-comp-vendor").value.trim();
+      var statusKey = document.getElementById("edit-comp-status").value;
+      var remarks = document.getElementById("edit-comp-remarks").value.trim();
+      var img = document.getElementById("edit-comp-image").value.trim();
+      var doc = document.getElementById("edit-comp-doc").value.trim() || "PROJECT.md";
+
+      var total = (qty * rate).toFixed(2);
+      var rawStatus = "Pending (" + qty + ")";
+      if (statusKey === "inhand") rawStatus = "Available (" + qty + ")";
+      else if (statusKey === "ordered") rawStatus = "Ordered (" + qty + ")";
+      else if (statusKey === "omitted") rawStatus = "Omitted";
+
+      for (var i = 0; i < masterDataset.length; i++) {
+        if (masterDataset[i][0] === id) {
+          masterDataset[i][1] = cat;
+          masterDataset[i][2] = name;
+          masterDataset[i][3] = spec;
+          masterDataset[i][4] = qty;
+          masterDataset[i][5] = unit;
+          masterDataset[i][6] = rate;
+          masterDataset[i][7] = vendor;
+          masterDataset[i][8] = statusKey;
+          masterDataset[i][9] = remarks;
+          masterDataset[i][10] = img;
+          masterDataset[i][11] = doc;
+          masterDataset[i][12] = rawStatus;
+          masterDataset[i][13] = total;
+          masterDataset[i][14] = total;
+          break;
+        }
+      }
+
+      dirtyChangesCount++;
+      closeEditComponentModal();
+      refreshUI();
+      showSyncToolbar();
+    }
+
+    function handleDeleteComponent() {
+      var id = parseInt(document.getElementById("edit-comp-id").value, 10);
+      var name = document.getElementById("edit-comp-name").value;
+      if (!confirm("Are you sure you want to permanently delete '" + name + "' from the BOM?")) {
+        return;
+      }
+
+      for (var i = 0; i < masterDataset.length; i++) {
+        if (masterDataset[i][0] === id) {
+          masterDataset.splice(i, 1);
+          break;
+        }
+      }
+
+      dirtyChangesCount++;
+      closeEditComponentModal();
+      refreshUI();
+      showSyncToolbar();
+    }
+
+    function applyFilter(key) {
+      activeFilterKey = key;
+      document.querySelectorAll(".filter-btn").forEach(function(b) {
+        if (b.id && b.id.indexOf("btn-") === 0) {
+          b.className = "filter-btn";
+        }
+      });
+      var btn = document.getElementById("btn-" + key);
+      if (btn) btn.className = "filter-btn active";
+      refreshUI();
+    }
+
+    // =========================================================================
+    // TSV Export & Direct GitHub API Sync
+    // =========================================================================
+    function generateTsvFromDataset() {
+      var header = rawHeaderLine || "Category\tItem\tSpecification\tQty\tUnit\tRate (INR)\tTotal As-Listed (INR)\tTotal Calculated (INR)\tVendor\tStock Status\tRemarks\tImage\tDoc";
+      if (header.indexOf("\tDoc") === -1) {
+        if (header.indexOf("\tImage") === -1) {
+          header += "\tImage\tDoc";
+        } else {
+          header += "\tDoc";
+        }
+      }
+      var lines = [header];
+
+      masterDataset.forEach(function(row) {
+        var cat = row[1];
+        var item = row[2];
+        var spec = row[3];
+        var qty = row[4];
+        var unit = row[5];
+        var rate = Number(row[6]).toFixed(2);
+        var totalListed = row[13] || (qty * rate).toFixed(2);
+        var totalCalc = (qty * rate).toFixed(2);
+        var vendor = row[7];
+        var stockStatus = row[12];
+        var remarks = row[9];
+        var imgPath = row[10] || "";
+        var docPath = row[11] || "";
+
+        lines.push([cat, item, spec, qty, unit, rate, totalListed, totalCalc, vendor, stockStatus, remarks, imgPath, docPath].join("\t"));
+      });
+
+      return lines.join("\n") + "\n";
+    }
+
+    function downloadUpdatedTsv() {
+      var tsvContent = generateTsvFromDataset();
+      var blob = new Blob([tsvContent], { type: "text/tab-separated-values;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", "BOM.tsv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function copyTsvToClipboard() {
+      var tsvContent = generateTsvFromDataset();
+      navigator.clipboard.writeText(tsvContent).then(function() {
+        alert("📋 BOM.tsv copied to clipboard!");
+      }).catch(function(err) {
+        alert("Clipboard copy failed: " + err);
+      });
+    }
+
+    // =========================================================================
+    // Encrypted Device Vault (Web Crypto AES-GCM-256 + IndexedDB)
+    // Strictly No localStorage — Client-Side Hardware Encryption
+    // =========================================================================
+    var Vault = (function() {
+      var DB_NAME = "diyAmp_vault";
+      var STORE_NAME = "credentials";
+      var dbPromise = null;
+
+      function openDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(function(resolve, reject) {
+          if (!window.indexedDB) {
+            reject(new Error("IndexedDB not supported"));
+            return;
+          }
+          var req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function(e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = function(e) { resolve(e.target.result); };
+          req.onerror = function(e) { reject(e.target.error); };
+        });
+        return dbPromise;
+      }
+
+      function getOrCreateKey(db) {
+        return new Promise(function(resolve, reject) {
+          var tx = db.transaction(STORE_NAME, "readwrite");
+          var store = tx.objectStore(STORE_NAME);
+          var req = store.get("aes_key");
+          req.onsuccess = function() {
+            if (req.result) {
+              resolve(req.result);
+            } else {
+              window.crypto.subtle.generateKey(
+                { name: "AES-GCM", length: 256 },
+                false, // Non-extractable secret key
+                ["encrypt", "decrypt"]
+              ).then(function(newKey) {
+                var putTx = db.transaction(STORE_NAME, "readwrite");
+                putTx.objectStore(STORE_NAME).put(newKey, "aes_key");
+                putTx.oncomplete = function() { resolve(newKey); };
+                putTx.onerror = function(e) { reject(e.target.error); };
+              }).catch(reject);
+            }
+          };
+          req.onerror = function(e) { reject(e.target.error); };
+        });
+      }
+
+      function savePat(patString) {
+        return openDB().then(function(db) {
+          return getOrCreateKey(db).then(function(key) {
+            var iv = window.crypto.getRandomValues(new Uint8Array(12));
+            var encoded = new TextEncoder().encode(patString);
+            return window.crypto.subtle.encrypt(
+              { name: "AES-GCM", iv: iv },
+              key,
+              encoded
+            ).then(function(ciphertext) {
+              return new Promise(function(resolve, reject) {
+                var tx = db.transaction(STORE_NAME, "readwrite");
+                var store = tx.objectStore(STORE_NAME);
+                store.put({ iv: iv, data: ciphertext }, "encrypted_pat");
+                tx.oncomplete = function() { resolve(true); };
+                tx.onerror = function(e) { reject(e.target.error); };
+              });
+            });
+          });
+        });
+      }
+
+      function getPat() {
+        return openDB().then(function(db) {
+          return new Promise(function(resolve, reject) {
+            var tx = db.transaction(STORE_NAME, "readonly");
+            var store = tx.objectStore(STORE_NAME);
+            var req = store.get("encrypted_pat");
+            req.onsuccess = function() {
+              var record = req.result;
+              if (!record) { resolve(null); return; }
+              getOrCreateKey(db).then(function(key) {
+                return window.crypto.subtle.decrypt(
+                  { name: "AES-GCM", iv: record.iv },
+                  key,
+                  record.data
+                );
+              }).then(function(decryptedBuf) {
+                var patStr = new TextDecoder().decode(decryptedBuf);
+                resolve(patStr);
+              }).catch(function(err) {
+                console.warn("Vault decryption error:", err);
+                resolve(null);
+              });
+            };
+            req.onerror = function() { resolve(null); };
+          });
+        }).catch(function() {
+          return null;
+        });
+      }
+
+      function clearPat() {
+        return openDB().then(function(db) {
+          return new Promise(function(resolve, reject) {
+            var tx = db.transaction(STORE_NAME, "readwrite");
+            var store = tx.objectStore(STORE_NAME);
+            store.delete("encrypted_pat");
+            tx.oncomplete = function() { resolve(true); };
+            tx.onerror = function(e) { reject(e.target.error); };
+          });
+        });
+      }
+
+      return {
+        savePat: savePat,
+        getPat: getPat,
+        clearPat: clearPat
+      };
+    })();
+
+    function syncToGitHub() {
+      if (activeToken) {
+        executeGitHubCommit(activeToken);
+        return;
+      }
+
+      Vault.getPat().then(function(savedToken) {
+        if (savedToken) {
+          activeToken = savedToken;
+          updateVaultUIStatus(true);
+          executeGitHubCommit(savedToken);
+        } else {
+          openTokenModal();
+        }
+      }).catch(function() {
+        openTokenModal();
+      });
+    }
+
+    function openTokenModal() {
+      document.getElementById("gh-token-modal").style.display = "block";
+    }
+
+    function closeTokenModal() {
+      document.getElementById("gh-token-modal").style.display = "none";
+    }
+
+    function saveTokenAndCommit() {
+      var token = document.getElementById("gh-pat-input").value.trim();
+      if (!token) {
+        alert("Please enter your GitHub Personal Access Token.");
+        return;
+      }
+
+      // Friendly validation to prevent users entering account login passwords
+      if (token.indexOf("ghp_") !== 0 && token.indexOf("github_pat_") !== 0) {
+        alert("⚠️ Invalid Token Format!\n\nThe string you entered starts with '" + token.substring(0, 5) + "...'. This looks like an account password or random key.\n\nGitHub requires a Personal Access Token starting with 'ghp_' (Classic) or 'github_pat_'.\n\nPlease click the link in the setup window to generate your token in 10 seconds!");
+        return;
+      }
+
+      activeToken = token;
+      var remember = document.getElementById("remember-token-check").checked;
+
+      if (remember) {
+        Vault.savePat(token).then(function() {
+          updateVaultUIStatus(true);
+        }).catch(function(err) {
+          console.warn("Vault persist notice:", err);
+        });
+      } else {
+        sessionStorage.setItem("gh_pat", token);
+      }
+
+      closeTokenModal();
+      executeGitHubCommit(token);
+    }
+
+    function executeGitHubCommit(token) {
+      var syncBtn = document.getElementById("btn-sync-git");
+      if (syncBtn) syncBtn.textContent = "⏳ Committing to Git...";
+
+      var repo = "mohan-chellappa/diyAmp";
+      var filePath = "BOM.tsv";
+      var apiUrl = "https://api.github.com/repos/" + repo + "/contents/" + filePath;
+
+      // Upload any newly attached component photos to GitHub first
+      var uploadKeys = Object.keys(pendingUploads);
+      var uploadChain = Promise.resolve();
+
+      uploadKeys.forEach(function(imgPath) {
+        uploadChain = uploadChain.then(function() {
+          var fileBase64 = pendingUploads[imgPath];
+          var fileApiUrl = "https://api.github.com/repos/" + repo + "/contents/" + imgPath;
+          return fetch(fileApiUrl, {
+            headers: {
+              "Authorization": "Bearer " + token,
+              "Accept": "application/vnd.github.v3+json"
+            }
+          }).then(function(res) {
+            return res.ok ? res.json() : null;
+          }).then(function(existing) {
+            var bodyObj = {
+              message: "Upload component photo: " + imgPath,
+              content: fileBase64,
+              branch: "main"
+            };
+            if (existing && existing.sha) bodyObj.sha = existing.sha;
+            return fetch(fileApiUrl, {
+              method: "PUT",
+              headers: {
+                "Authorization": "Bearer " + token,
+                "Accept": "application/vnd.github.v3+json",
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify(bodyObj)
+            });
+          });
+        });
+      });
+
+      uploadChain.then(function() {
+        pendingUploads = {};
+        return fetch(apiUrl, {
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Accept": "application/vnd.github.v3+json"
+          }
+        });
+      })
+      .then(function(res) {
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403 || res.status === 404) {
+            activeToken = null;
+            Vault.clearPat();
+            updateVaultUIStatus(false);
+            throw new Error("GitHub rejected the token (" + res.status + "). Please ensure your token starts with 'ghp_' and has 'repo' permission.");
+          }
+          throw new Error("Could not access repository (" + res.status + "). Check permissions.");
+        }
+        return res.json();
+      })
+      .then(function(fileInfo) {
+        var currentSha = fileInfo.sha;
+        var newTsvText = generateTsvFromDataset();
+        var base64Content = btoa(unescape(encodeURIComponent(newTsvText)));
+
+        return fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Accept": "application/vnd.github.v3+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Update BOM stock status & component photos via Web Dashboard",
+            content: base64Content,
+            sha: currentSha,
+            branch: "main"
+          })
+        });
+      })
+      .then(function(res) {
+        if (!res.ok) {
+          if (res.status === 404 || res.status === 401 || res.status === 403) {
+            activeToken = null;
+            Vault.clearPat();
+            updateVaultUIStatus(false);
+            throw new Error("GitHub rejected write access (404/Unauthorized). Ensure you created a token with the 'repo' scope checked. The stored token has been reset.");
+          }
+          throw new Error("GitHub commit failed (" + res.status + ")");
+        }
+        return res.json();
+      })
+      .then(function(resData) {
+        dirtyChangesCount = 0;
+        alert("✅ Successfully committed and pushed to GitHub main branch!\nCommit: " + resData.commit.sha.substring(0, 7));
+        hideSyncToolbar();
+      })
+      .catch(function(err) {
+        alert("❌ Sync Error:\n" + err.message + "\n\nTip: You can use 'Download BOM.tsv' or 'Copy TSV' to save locally.");
+      })
+      .finally(function() {
+        if (syncBtn) syncBtn.textContent = "💾 Save to GitHub";
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rev 7.2 Outer Enclosure 1:1 Laser CAD &mdash; 205&times;180&times;140 mm Single-Vendor 2-Color Acrylic + Alu</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <style>
+    :root {
+      --bg: #0b1120; --card: #111827; --panel: #1e293b; --border: #334155;
+      --text: #f1f5f9; --muted: #94a3b8; --cyan: #38bdf8; --amber: #f59e0b;
+      --green: #10b981; --red: #ef4444; --purple: #a855f7;
+    }
+    body.light-mode { --bg: #f1f5f9; --card: #ffffff; --panel: #f8fafc; --border: #cbd5e1; --text: #0f172a; --muted: #475569; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; font-size: 13px; margin: 0; }
+    .topbar { background: var(--card); border-bottom: 2px solid var(--amber); padding: 10px 16px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .cad-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+    .cad-title { font-size: 14px; font-weight: 800; color: var(--amber); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .cad-svg { width: 100%; height: auto; display: block; background: #090e1a; border: 1px solid var(--border); border-radius: 6px; }
+    body.light-mode .cad-svg { background: #ffffff; }
+    .ctrl-btn { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .ctrl-btn.active { background: #d97706; border-color: #fbbf24; color: #ffffff; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .data-table th { background: var(--panel); color: var(--cyan); border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+    .data-table td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+    .badge-ok { display: inline-block; padding: 2px 7px; border-radius: 4px; background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid #10b981; font-size: 11px; font-weight: 700; }
+    .badge-amber { display: inline-block; padding: 2px 7px; border-radius: 4px; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid #f59e0b; font-size: 11px; font-weight: 700; }
+    @media print { .no-print { display: none !important; } body { background: #fff !important; color: #000 !important; } .cad-card { border: 1px solid #000 !important; page-break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div>
+      <strong style="color: #fbbf24; font-size: 15px;">REV 7.0 OUTER ENCLOSURE 1:1 ALL-LASER CAD &mdash; 205 &times; 180 &times; 150 mm (SINGLE VENDOR!)</strong>
+      <div style="color: #94a3b8; font-size: 11px;">
+        3 mm Brushed Alu Roof &amp; Floor (R15) &bull; 3 mm Dark Smoked Upper + 3 mm Frosted Silver Lower Acrylic &bull; 192&times; Universal R13 Corner Wafers on 4&times; M6 Tie-Rods &bull; Zero Wood, Zero Glue!
+      </div>
+    </div>
+    <div id="toolbar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+  </header>
+
+  <main class="w3-container" style="max-width: 1440px; margin: 14px auto;">
+    <div id="kpi-row" class="w3-row-padding" style="margin: 0 -8px 12px -8px;"></div>
+
+    <div class="w3-row-padding" style="margin: 0 -8px;">
+      <div class="w3-col l6 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title">
+            <span>PLATE 01: 3 mm BRUSHED ALUMINUM TOP ROOF (205 &times; 180 mm, R15)</span>
+            <span class="badge-ok">4&times; M6 TIE-RODS + 8&times; WALL MORTISES + INVERTED 100&times;41 SINK</span>
+          </div>
+          <svg id="svg-top-alu" class="cad-svg" viewBox="0 0 640 540"></svg>
+        </div>
+      </div>
+      <div class="w3-col l6 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title">
+            <span>PLATE 02: 3 mm BRUSHED ALUMINUM BOTTOM FLOOR (205 &times; 180 mm, R15)</span>
+            <span class="badge-ok">TIER STACK SHIFTED +11 mm REARWARD &mdash; 26 mm FRONT LCD GAP</span>
+          </div>
+          <svg id="svg-bot-alu" class="cad-svg" viewBox="0 0 640 540"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="w3-row-padding" style="margin: 0 -8px;">
+      <div class="w3-col l6 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title">
+            <span>PLATES 03 &amp; 04: SPLIT 2-COLOR FRONT WALLS (169 &times; 75 mm) + M4 CLAMP BAR</span>
+            <span class="badge-amber">4.3B-BOX (112&times;74.8 WINDOW, 24V VIN, OPEN USB-C) + HW-040</span>
+          </div>
+          <svg id="svg-front" class="cad-svg" viewBox="0 0 640 440"></svg>
+        </div>
+      </div>
+      <div class="w3-col l6 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title">
+            <span>PLATES 05 &amp; 06: SPLIT 2-COLOR REAR SPEAKER &amp; POWER/I/O WALLS (169 &times; 75 mm)</span>
+            <span class="badge-ok">UPPER SMOKED 14&times; BTL POSTS + LOWER SILVER GX16-4 / KCD4 / AUX / USB-C</span>
+          </div>
+          <svg id="svg-rear" class="cad-svg" viewBox="0 0 640 440"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="cad-card">
+      <div class="cad-title">
+        <span>PLATES 07, 08, 09 &amp; 11: LEFT/RIGHT SHOWCASE SIDE WALLS (144 &times; 75 mm) + R13 FLUSH-RABBET WAFERS</span>
+        <span class="badge-ok">107&times;27 JL V09 LEFT CUTOUT &bull; ZERO GLUE TENON + M6 WAFER CLAMP LOCK</span>
+      </div>
+      <svg id="svg-sides" class="cad-svg" viewBox="0 0 1120 350"></svg>
+    </div>
+
+    <div class="w3-row-padding" style="margin: 0 -8px;">
+      <div class="w3-col l6 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title"><span>SINGLE-VENDOR 3-JOB TABBED LASER SHEET ORDER (<span class="mono">dxf/rev7/</span>)</span></div>
+          <div class="w3-responsive"><table id="tbl-jobs" class="data-table"></table></div>
+        </div>
+      </div>
+      <div class="w3-col l6 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title"><span>COMPLETE REV 7.0 13-PLATE DIMENSIONS &amp; FITMENT CHECKLIST</span></div>
+          <div class="w3-responsive"><table id="tbl-sheet" class="data-table"></table></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var state = { lightMode: false };
+
+  var KPIS = [
+    ['Locked Outer Size', '205 \u00d7 180 \u00d7 140 mm', 'Box 140 mm + M4 feet (2.0 mm 1100 Alu bumper rim; M6\u00d7150 bolts)', '#f59e0b'],
+    ['Single-Vendor Fab', '3 Compact Tabbed DXFs', 'TABBED_01 (314\u00d7330, 8.28 m) + TABBED_02 (314\u00d7324, 7.18 m) + TABBED_03 (205\u00d7362, 3.24 m)', '#38bdf8'],
+    ['Front LCD & Ports', '4.3B-BOX (+24V VIN)', '112\u00d774.8 window + 146\u00d718 clamp bar; 26 mm front gap; 36 mm open bay at USB-C edge', '#10b981'],
+    ['Zero-Glue Clamping', '24 Collars + 8 Seal Strips', 'Concave U-slot collars (3.40 rabbet, paint Gold!) + 138.8\u00d716 dust seals on M6\u00d7150', '#a855f7']
+  ];
+
+  var JOB_LIST = [
+    ['TABBED_01', '3.0 mm Translucent Black Acrylic', '314.2 \u00d7 330 mm (8.28 m)', 'Plates 03, 05, 2\u00d7 07, 10A, 10B + 8 Pads, 12 Top Tier, 12\u00d7 11A Collars & 4\u00d7 11B Seals (\u20b91,167)'],
+    ['TABBED_02', '3.0 mm Transparent / White Acrylic', '314.2 \u00d7 324 mm (7.18 m)', 'Plates 04, 06, 08, 09, 13 Bottom Tier, 12\u00d7 11A Collars & 4\u00d7 11B Seals (\u20b9966)'],
+    ['TABBED_03', '3.0 mm 1100 Aluminum', '205 \u00d7 362 mm (3.24 m)', 'Plate 01 Top Roof + Plate 02 Bottom Floor (3.45 mm mortises + M4 feet, \u20b91,547)'],
+    ['HARDWARE', 'M6\u00d7150 Bolts + Dome Nuts + Feet', '4\u00d7 M6 \u00d7 150 mm SS', '140 mm stack + 1.5 mm washers = 8.5 mm thread into M6 brass dome cap nuts; 4\u00d7 M4 feet']
+  ];
+
+  var SHEET_LIST = [
+    ['01 ALU-TOP', '3 mm 1100 Alu', '1', '205.0 \u00d7 180.0 (R15)', '100\u00d752 window + 4\u00d7 \u00d86.4 M6 + 16\u00d7 3.45 mm mortises + 4\u00d7 M3 (84\u00d729) inverted sink'],
+    ['02 ALU-BTM', '3 mm 1100 Alu', '1', '205.0 \u00d7 180.0 (R15)', '4\u00d7 \u00d86.4 M6 + 4\u00d7 \u00d84.2 M4 feet @ (36/169,16/164) + 16\u00d7 mortises + 4\u00d7 \u00d83.2 tier holes'],
+    ['03 & 04 FRONT', 'Smoked + Clear/Wht', '1+1', '168.6 \u00d7 70.0 ea', 'Combined 112.0\u00d774.8 LCD cutout + \u00d87.2 HW-040 @ local (143.8,49) / box (162,49)'],
+    ['05 & 06 REAR', 'Smoked + Clear/Wht', '1+1', '168.6 \u00d7 70.0 ea', '14\u00d7 \u00d88 posts (Z=89/115) on Smoked; GX16-4, KCD4, AUX & USB-C (Z=42) on Lower'],
+    ['07, 08, 09 SIDES', 'Smoked (2) + Clear/Wht (2)', '4', '143.6 \u00d7 70.0 ea', 'Smoked upper walls; Lower Left has 107\u00d727 JL V09 (Z=28..55); Lower Right solid'],
+    ['10A & 10B', 'Dark Smoked Acrylic', '1+1+8', '108\u00d760 & 146\u00d718', 'Top Window + Rear M4 LCD Clamp Bar (75 mm C-C) + 8\u00d7 (18\u00d714) Spacer Pads'],
+    ['11A & 11B CORNERS', 'Smoked + Clear/Wht', '24 + 8', '20\u00d720 & 138.8\u00d716', 'Open 6.4 mm U-slot collars (3.40 rabbet, paint Gold!) + 133.4 mm kerf-relieved seals'],
+    ['12 & 13 TIERS', 'Smoked + Clear/Wht', '1+1', '155\u00d7120 & 165\u00d7140', 'Top Tier (Y_box=31..151) + Bottom Tier (Y_box=31..171 w/ 7.5\u00d718.5 rear reliefs)']
+  ];
+
+  function el(tag, attrs, parent, text) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'class') { node.className = attrs[k]; } else { node.setAttribute(k, attrs[k]); }
+    });
+    if (text !== undefined && text !== null) { node.textContent = text; }
+    if (parent) { parent.appendChild(node); }
+    return node;
+  }
+
+  function sEl(tag, attrs, parent, text) {
+    var node = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    if (text !== undefined && text !== null) { node.textContent = text; }
+    if (parent) { parent.appendChild(node); }
+    return node;
+  }
+
+  function clearEl(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
+
+  function dimH(svg, x1, x2, y, txt, col) {
+    var c = col || '#38bdf8';
+    sEl('line', { x1: x1, y1: y, x2: x2, y2: y, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('line', { x1: x1, y1: y - 4, x2: x1, y2: y + 4, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('line', { x1: x2, y1: y - 4, x2: x2, y2: y + 4, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('text', { x: (x1 + x2) / 2, y: y - 4, fill: c, 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, txt);
+  }
+
+  function dimV(svg, x, y1, y2, txt, col) {
+    var c = col || '#38bdf8';
+    sEl('line', { x1: x, y1: y1, x2: x, y2: y2, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('line', { x1: x - 4, y1: y1, x2: x + 4, y2: y1, stroke: c, 'stroke-width': 1.2 }, svg);
+    sEl('line', { x1: x - 4, y1: y2, x2: x + 4, y2: y2, stroke: c, 'stroke-width': 1.2 }, svg);
+    var mx = x - 6, my = (y1 + y2) / 2;
+    sEl('text', { x: mx, y: my, fill: c, 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle', transform: 'rotate(-90 ' + mx + ' ' + my + ')' }, svg, txt);
+  }
+
+  function renderTopAlu() {
+    var svg = document.getElementById('svg-top-alu');
+    clearEl(svg);
+    var S = 2.35, OX = 80, OY = 56;
+    function px(m) { return OX + m * S; }
+    function py(m) { return OY + (180 - m) * S; }
+
+    sEl('rect', { x: px(0), y: py(180), width: 205 * S, height: 180 * S, fill: '#334155', stroke: '#cbd5e1', 'stroke-width': 2.2, rx: 15 * S }, svg);
+    sEl('rect', { x: px(2), y: py(178), width: 201 * S, height: 176 * S, fill: 'none', stroke: '#94a3b8', 'stroke-dasharray': '4 3', rx: 13 * S }, svg);
+
+    // 8x Mortises
+    [[52.3,1.9,16.4,3.2],[136.3,1.9,16.4,3.2],[52.3,174.9,16.4,3.2],[136.3,174.9,16.4,3.2],
+     [1.9,45.8,3.2,16.4],[1.9,117.8,3.2,16.4],[199.9,45.8,3.2,16.4],[199.9,117.8,3.2,16.4]].forEach(function (r) {
+      sEl('rect', { x: px(r[0]), y: py(r[1] + r[3]), width: r[2] * S, height: r[3] * S, fill: '#f59e0b', stroke: '#090e1a' }, svg);
+    });
+    // 4x M6 Tie-Rods
+    [[15,15],[190,15],[15,165],[190,165]].forEach(function (c) {
+      sEl('circle', { cx: px(c[0]), cy: py(c[1]), r: 3.2 * S, fill: '#090e1a', stroke: '#fbbf24', 'stroke-width': 1.8 }, svg);
+    });
+    // Window
+    sEl('rect', { x: px(52.5), y: py(90), width: 100 * S, height: 52 * S, fill: '#090e1a', stroke: '#10b981', 'stroke-width': 2, rx: 3 * S }, svg);
+    sEl('text', { x: px(102.5), y: py(64), fill: '#34d399', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'TOP WINDOW 100\u00d752 mm');
+    // Inverted Heatsink
+    sEl('rect', { x: px(52.5), y: py(156), width: 100 * S, height: 41 * S, fill: '#475569', stroke: '#38bdf8', 'stroke-width': 2, 'stroke-dasharray': '4 2' }, svg);
+    sEl('text', { x: px(102.5), y: py(135.5), fill: '#ffffff', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'INVERTED 100\u00d741\u00d78 HEATSINK');
+    [[60.5,121],[144.5,121],[60.5,150],[144.5,150]].forEach(function (c) {
+      sEl('circle', { cx: px(c[0]), cy: py(c[1]), r: 3.4, fill: '#0f172a', stroke: '#f472b6', 'stroke-width': 1.4 }, svg);
+    });
+    dimH(svg, px(0), px(205), py(0) + 32, '3 mm BRUSHED ALU TOP ROOF = 205.0 mm (FRONT Y=0)', '#cbd5e1');
+    dimV(svg, px(0) - 34, py(180), py(0), 'DEPTH = 180.0 mm (R15)', '#cbd5e1');
+  }
+
+  function renderBotAlu() {
+    var svg = document.getElementById('svg-bot-alu');
+    clearEl(svg);
+    var S = 2.35, OX = 80, OY = 56;
+    function px(m) { return OX + m * S; }
+    function py(m) { return OY + (180 - m) * S; }
+
+    sEl('rect', { x: px(0), y: py(180), width: 205 * S, height: 180 * S, fill: '#334155', stroke: '#cbd5e1', 'stroke-width': 2.2, rx: 15 * S }, svg);
+    [[52.3,1.9,16.4,3.2],[136.3,1.9,16.4,3.2],[52.3,174.9,16.4,3.2],[136.3,174.9,16.4,3.2],
+     [1.9,45.8,3.2,16.4],[1.9,117.8,3.2,16.4],[199.9,45.8,3.2,16.4],[199.9,117.8,3.2,16.4]].forEach(function (r) {
+      sEl('rect', { x: px(r[0]), y: py(r[1] + r[3]), width: r[2] * S, height: r[3] * S, fill: '#f59e0b' }, svg);
+    });
+    [[15,15],[190,15],[15,165],[190,165]].forEach(function (c) {
+      sEl('circle', { cx: px(c[0]), cy: py(c[1]), r: 3.2 * S, fill: '#090e1a', stroke: '#fbbf24', 'stroke-width': 1.8 }, svg);
+    });
+    // Internal tiers footprint
+    sEl('rect', { x: px(20), y: py(171), width: 165 * S, height: 140 * S, fill: 'rgba(16,185,129,0.1)', stroke: '#10b981', 'stroke-dasharray': '4 3' }, svg);
+    sEl('rect', { x: px(25), y: py(151), width: 155 * S, height: 120 * S, fill: 'none', stroke: '#38bdf8', 'stroke-dasharray': '3 3' }, svg);
+    sEl('text', { x: px(102.5), y: py(94), fill: '#34d399', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'PLUMB M3 TIER STACK (141\u00d7106 C-C)');
+    sEl('text', { x: px(102.5), y: py(78), fill: '#38bdf8', 'font-size': 9, 'text-anchor': 'middle' }, svg, '26.0 mm Front Zone Clears 4.3B LCD + Plug');
+    [[32, 38, 'M1'], [173, 38, 'M2'], [32, 144, 'M3'], [173, 144, 'M4']].forEach(function (m) {
+      sEl('circle', { cx: px(m[0]), cy: py(m[1]), r: 5, fill: '#0b1120', stroke: '#c084fc', 'stroke-width': 1.8 }, svg);
+      sEl('text', { x: px(m[0]), y: py(m[1]) - 10, fill: '#e9d5ff', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, m[2]);
+    });
+    dimH(svg, px(32), px(173), py(38) + 22, '141.0 mm C-C @ Y=38 / 144 mm', '#c084fc');
+    dimH(svg, px(0), px(205), py(0) + 32, '3 mm BRUSHED ALU FLOOR = 205.0 mm (175\u00d7150 RODS)', '#cbd5e1');
+  }
+
+  function renderFront() {
+    var svg = document.getElementById('svg-front');
+    clearEl(svg);
+    var S = 2.45, OX = 110, OY = 38;
+    function px(m) { return OX + m * S; }
+    function py(m) { return OY + (150 - m) * S; }
+
+    var upPts = [[0,75],[13,75],[13,112.4],[125,112.4],[125,75],[169,75],[169,147],[134.5,147],[134.5,150],[118.5,150],[118.5,147],[50.5,147],[50.5,150],[34.5,150],[34.5,147],[0,147]];
+    var loPts = [[0,3],[34.5,3],[34.5,0],[50.5,0],[50.5,3],[118.5,3],[118.5,0],[134.5,0],[134.5,3],[169,3],[169,75],[125,75],[125,37.6],[13,37.6],[13,75],[0,75]];
+    sEl('polygon', { points: upPts.map(function (p) { return px(p[0]).toFixed(1) + ',' + py(p[1]).toFixed(1); }).join(' '), fill: '#1e293b', stroke: '#cbd5e1', 'stroke-width': 2 }, svg);
+    sEl('polygon', { points: loPts.map(function (p) { return px(p[0]).toFixed(1) + ',' + py(p[1]).toFixed(1); }).join(' '), fill: '#94a3b8', stroke: '#f8fafc', 'stroke-width': 2 }, svg);
+
+    sEl('rect', { x: px(10.85), y: py(114.5), width: 116.3 * S, height: 79.0 * S, fill: 'none', stroke: '#38bdf8', 'stroke-dasharray': '4 2', 'stroke-width': 1.8 }, svg);
+    sEl('text', { x: px(69), y: py(81), fill: '#38bdf8', 'font-size': 10.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '4.3B CUTOUT 112.0 \u00d7 74.8 mm');
+    sEl('text', { x: px(69), y: py(66), fill: '#0f172a', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '146\u00d718 M4 Clamp Bar Behind');
+
+    sEl('circle', { cx: px(143.8), cy: py(49), r: 3.6 * S, fill: '#090e1a', stroke: '#ef4444', 'stroke-width': 2 }, svg);
+    sEl('circle', { cx: px(143.8), cy: py(49), r: 12 * S, fill: 'none', stroke: '#fbbf24', 'stroke-dasharray': '3 2', 'stroke-width': 1.4 }, svg);
+    sEl('text', { x: px(143.8), y: py(25), fill: '#0f172a', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'HW-040 \u00d87.2');
+
+    dimH(svg, px(0), px(169), py(0) + 28, '168.6 mm SLIP-FIT (OVL 3.8 mm INSIDE COLLARS)', '#fbbf24');
+    dimV(svg, px(0) - 28, py(147), py(3), '134.0 mm BODY (+TENONS)', '#cbd5e1');
+  }
+
+  function renderRear() {
+    var svg = document.getElementById('svg-rear');
+    clearEl(svg);
+    var S = 2.45, OX = 110, OY = 38;
+    function px(m) { return OX + m * S; }
+    function py(m) { return OY + (150 - m) * S; }
+
+    var upPts = [[0,75],[169,75],[169,147],[134.5,147],[134.5,150],[118.5,150],[118.5,147],[50.5,147],[50.5,150],[34.5,150],[34.5,147],[0,147]];
+    var loPts = [[0,3],[34.5,3],[34.5,0],[50.5,0],[50.5,3],[118.5,3],[118.5,0],[134.5,0],[134.5,3],[169,3],[169,75],[0,75]];
+    sEl('polygon', { points: upPts.map(function (p) { return px(p[0]).toFixed(1) + ',' + py(p[1]).toFixed(1); }).join(' '), fill: '#1e293b', stroke: '#cbd5e1', 'stroke-width': 2 }, svg);
+    sEl('polygon', { points: loPts.map(function (p) { return px(p[0]).toFixed(1) + ',' + py(p[1]).toFixed(1); }).join(' '), fill: '#94a3b8', stroke: '#f8fafc', 'stroke-width': 2 }, svg);
+
+    [['FL',22],['FR',59],['SL',96],['SR',133]].forEach(function (p) {
+      sEl('circle', { cx: px(p[1]), cy: py(123), r: 4 * S, fill: '#dc2626', stroke: '#fbbf24', 'stroke-width': 1.4 }, svg);
+      sEl('circle', { cx: px(p[1] + 15), cy: py(123), r: 4 * S, fill: '#090e1a', stroke: '#fbbf24', 'stroke-width': 1.4 }, svg);
+      sEl('text', { x: px(p[1] + 7.5), y: py(133), fill: '#fde68a', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, p[0]);
+    });
+    [['C-VOX',36],['C-BODY',77],['SUB',118]].forEach(function (p) {
+      sEl('circle', { cx: px(p[1]), cy: py(95), r: 4 * S, fill: '#dc2626', stroke: '#fbbf24', 'stroke-width': 1.4 }, svg);
+      sEl('circle', { cx: px(p[1] + 15), cy: py(95), r: 4 * S, fill: '#090e1a', stroke: '#fbbf24', 'stroke-width': 1.4 }, svg);
+      sEl('text', { x: px(p[1] + 7.5), y: py(105), fill: '#fde68a', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, p[0]);
+    });
+
+    sEl('circle', { cx: px(34), cy: py(45), r: 8.1 * S, fill: '#090e1a', stroke: '#38bdf8', 'stroke-width': 1.8 }, svg);
+    sEl('text', { x: px(34), y: py(27), fill: '#0f172a', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'GX16-4');
+    sEl('rect', { x: px(66), y: py(55.75), width: 28.5 * S, height: 21.5 * S, fill: '#090e1a', stroke: '#ef4444', 'stroke-width': 1.8 }, svg);
+    sEl('text', { x: px(80.25), y: py(27), fill: '#7f1d1d', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'KCD4');
+    sEl('circle', { cx: px(120), cy: py(45), r: 3.1 * S, fill: '#090e1a', stroke: '#10b981', 'stroke-width': 1.6 }, svg);
+    sEl('text', { x: px(120), y: py(27), fill: '#064e3b', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'AUX');
+    sEl('rect', { x: px(141), y: py(47), width: 10 * S, height: 4 * S, rx: 2 * S, fill: '#090e1a', stroke: '#38bdf8' }, svg);
+    sEl('text', { x: px(146), y: py(27), fill: '#1e1b4b', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'USB-C');
+
+    dimH(svg, px(0), px(169), py(0) + 28, 'PLATES 05 & 06: 169.0 \u00d7 144.0 mm (ZERO WOOD BACK NEEDED!)', '#38bdf8');
+  }
+
+  function renderSides() {
+    var svg = document.getElementById('svg-sides');
+    clearEl(svg);
+    var S = 2.0, OY = 42;
+    function drawSide(OX, isLeft, title) {
+      sEl('rect', { x: OX, y: OY, width: 144 * S, height: 72 * S, fill: '#1e293b', stroke: '#cbd5e1', 'stroke-width': 2 }, svg);
+      sEl('rect', { x: OX, y: OY + 72 * S, width: 144 * S, height: 72 * S, fill: '#94a3b8', stroke: '#f8fafc', 'stroke-width': 2 }, svg);
+      sEl('text', { x: OX + 72 * S, y: OY - 10, fill: '#fbbf24', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, title);
+      sEl('text', { x: OX + 72 * S, y: OY + 36 * S, fill: '#38bdf8', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'UPPER DARK SMOKED (144\u00d775)');
+      if (isLeft) {
+        sEl('rect', { x: OX + 18.5 * S, y: OY + (144 - 54) * S, width: 107 * S, height: 27 * S, fill: '#090e1a', stroke: '#10b981', 'stroke-width': 2 }, svg);
+        sEl('text', { x: OX + 72 * S, y: OY + (144 - 38) * S, fill: '#34d399', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'JL V09 107\u00d727 mm');
+      } else {
+        sEl('text', { x: OX + 72 * S, y: OY + 108 * S, fill: '#0f172a', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'LOWER SILVER SOLID (144\u00d775)');
+      }
+    }
+    drawSide(50, true, 'LEFT SIDE (PLATES 07 + 08)');
+    drawSide(410, false, 'RIGHT SIDE (PLATES 07 + 09)');
+
+    // Corner Wafer detail on far right
+    var WX = 800, WY = 55, WS = 9.0;
+    function wx(v) { return WX + v * WS; }
+    function wy(v) { return WY + (24 - v) * WS; }
+    var dStr = ['M', wx(0), wy(13), 'A', 13 * WS, 13 * WS, '0 0 1', wx(13), wy(0),
+      'L', wx(16), wy(0), 'L', wx(16), wy(3.15), 'L', wx(24), wy(3.15),
+      'L', wx(24), wy(24), 'L', wx(3.15), wy(24), 'L', wx(3.15), wy(16), 'L', wx(0), wy(16), 'Z'].join(' ');
+    sEl('path', { d: dStr, fill: '#475569', stroke: '#f59e0b', 'stroke-width': 2.2 }, svg);
+    sEl('circle', { cx: wx(13), cy: wy(13), r: 3.2 * WS, fill: '#090e1a', stroke: '#38bdf8', 'stroke-width': 2 }, svg);
+    sEl('text', { x: wx(12), y: WY - 12, fill: '#fbbf24', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'PLATE 11: R13 WAFER (24\u00d724)');
+    sEl('text', { x: wx(13), y: wy(13) + 4, fill: '#f8fafc', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '\u00d86.4');
+    sEl('text', { x: wx(12), y: WY + 24 * WS + 18, fill: '#cbd5e1', 'font-size': 9, 'text-anchor': 'middle' }, svg, '48 pcs/corner (24 Smoked + 24 Silver)');
+  }
+
+  function buildKPIs() {
+    var row = document.getElementById('kpi-row');
+    KPIS.forEach(function (k) {
+      var col = el('div', { 'class': 'w3-col l3 m6 s12', style: 'padding: 6px 8px;' }, row);
+      var card = el('div', { 'class': 'cad-card', style: 'margin:0; border-left:4px solid ' + k[3] + '; padding:10px 12px;' }, col);
+      el('div', { style: 'font-size:11px; color:#94a3b8; text-transform:uppercase;' }, card, k[0]);
+      el('div', { style: 'font-size:16px; font-weight:800; color:' + k[3] + '; margin:2px 0;' }, card, k[1]);
+      el('div', { style: 'font-size:11px; color:#cbd5e1;' }, card, k[2]);
+    });
+  }
+
+  function buildToolbar() {
+    var bar = document.getElementById('toolbar');
+    el('a', { 'class': 'ctrl-btn', href: 'PLATE_DIMENSIONS_REV7.pdf', target: '_blank', style: 'border-color:#f59e0b; color:#fbbf24;' }, bar, 'All-Plates PDF (Rev 7)');
+    el('a', { 'class': 'ctrl-btn', href: 'PLATE_DIMENSIONS_REV7.html', style: 'border-color:#38bdf8; color:#38bdf8;' }, bar, 'Plate Blueprints');
+    el('a', { 'class': 'ctrl-btn', href: 'TIER3_TOP_DRAWING.html', style: 'border-color:#38bdf8; color:#38bdf8;' }, bar, 'Top Tier (155\u00d7120)');
+    el('a', { 'class': 'ctrl-btn', href: 'TIER1_BOTTOM_DRAWING.html', style: 'border-color:#10b981; color:#34d399;' }, bar, 'Bottom Tier (165\u00d7140)');
+    el('a', { 'class': 'ctrl-btn', href: 'LPAD_BOARD_DRAWING.html', style: 'border-color:#10b981; color:#4ade80;' }, bar, 'Vertical L-Pad');
+    var lm = el('button', { 'class': 'ctrl-btn' }, bar, 'Light Print Mode');
+    lm.addEventListener('click', function () {
+      state.lightMode = !state.lightMode;
+      lm.classList.toggle('active', state.lightMode);
+      document.body.classList.toggle('light-mode', state.lightMode);
+    });
+    var pb = el('button', { 'class': 'ctrl-btn active' }, bar, 'Print / PDF');
+    pb.addEventListener('click', function () { window.print(); });
+  }
+
+  function buildTable(id, headers, rows) {
+    var tbl = document.getElementById(id);
+    clearEl(tbl);
+    var thead = el('thead', {}, tbl);
+    var hr = el('tr', {}, thead);
+    headers.forEach(function (h) { el('th', {}, hr, h); });
+    var tbody = el('tbody', {}, tbl);
+    rows.forEach(function (r) {
+      var tr = el('tr', {}, tbody);
+      r.forEach(function (cell) { el('td', {}, tr, String(cell)); });
+    });
+  }
+
+  buildKPIs();
+  buildToolbar();
+  buildTable('tbl-jobs', ['Laser Job', 'Material (3.0 mm)', 'Sheet Size', 'Included Plates'], JOB_LIST);
+  buildTable('tbl-sheet', ['Plate ID', 'Material', 'Qty', 'Dimensions (mm)', 'Key Geometry & Features'], SHEET_LIST);
+  renderTopAlu();
+  renderBotAlu();
+  renderFront();
+  renderRear();
+  renderSides();
+})();
+</script>
+</body>
+</html>

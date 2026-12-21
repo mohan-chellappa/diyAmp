@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CAD 3-View Blueprint — 160mm Cube 7-Channel DIY Amplifier</title>
+<style>
+  :root {
+    --cad-bg: #0f172a;
+    --cad-paper: #111827;
+    --cad-panel: #1e293b;
+    --cad-border: #334155;
+    --cad-line: #e2e8f0;
+    --cad-line-thin: #94a3b8;
+    --cad-dim: #38bdf8;
+    --cad-center: #f43f5e;
+    --cad-wood: #92400e;
+    --cad-wood-fill: rgba(180, 83, 9, 0.22);
+    --cad-alu: #cbd5e1;
+    --cad-alu-fill: rgba(148, 163, 184, 0.25);
+    --cad-pc: #22d3ee;
+    --cad-pc-fill: rgba(34, 211, 238, 0.16);
+    --cad-pcb-amp: #2563eb;
+    --cad-pcb-dac: #9333ea;
+    --cad-pcb-mcu: #10b981;
+    --cad-pcb-pwr: #f59e0b;
+    --cad-grid: rgba(148, 163, 184, 0.08);
+    --cad-text: #f1f5f9;
+    --cad-muted: #94a3b8;
+  }
+  .theme-light {
+    --cad-bg: #f1f5f9;
+    --cad-paper: #ffffff;
+    --cad-panel: #f8fafc;
+    --cad-border: #cbd5e1;
+    --cad-line: #0f172a;
+    --cad-line-thin: #475569;
+    --cad-dim: #0369a1;
+    --cad-center: #e11d48;
+    --cad-wood: #78350f;
+    --cad-wood-fill: rgba(180, 83, 9, 0.16);
+    --cad-alu: #475569;
+    --cad-alu-fill: rgba(100, 116, 139, 0.18);
+    --cad-pc: #0891b2;
+    --cad-pc-fill: rgba(8, 145, 178, 0.14);
+    --cad-grid: rgba(15, 23, 42, 0.06);
+    --cad-text: #0f172a;
+    --cad-muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    background: var(--cad-bg);
+    color: var(--cad-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 13px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--cad-panel);
+    border: 1px solid var(--cad-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .toolbar-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cad-muted);
+    margin-right: 4px;
+    font-weight: 700;
+  }
+  button.cad-btn {
+    background: var(--cad-paper);
+    color: var(--cad-text);
+    border: 1px solid var(--cad-border);
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button.cad-btn:hover {
+    border-color: var(--cad-dim);
+  }
+  button.cad-btn.active {
+    background: var(--cad-dim);
+    color: #0b1120;
+    border-color: var(--cad-dim);
+    font-weight: 700;
+  }
+  .sheet-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--cad-paper);
+    border: 1px solid var(--cad-border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  svg#cadSheet {
+    display: block;
+    width: 100%;
+    min-width: 980px;
+    height: auto;
+    background: var(--cad-paper);
+  }
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--cad-panel);
+    border: 1px solid var(--cad-border);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    border: 1px solid var(--cad-line-thin);
+    display: inline-block;
+  }
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .note-card {
+    background: var(--cad-panel);
+    border: 1px solid var(--cad-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    line-height: 1.5;
+  }
+  .note-title {
+    font-weight: 700;
+    color: var(--cad-dim);
+    margin-bottom: 4px;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+  @media print {
+    body { background: #ffffff; color: #000000; padding: 0; }
+    .toolbar, .legend-bar, .notes-grid { display: none !important; }
+    .sheet-wrap { border: none; padding: 0; overflow: visible; }
+    svg#cadSheet { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar" id="toolbar"></div>
+<div class="sheet-wrap" id="sheetWrap"></div>
+<div class="legend-bar" id="legendBar"></div>
+<div class="notes-grid" id="notesGrid"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var NS = "http://www.w3.org/2000/svg";
+  var state = {
+    topTier: "T3",      // T3 | T2 | T1 | XRAY
+    showDims: true,
+    showFlow: true,
+    showGrid: true,
+    lightMode: false
+  };
+
+  // Scale: 1 mm = 2.15 SVG px (160 mm = 344 px)
+  var S = 2.15;
+  var OUTER = 160;
+  var WALL = 10;
+  var INNER = 140;
+  var FEET_H = 15;
+
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        node.setAttribute(k, String(attrs[k]));
+      });
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function hEl(tag, cls, text, parent) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function txt(x, y, content, opts, parent) {
+    var attrs = {
+      x: x,
+      y: y,
+      fill: (opts && opts.fill) || "var(--cad-text)",
+      "font-size": (opts && opts.size) || 11,
+      "font-family": "ui-monospace, Consolas, monospace",
+      "text-anchor": (opts && opts.anchor) || "middle",
+      "dominant-baseline": (opts && opts.baseline) || "central"
+    };
+    if (opts && opts.weight) attrs["font-weight"] = opts.weight;
+    if (opts && opts.rotate) attrs.transform = "rotate(" + opts.rotate + " " + x + " " + y + ")";
+    var t = el("text", attrs, parent);
+    t.textContent = content;
+    return t;
+  }
+
+  // Horizontal CAD dimension line
+  function dimH(g, x1, x2, y, label, extFromY) {
+    if (!state.showDims) return;
+    var color = "var(--cad-dim)";
+    if (extFromY !== undefined) {
+      var dir = y > extFromY ? 1 : -1;
+      el("line", { x1: x1, y1: extFromY + dir * 3, x2: x1, y2: y + dir * 6, stroke: color, "stroke-width": 0.8, opacity: 0.75 }, g);
+      el("line", { x1: x2, y1: extFromY + dir * 3, x2: x2, y2: y + dir * 6, stroke: color, "stroke-width": 0.8, opacity: 0.75 }, g);
+    }
+    el("line", {
+      x1: x1, y1: y, x2: x2, y2: y,
+      stroke: color, "stroke-width": 1.1,
+      "marker-start": "url(#arrL)", "marker-end": "url(#arrR)"
+    }, g);
+    var mx = (x1 + x2) / 2;
+    var bw = Math.max(36, label.length * 7 + 8);
+    el("rect", { x: mx - bw / 2, y: y - 8, width: bw, height: 16, fill: "var(--cad-paper)" }, g);
+    txt(mx, y, label, { fill: color, size: 11, weight: "700" }, g);
+  }
+
+  // Vertical CAD dimension line
+  function dimV(g, x, y1, y2, label, extFromX) {
+    if (!state.showDims) return;
+    var color = "var(--cad-dim)";
+    if (extFromX !== undefined) {
+      var dir = x > extFromX ? 1 : -1;
+      el("line", { x1: extFromX + dir * 3, y1: y1, x2: x + dir * 6, y2: y1, stroke: color, "stroke-width": 0.8, opacity: 0.75 }, g);
+      el("line", { x1: extFromX + dir * 3, y1: y2, x2: x + dir * 6, y2: y2, stroke: color, "stroke-width": 0.8, opacity: 0.75 }, g);
+    }
+    el("line", {
+      x1: x, y1: y1, x2: x, y2: y2,
+      stroke: color, "stroke-width": 1.1,
+      "marker-start": "url(#arrL)", "marker-end": "url(#arrR)"
+    }, g);
+    var my = (y1 + y2) / 2;
+    var bw = Math.max(36, label.length * 7 + 8);
+    el("rect", {
+      x: x - 8, y: my - bw / 2, width: 16, height: bw,
+      fill: "var(--cad-paper)"
+    }, g);
+    txt(x, my, label, { fill: color, size: 11, weight: "700", rotate: -90 }, g);
+  }
+
+  function addDefs(svg) {
+    var defs = el("defs", null, svg);
+
+    // Arrow markers
+    var mR = el("marker", { id: "arrR", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }, defs);
+    el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "var(--cad-dim)" }, mR);
+
+    var mL = el("marker", { id: "arrL", viewBox: "0 0 10 10", refX: 1, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }, defs);
+    el("path", { d: "M 10 1 L 0 5 L 10 9 z", fill: "var(--cad-dim)" }, mL);
+
+    var mSec = el("marker", { id: "arrSec", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: "auto" }, defs);
+    el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "var(--cad-center)" }, mSec);
+
+    var mPwr = el("marker", { id: "arrPwr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }, defs);
+    el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#f59e0b" }, mPwr);
+
+    var mAud = el("marker", { id: "arrAud", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }, defs);
+    el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#10b981" }, mAud);
+
+    // Wood hatch (45 deg)
+    var pWood = el("pattern", { id: "hatchWood", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("rect", { width: 8, height: 8, fill: "var(--cad-wood-fill)" }, pWood);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 8, stroke: "var(--cad-wood)", "stroke-width": 1.1, opacity: 0.7 }, pWood);
+
+    // Aluminum hatch (-45 deg)
+    var pAlu = el("pattern", { id: "hatchAlu", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(-45)" }, defs);
+    el("rect", { width: 6, height: 6, fill: "var(--cad-alu-fill)" }, pAlu);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--cad-alu)", "stroke-width": 1.0, opacity: 0.8 }, pAlu);
+
+    // Polycarbonate cross-hatch
+    var pPC = el("pattern", { id: "hatchPC", width: 6, height: 6, patternUnits: "userSpaceOnUse" }, defs);
+    el("rect", { width: 6, height: 6, fill: "var(--cad-pc-fill)" }, pPC);
+    el("path", { d: "M0 6 L6 0 M0 0 L6 6", stroke: "var(--cad-pc)", "stroke-width": 0.6, opacity: 0.7 }, pPC);
+
+    // 10mm CAD Grid
+    var gridStep = 10 * S;
+    var pGrid = el("pattern", { id: "cadGrid", width: gridStep, height: gridStep, patternUnits: "userSpaceOnUse" }, defs);
+    el("path", { d: "M " + gridStep + " 0 L 0 0 0 " + gridStep, fill: "none", stroke: "var(--cad-grid)", "stroke-width": 1 }, pGrid);
+  }
+
+  function drawCompBox(g, x, y, w, h, fill, stroke, line1, line2, opacity) {
+    var op = opacity !== undefined ? opacity : 1;
+    var grp = el("g", { opacity: op }, g);
+    el("rect", {
+      x: x, y: y, width: w, height: h,
+      fill: fill, "fill-opacity": 0.22,
+      stroke: stroke, "stroke-width": 1.4, rx: 2
+    }, grp);
+    if (line2) {
+      txt(x + w / 2, y + h / 2 - 6, line1, { size: 10, weight: "700", fill: "var(--cad-text)" }, grp);
+      txt(x + w / 2, y + h / 2 + 6, line2, { size: 9, fill: "var(--cad-muted)" }, grp);
+    } else if (line1) {
+      txt(x + w / 2, y + h / 2, line1, { size: 10, weight: "700", fill: "var(--cad-text)" }, grp);
+    }
+    return grp;
+  }
+
+  // =========================================================================
+  // VIEW 1: TOP VIEW (PLAN VIEW) — X (Left->Right 0..160), Y (Rear=0..Front=160)
+  // Note: REAR is TOP of view so Rear Panel aligns visually with rear edges!
+  // =========================================================================
+  function drawTopView(svg, ox, oy) {
+    var g = el("g", null, svg);
+    var W = OUTER * S;
+    var wT = WALL * S;
+    var inX = ox + wT;
+    var inY = oy + wT;
+    var inW = INNER * S;
+
+    txt(ox + W / 2, oy - 36, "VIEW 1: TOP PLAN VIEW (" + (
+      state.topTier === "T3" ? "TIER 3 — AMPS + 24V POWER + TOP HEATSINK" :
+      state.topTier === "T2" ? "TIER 2 — 3x PCM5102A DACs" :
+      state.topTier === "T1" ? "TIER 1 — ESP32s + BT + PCM1808" :
+      "X-RAY ALL 3 TIERS OVERLAY"
+    ) + ")", { size: 12, weight: "700", fill: "var(--cad-text)" }, g);
+
+    // Edge direction labels
+    txt(ox + W / 2, oy - 16, "REAR BULKHEAD (4mm POLYCARBONATE — 14x SPEAKER POSTS)", { size: 10, fill: "var(--cad-pc)", weight: "700" }, g);
+    txt(ox + W / 2, oy + W + 44, "FRONT BEZEL (10mm WOOD — 4.3\" TOUCH LCD & RF WINDOW)", { size: 10, fill: "var(--cad-wood)", weight: "700" }, g);
+
+    // Outer wood frame (160x160)
+    el("rect", { x: ox, y: oy, width: W, height: W, fill: "url(#hatchWood)", stroke: "var(--cad-line)", "stroke-width": 2 }, g);
+    // Inner cavity (140x140)
+    el("rect", { x: inX, y: inY, width: inW, height: inW, fill: "var(--cad-paper)", stroke: "var(--cad-line)", "stroke-width": 1.4 }, g);
+
+    // Rear recessed 4mm polycarbonate bulkhead at Y=0..4 inside rear wall
+    el("rect", {
+      x: inX, y: oy + 6 * S, width: inW, height: 4 * S,
+      fill: "url(#hatchPC)", stroke: "var(--cad-pc)", "stroke-width": 1.3
+    }, g);
+
+    // 7 Speaker binding post pairs along rear (18mm pitch, centered in 140mm)
+    var postLabels = ["FL", "FR", "C1", "C2", "SL", "SR", "SUB"];
+    for (var i = 0; i < 7; i++) {
+      var px = inX + (16 + i * 18) * S;
+      el("circle", { cx: px, cy: oy + 4 * S, r: 3.5, fill: "#ef4444", stroke: "var(--cad-line)", "stroke-width": 0.9 }, g);
+      txt(px, oy - 5, postLabels[i], { size: 8.5, fill: "var(--cad-muted)", weight: "700" }, g);
+    }
+
+    // Front 4.3" Touch LCD bezel indicator (115mm wide, centered)
+    var lcdX = ox + 22.5 * S;
+    el("rect", { x: lcdX, y: oy + W - 4, width: 115 * S, height: 7, fill: "#38bdf8", "fill-opacity": 0.35, stroke: "#38bdf8", "stroke-width": 1.3 }, g);
+    txt(ox + W / 2, oy + W + 11, "Waveshare 4.3\" Touch (115 x 78)", { size: 9.5, fill: "#38bdf8", weight: "700" }, g);
+
+    // Helper: internal coords (ix from left 0..140, iy from REAR 0..140)
+    function ix(mm) { return inX + mm * S; }
+    function iy(mmFromRear) { return inY + mmFromRear * S; }
+
+    var showT1 = state.topTier === "T1" || state.topTier === "XRAY";
+    var showT2 = state.topTier === "T2" || state.topTier === "XRAY";
+    var showT3 = state.topTier === "T3" || state.topTier === "XRAY";
+    var xrayOp = state.topTier === "XRAY" ? 0.65 : 1.0;
+
+    // --- TIER 1 COMPONENTS (Bottom) ---
+    if (showT1) {
+      var op1 = state.topTier === "XRAY" ? 0.45 : 1.0;
+      // PCM1808 near rear-left (X=16..40, Y_rear=23..45)
+      drawCompBox(g, ix(16), iy(23), 24 * S, 22 * S, "#10b981", "#10b981", "PCM1808", "24x22", op1);
+      // VHM-314 BT at front-left (X=8..38, Y_rear=106..136)
+      drawCompBox(g, ix(8), iy(106), 30 * S, 30 * S, "#10b981", "#10b981", "VHM-314 BT", "30x30 [ANT]", op1);
+      // B0505S (X=43..55, Y_rear=118..128)
+      drawCompBox(g, ix(43), iy(118), 12 * S, 10 * S, "#f59e0b", "#f59e0b", "B05", null, op1);
+      // ESP32-S3-Pico (X=63..84, Y_rear=85..136)
+      drawCompBox(g, ix(63), iy(85), 21 * S, 51 * S, "#10b981", "#10b981", "S3-Pico", "21x51", op1);
+      // ESP32-WROOM-32 (X=96..124, Y_rear=84.5..136)
+      drawCompBox(g, ix(96), iy(84.5), 28 * S, 51.5 * S, "#10b981", "#10b981", "WROOM-32", "28x51.5", op1);
+      // Antenna callout bars on front edge
+      if (state.topTier === "T1") {
+        el("line", { x1: ix(8), y1: iy(136), x2: ix(124), y2: iy(136), stroke: "#10b981", "stroke-width": 2.5, "stroke-dasharray": "4,3" }, g);
+        txt(ix(70), iy(129), "ALL 2.4GHz ANTENNAS FACE FRONT WOOD", { size: 8.5, fill: "#10b981", weight: "700" }, g);
+      }
+    }
+
+    // --- TIER 2 COMPONENTS (Middle: 3x DACs) ---
+    if (showT2) {
+      var op2 = state.topTier === "XRAY" ? 0.6 : 1.0;
+      // Rear 45mm clear zone note for GX16/KCD4
+      if (state.topTier === "T2") {
+        el("rect", { x: ix(4), y: iy(4), width: 132 * S, height: 32 * S, fill: "none", stroke: "var(--cad-muted)", "stroke-dasharray": "4,3", "stroke-width": 1 }, g);
+        txt(ix(70), iy(20), "REAR CLEAR ZONE (GX16 + FUSE + KCD4 BODIES)", { size: 9, fill: "var(--cad-muted)" }, g);
+      }
+      drawCompBox(g, ix(12), iy(73), 17 * S, 32 * S, "#9333ea", "#a855f7", "DAC1", "FL/FR", op2);
+      drawCompBox(g, ix(43), iy(73), 17 * S, 32 * S, "#9333ea", "#a855f7", "DAC2", "C1/C2", op2);
+      drawCompBox(g, ix(74), iy(73), 17 * S, 32 * S, "#9333ea", "#a855f7", "DAC3", "SL/SR", op2);
+      // GPIO25 Sub pass-thru
+      el("circle", { cx: ix(118), cy: iy(89), r: 6, fill: "#a855f7", "fill-opacity": 0.25, stroke: "#a855f7", "stroke-width": 1.3 }, g);
+      txt(ix(118), iy(103), "GPIO25 Sub", { size: 8.5, fill: "#a855f7", weight: "700" }, g);
+    }
+
+    // --- TIER 3 COMPONENTS (Top: 4x Inline Amps + 24V Power + Heatsink) ---
+    if (showT3) {
+      // 4 Inline Amp boards at Y_rear = 15..52.2 (Amps 1-3) and Y_rear = 15..61 (Amp 4)
+      drawCompBox(g, ix(8), iy(15), 25.6 * S, 37.2 * S, "#2563eb", "#3b82f6", "AMP 1", "XH-M562", xrayOp);
+      drawCompBox(g, ix(39), iy(15), 25.6 * S, 37.2 * S, "#2563eb", "#3b82f6", "AMP 2", "XH-M562", xrayOp);
+      drawCompBox(g, ix(70), iy(15), 25.6 * S, 37.2 * S, "#2563eb", "#3b82f6", "AMP 3", "XH-M562", xrayOp);
+      drawCompBox(g, ix(101), iy(15), 35.0 * S, 46.0 * S, "#1d4ed8", "#60a5fa", "AMP 4", "TPA3118", xrayOp);
+
+      // 4x Thermal Riser Blocks (10x10mm) on TPA chips
+      var chipXs = [20.8, 51.8, 82.8, 118.5];
+      var chipYs = [33.6, 33.6, 33.6, 38.0];
+      for (var c = 0; c < 4; c++) {
+        el("rect", {
+          x: ix(chipXs[c] - 5), y: iy(chipYs[c] - 5),
+          width: 10 * S, height: 10 * S,
+          fill: "#f43f5e", "fill-opacity": 0.35, stroke: "#f43f5e", "stroke-width": 1.1
+        }, g);
+      }
+
+      // Top Extruded Aluminum Heatsink outline (120 x 50 mm, X=10..130, Y_rear=10..60)
+      el("rect", {
+        x: ix(10), y: iy(10), width: 120 * S, height: 50 * S,
+        fill: "none", stroke: "var(--cad-alu)", "stroke-width": 1.6, "stroke-dasharray": "6,3"
+      }, g);
+      txt(ix(70), iy(6), "TOP HEATSINK FOOTPRINT: 120 x 50 x 22 mm", { size: 9, fill: "var(--cad-alu)", weight: "700" }, g);
+
+      // Front Power Zone (Y_rear = 75..130)
+      drawCompBox(g, ix(8), iy(105), 54 * S, 23 * S, "#f59e0b", "#f59e0b", "XL4015 BUCK", "54 x 23 (24V->5V)", xrayOp);
+      drawCompBox(g, ix(10), iy(77), 30 * S, 19 * S, "#ef4444", "#ef4444", "WAGO+", "30x19", xrayOp);
+      drawCompBox(g, ix(46), iy(77), 30 * S, 19 * S, "#64748b", "#94a3b8", "WAGO-", "30x19", xrayOp);
+
+      // 2x 4700uF 50V Caps (Ø22mm)
+      var capXs = [95, 122];
+      capXs.forEach(function (cx) {
+        el("circle", { cx: ix(cx), cy: iy(105), r: 11 * S, fill: "#f59e0b", "fill-opacity": 0.18, stroke: "#f59e0b", "stroke-width": 1.4 }, g);
+        txt(ix(cx), iy(102), "4700uF", { size: 8.5, weight: "700" }, g);
+        txt(ix(cx), iy(111), "Ø22", { size: 8, fill: "var(--cad-muted)" }, g);
+      });
+
+      // Short rear pigtails indicator
+      if (state.showFlow) {
+        for (var p = 0; p < 4; p++) {
+          var ax = ix(chipXs[p]);
+          el("line", { x1: ax, y1: iy(15), x2: ax, y2: iy(0), stroke: "#10b981", "stroke-width": 1.4, "marker-end": "url(#arrAud)" }, g);
+        }
+      }
+    }
+
+    // Section Cutting Plane A-A (vertical line through X = 82.8mm — cuts Amp 3, DAC 3, Pico/WROOM, Heatsink, Touch LCD!)
+    var cutX = ix(70);
+    el("line", {
+      x1: cutX, y1: oy - 14, x2: cutX, y2: oy + W + 24,
+      stroke: "var(--cad-center)", "stroke-width": 1.4, "stroke-dasharray": "14,4,3,4"
+    }, g);
+    // Section arrows pointing LEFT/RIGHT
+    el("line", { x1: cutX, y1: oy - 14, x2: cutX + 18, y2: oy - 14, stroke: "var(--cad-center)", "stroke-width": 1.8, "marker-end": "url(#arrSec)" }, g);
+    el("line", { x1: cutX, y1: oy + W + 24, x2: cutX + 18, y2: oy + W + 24, stroke: "var(--cad-center)", "stroke-width": 1.8, "marker-end": "url(#arrSec)" }, g);
+    txt(cutX + 26, oy - 14, "A", { size: 13, weight: "700", fill: "var(--cad-center)" }, g);
+    txt(cutX + 26, oy + W + 24, "A", { size: 13, weight: "700", fill: "var(--cad-center)" }, g);
+
+    // Dimensions for Top View
+    dimH(g, ox, ox + W, oy + W + 26, "160.0 OUTER", oy + W);
+    dimH(g, inX, inX + inW, oy - 24, "140.0 INTERNAL", oy);
+    dimV(g, ox - 24, oy, oy + W, "160.0 DEPTH", ox);
+    dimV(g, ox - 46, inY, inY + inW, "140.0 INT", inX);
+  }
+
+  // =========================================================================
+  // VIEW 2: RIGHT SIDE ELEVATION — Front on Left, Rear on Right (160x160 + 15mm feet)
+  // =========================================================================
+  function drawSideView(svg, ox, oy) {
+    var g = el("g", null, svg);
+    var W = OUTER * S;
+    var H = OUTER * S;
+    var fH = FEET_H * S;
+
+    txt(ox + W / 2, oy - 36, "VIEW 2: SIDE ELEVATION (EXTERNAL — RIGHT SIDE)", { size: 12, weight: "700" }, g);
+    txt(ox + 26, oy - 14, "FRONT", { size: 10, fill: "var(--cad-muted)", weight: "700" }, g);
+    txt(ox + W - 26, oy - 14, "REAR", { size: 10, fill: "var(--cad-muted)", weight: "700" }, g);
+
+    // Outer wood box silhouette (160 x 160)
+    el("rect", { x: ox, y: oy, width: W, height: H, fill: "var(--cad-wood-fill)", stroke: "var(--cad-line)", "stroke-width": 2 }, g);
+
+    // Top exposed Aluminum Heatsink fin profile (Y from Rear 10..60 => from Front 90..140 => ox + (10+80)*S .. ox + (10+130)*S)
+    // Wait: Rear edge is at ox + W. Rear inner wall is ox + W - 10*S.
+    // Heatsink spans Y_rear = 10..60 => X_side = (ox + W - 10*S) - 60*S = ox + 90*S, width = 50*S!
+    var hsX = ox + (OUTER - WALL - 60) * S;
+    var hsW = 50 * S;
+    var hsH = 22 * S;
+    // Hidden heatsink body inside lid
+    el("rect", { x: hsX, y: oy, width: hsW, height: hsH, fill: "var(--cad-alu-fill)", stroke: "var(--cad-alu)", "stroke-width": 1.2, "stroke-dasharray": "4,3" }, g);
+    // Exposed top fin teeth flush at oy (2mm proud for crisp visual)
+    for (var f = 0; f <= 8; f++) {
+      var fx = hsX + f * (hsW / 8);
+      el("line", { x1: fx, y1: oy - 3, x2: fx, y2: oy + 14 * S, stroke: "var(--cad-alu)", "stroke-width": 1.6 }, g);
+    }
+    txt(hsX + hsW / 2, oy - 12, "TOP FINS (50mm D)", { size: 9, fill: "var(--cad-alu)", weight: "700" }, g);
+
+    // Waveshare 4.3" Touch LCD bezel on Front face (left edge), centered vertically (Z=41..119)
+    var lcdY = oy + 41 * S;
+    el("rect", { x: ox - 5 * S, y: lcdY, width: 5 * S, height: 78 * S, fill: "#38bdf8", "fill-opacity": 0.35, stroke: "#38bdf8", "stroke-width": 1.5, rx: 2 }, g);
+    txt(ox - 16, oy + H / 2, "4.3\" LCD", { size: 9.5, fill: "#38bdf8", weight: "700", rotate: -90 }, g);
+
+    // Hidden internal shelf lines (dashed)
+    var zShelf1 = oy + (OUTER - 58) * S;  // Z=55..58 from bottom
+    var zShelf2 = oy + (OUTER - 106) * S; // Z=103..106 from bottom
+    el("line", { x1: ox + WALL * S, y1: zShelf1, x2: ox + W - WALL * S, y2: zShelf1, stroke: "var(--cad-line-thin)", "stroke-width": 1, "stroke-dasharray": "5,4" }, g);
+    el("line", { x1: ox + WALL * S, y1: zShelf2, x2: ox + W - WALL * S, y2: zShelf2, stroke: "var(--cad-line-thin)", "stroke-width": 1, "stroke-dasharray": "5,4" }, g);
+
+    // Rear protruding connectors (Right edge)
+    // Top binding posts (Z=136 & Z=118)
+    var bp1Y = oy + (OUTER - 136) * S;
+    var bp2Y = oy + (OUTER - 118) * S;
+    el("rect", { x: ox + W - 6 * S, y: bp1Y - 4, width: 12 * S, height: 8, fill: "#ef4444", stroke: "var(--cad-line)", "stroke-width": 1 }, g);
+    el("rect", { x: ox + W - 6 * S, y: bp2Y - 4, width: 12 * S, height: 8, fill: "#334155", stroke: "var(--cad-line)", "stroke-width": 1 }, g);
+    // Middle GX16 / KCD4 (Z=78)
+    var midY = oy + (OUTER - 78) * S;
+    el("rect", { x: ox + W - 6 * S, y: midY - 7, width: 10 * S, height: 14, fill: "#f59e0b", "fill-opacity": 0.45, stroke: "#f59e0b", "stroke-width": 1.1 }, g);
+    // Bottom AUX / USB-C (Z=28)
+    var botY = oy + (OUTER - 28) * S;
+    el("rect", { x: ox + W - 6 * S, y: botY - 4, width: 8 * S, height: 8, fill: "#10b981", "fill-opacity": 0.45, stroke: "#10b981", "stroke-width": 1.1 }, g);
+
+    // Callouts on right
+    txt(ox + W + 42, (bp1Y + bp2Y) / 2, "14x Posts", { size: 9, fill: "#ef4444", weight: "700" }, g);
+    txt(ox + W + 44, midY, "GX16+KCD4", { size: 9, fill: "#f59e0b", weight: "700" }, g);
+    txt(ox + W + 42, botY, "AUX+USB-C", { size: 9, fill: "#10b981", weight: "700" }, g);
+
+    // 2x Brass/Rubber Feet (Ø25 x 15 mm)
+    el("rect", { x: ox + 16 * S, y: oy + H, width: 25 * S, height: fH, fill: "#d97706", "fill-opacity": 0.45, stroke: "var(--cad-line)", "stroke-width": 1.4, rx: 2 }, g);
+    el("rect", { x: ox + W - 41 * S, y: oy + H, width: 25 * S, height: fH, fill: "#d97706", "fill-opacity": 0.45, stroke: "var(--cad-line)", "stroke-width": 1.4, rx: 2 }, g);
+
+    // Dimensions
+    dimH(g, ox, ox + W, oy + H + fH + 20, "160.0 DEPTH", oy + H + fH);
+    dimV(g, ox - 34, oy, oy + H, "160.0 BODY", ox);
+    dimV(g, ox - 56, oy, oy + H + fH, "175.0 TOTAL", ox);
+    dimV(g, ox + W + 18, oy + H, oy + H + fH, "15", ox + W);
+  }
+
+  // =========================================================================
+  // VIEW 3: CROSS-SECTION A-A (Exact Z-Stack + Thermal Bridge + Signal/Power Flow!)
+  // Front on Left (Y=0..160), Rear on Right
+  // =========================================================================
+  function drawCrossSection(svg, ox, oy) {
+    var g = el("g", null, svg);
+    var W = OUTER * S;
+    var H = OUTER * S;
+    var wT = WALL * S;
+    var fH = FEET_H * S;
+
+    // Helper: yFromBottom(z_mm) -> SVG y
+    function zy(z) { return oy + (OUTER - z) * S; }
+    // Helper: xFromFront(y_internal_mm) -> SVG x (0 = front inner wall, 140 = rear inner wall)
+    function fy(yInt) { return ox + wT + yInt * S; }
+
+    txt(ox + W / 2, oy - 36, "VIEW 3: SECTION A–A (INTERNAL 3-TIER STACK — POWER TOP-DOWN, AUDIO BOTTOM-UP)", { size: 12, weight: "700", fill: "var(--cad-center)" }, g);
+
+    // Hatched wood enclosure cross-section
+    // Bottom Wood (Z=0..10)
+    el("rect", { x: ox, y: zy(10), width: W, height: wT, fill: "url(#hatchWood)", stroke: "var(--cad-line)", "stroke-width": 1.8 }, g);
+    // Front Wood Wall (X=0..10, cut out at LCD window Z=46..114 for 68mm glass!)
+    el("rect", { x: ox, y: zy(160), width: wT, height: 46 * S, fill: "url(#hatchWood)", stroke: "var(--cad-line)", "stroke-width": 1.8 }, g);
+    el("rect", { x: ox, y: zy(46), width: wT, height: 36 * S, fill: "url(#hatchWood)", stroke: "var(--cad-line)", "stroke-width": 1.8 }, g);
+    // Touch LCD sitting in front cutout
+    el("rect", { x: ox - 5 * S, y: zy(119), width: 17 * S, height: 78 * S, fill: "#38bdf8", "fill-opacity": 0.25, stroke: "#38bdf8", "stroke-width": 1.5 }, g);
+    txt(ox + 3 * S, zy(80), "4.3\" LCD", { size: 9, fill: "#38bdf8", weight: "700", rotate: -90 }, g);
+
+    // Top Wood Wall (Z=150..160) WITH CUTOUT for 50mm-deep Aluminum Heatsink at Y_int=80..130!
+    el("rect", { x: ox, y: zy(160), width: (WALL + 80) * S, height: wT, fill: "url(#hatchWood)", stroke: "var(--cad-line)", "stroke-width": 1.8 }, g);
+    el("rect", { x: fy(130), y: zy(160), width: (10 + WALL) * S, height: wT, fill: "url(#hatchWood)", stroke: "var(--cad-line)", "stroke-width": 1.8 }, g);
+
+    // Rear Wood Perimeter Stubs + 4mm Polycarbonate Bulkhead (Y_int=140..144)
+    el("rect", { x: fy(140), y: zy(150), width: 4 * S, height: 140 * S, fill: "url(#hatchPC)", stroke: "var(--cad-pc)", "stroke-width": 1.6 }, g);
+    txt(fy(142), zy(155), "4mm PC", { size: 8, fill: "var(--cad-pc)", weight: "700" }, g);
+
+    // Shelf 1 (3mm MDF, Z=55..58)
+    el("rect", { x: fy(0), y: zy(58), width: INNER * S, height: 3 * S, fill: "var(--cad-wood-fill)", stroke: "var(--cad-line)", "stroke-width": 1.2 }, g);
+    // Shelf 2 (3mm MDF + Grounded Alu EMI Shield on top, Z=103..106)
+    el("rect", { x: fy(0), y: zy(106), width: INNER * S, height: 3 * S, fill: "var(--cad-wood-fill)", stroke: "var(--cad-line)", "stroke-width": 1.2 }, g);
+    el("line", { x1: fy(0), y1: zy(106), x2: fy(140), y2: zy(106), stroke: "var(--cad-alu)", "stroke-width": 2.4 }, g);
+    txt(fy(34), zy(109.5), "GROUNDED ALU EMI SHIELD", { size: 8, fill: "var(--cad-alu)", weight: "700" }, g);
+
+    // --- TIER 1 (Z=10..55, 45mm clear): ESPs + BT + PCM1808 ---
+    // ESP32-S3-Pico / WROOM on 6mm standoffs (Y_int=4..55.5, Z=16..29)
+    el("line", { x1: fy(10), y1: zy(10), x2: fy(10), y2: zy(16), stroke: "var(--cad-alu)", "stroke-width": 2 }, g);
+    el("line", { x1: fy(49), y1: zy(10), x2: fy(49), y2: zy(16), stroke: "var(--cad-alu)", "stroke-width": 2 }, g);
+    drawCompBox(g, fy(4), zy(29), 51.5 * S, 13 * S, "#10b981", "#10b981", "ESP32-S3 / WROOM", "51.5mm");
+    // PCM1808 ADC near rear (Y_int=95..117, Z=16..26)
+    drawCompBox(g, fy(95), zy(26), 22 * S, 10 * S, "#10b981", "#10b981", "ADC", null);
+    // Rear 3.5mm AUX jack (Z=28)
+    el("rect", { x: fy(126), y: zy(31), width: 22 * S, height: 6 * S, fill: "#10b981", "fill-opacity": 0.4, stroke: "#10b981", "stroke-width": 1.2 }, g);
+    txt(fy(155), zy(28), "AUX", { size: 9, fill: "#10b981", weight: "700", anchor: "start" }, g);
+
+    // --- TIER 2 (Z=58..103, 45mm clear): 3x PCM5102A DACs ---
+    el("line", { x1: fy(40), y1: zy(58), x2: fy(40), y2: zy(64), stroke: "var(--cad-alu)", "stroke-width": 2 }, g);
+    el("line", { x1: fy(62), y1: zy(58), x2: fy(62), y2: zy(64), stroke: "var(--cad-alu)", "stroke-width": 2 }, g);
+    drawCompBox(g, fy(35), zy(75), 32 * S, 11 * S, "#9333ea", "#a855f7", "PCM5102A", "DAC");
+    // Rear GX16 / KCD4 in empty rear half of Tier 2 (Y_int=114..148, Z=78)
+    el("rect", { x: fy(116), y: zy(88), width: 32 * S, height: 20 * S, fill: "#f59e0b", "fill-opacity": 0.35, stroke: "#f59e0b", "stroke-width": 1.3 }, g);
+    txt(fy(132), zy(78), "GX16/SW", { size: 8.5, fill: "#f59e0b", weight: "700" }, g);
+
+    // --- TIER 3 (Z=106..150, 44mm clear): Power Front + Inline Amps Rear + Top Heatsink ---
+    // Front: XL4015 Buck + 4700uF Cap (Z=106..141)
+    drawCompBox(g, fy(12), zy(125), 23 * S, 15 * S, "#f59e0b", "#f59e0b", "XL4015", null);
+    drawCompBox(g, fy(44), zy(141), 22 * S, 35 * S, "#f59e0b", "#f59e0b", "4700uF", "Ø22x35");
+
+    // Rear Inline Amp on 12mm standoffs (Y_int=88..125, Z=118..122, tall inductor to Z=128)
+    el("line", { x1: fy(92), y1: zy(106), x2: fy(92), y2: zy(118), stroke: "var(--cad-alu)", "stroke-width": 2 }, g);
+    el("line", { x1: fy(121), y1: zy(106), x2: fy(121), y2: zy(118), stroke: "var(--cad-alu)", "stroke-width": 2 }, g);
+    drawCompBox(g, fy(88), zy(122), 37.2 * S, 4 * S, "#2563eb", "#3b82f6", null, null);
+    // Tall inductor representation on amp board (Z=122..128)
+    el("rect", { x: fy(112), y: zy(128), width: 8 * S, height: 6 * S, fill: "#60a5fa", stroke: "#3b82f6", "stroke-width": 1 }, g);
+    txt(fy(106), zy(113), "AMP (12mm std)", { size: 8.5, fill: "#60a5fa", weight: "700" }, g);
+
+    // Thermal Riser Block (10x16mm, Z=122..138 — clears inductor cleanly!)
+    el("rect", { x: fy(100), y: zy(138), width: 10 * S, height: 16 * S, fill: "#f43f5e", "fill-opacity": 0.4, stroke: "#f43f5e", "stroke-width": 1.3 }, g);
+    txt(fy(82), zy(131), "Cu/Alu Block", { size: 8, fill: "#f43f5e", weight: "700" }, g);
+
+    // Top Extruded Aluminum Heatsink (Y_int=80..130, Z=138..160: 4mm base + 18mm fins flush with Top!)
+    el("rect", { x: fy(80), y: zy(142), width: 50 * S, height: 4 * S, fill: "url(#hatchAlu)", stroke: "var(--cad-alu)", "stroke-width": 1.5 }, g);
+    for (var hf = 0; hf <= 8; hf++) {
+      var hfx = fy(80 + hf * (50 / 8));
+      el("line", { x1: hfx, y1: zy(160), x2: hfx, y2: zy(142), stroke: "var(--cad-alu)", "stroke-width": 2 }, g);
+    }
+    txt(fy(105), zy(167), "120x50x22 ALU HEATSINK (FLUSH)", { size: 9, fill: "var(--cad-alu)", weight: "700" }, g);
+
+    // Rear Binding Posts (Red at Z=136, Black at Z=118) + horizontal 15mm pigtail
+    el("rect", { x: fy(138), y: zy(139), width: 14 * S, height: 6 * S, fill: "#ef4444", stroke: "var(--cad-line)", "stroke-width": 1 }, g);
+    el("rect", { x: fy(138), y: zy(121), width: 14 * S, height: 6 * S, fill: "#334155", stroke: "var(--cad-line)", "stroke-width": 1 }, g);
+    el("line", { x1: fy(125), y1: zy(120), x2: fy(138), y2: zy(120), stroke: "#10b981", "stroke-width": 1.8 }, g);
+    el("line", { x1: fy(125), y1: zy(120), x2: fy(138), y2: zy(136), stroke: "#ef4444", "stroke-width": 1.8 }, g);
+
+    // Signal & Power Flow Overlay Arrows
+    if (state.showFlow) {
+      // Power TOP-DOWN (orange, left side)
+      el("path", { d: "M " + fy(20) + " " + zy(110) + " L " + fy(20) + " " + zy(34), fill: "none", stroke: "#f59e0b", "stroke-width": 1.8, "stroke-dasharray": "4,2", "marker-end": "url(#arrPwr)" }, g);
+      txt(fy(10), zy(82), "5V", { size: 9, fill: "#f59e0b", weight: "700" }, g);
+      // Audio BOTTOM-UP (green, center-right)
+      el("path", { d: "M " + fy(48) + " " + zy(31) + " L " + fy(48) + " " + zy(62), fill: "none", stroke: "#10b981", "stroke-width": 1.8, "marker-end": "url(#arrAud)" }, g);
+      el("path", { d: "M " + fy(60) + " " + zy(76) + " L " + fy(94) + " " + zy(115), fill: "none", stroke: "#10b981", "stroke-width": 1.8, "marker-end": "url(#arrAud)" }, g);
+      txt(fy(62), zy(44), "I2S UP", { size: 8.5, fill: "#10b981", weight: "700" }, g);
+      txt(fy(86), zy(95), "ANALOG UP", { size: 8.5, fill: "#10b981", weight: "700" }, g);
+    }
+
+    // Bottom Feet
+    el("rect", { x: ox + 16 * S, y: zy(0), width: 25 * S, height: fH, fill: "#d97706", "fill-opacity": 0.45, stroke: "var(--cad-line)", "stroke-width": 1.3 }, g);
+    el("rect", { x: ox + W - 41 * S, y: zy(0), width: 25 * S, height: fH, fill: "#d97706", "fill-opacity": 0.45, stroke: "var(--cad-line)", "stroke-width": 1.3 }, g);
+
+    // Exact Z-stack dimensions on right side of Section A-A
+    dimV(g, ox + W + 24, zy(150), zy(106), "44 (T3)", ox + W);
+    dimV(g, ox + W + 24, zy(103), zy(58), "45 (T2)", ox + W);
+    dimV(g, ox + W + 24, zy(55), zy(10), "45 (T1)", ox + W);
+    dimV(g, ox + W + 52, zy(160), zy(0), "160.0 EXACT", ox + W);
+
+    // Internal depth check at bottom
+    dimH(g, fy(0), fy(140), zy(0) + fH + 20, "140.0 INTERNAL CAVITY", zy(0) + fH);
+  }
+
+  // =========================================================================
+  // VIEW 4: REAR BULKHEAD CUTOUT DETAIL (140 x 140 mm, 4mm Polycarbonate)
+  // =========================================================================
+  function drawRearDetail(svg, ox, oy) {
+    var g = el("g", null, svg);
+    var inW = INNER * S;
+
+    txt(ox + inW / 2, oy - 30, "DETAIL B: REAR BULKHEAD (140 x 140 x 4mm POLYCARBONATE)", { size: 11.5, weight: "700", fill: "var(--cad-pc)" }, g);
+
+    el("rect", { x: ox, y: oy, width: inW, height: inW, fill: "var(--cad-pc-fill)", stroke: "var(--cad-pc)", "stroke-width": 1.8 }, g);
+
+    // 8 perimeter M4 mounting screws
+    var mPts = [[6,6],[70,6],[134,6],[6,70],[134,70],[6,134],[70,134],[134,134]];
+    mPts.forEach(function (pt) {
+      el("circle", { cx: ox + pt[0] * S, cy: oy + pt[1] * S, r: 2.5, fill: "var(--cad-paper)", stroke: "var(--cad-line)", "stroke-width": 1 }, g);
+    });
+
+    function rx(mm) { return ox + mm * S; }
+    function rz(zFromBot) { return oy + (INNER - zFromBot) * S; }
+
+    // 2 rows of 7 Ø8mm binding posts (Z=126 Red, Z=108 Black; X=16..124, 18mm pitch)
+    var labels = ["FL", "FR", "C1", "C2", "SL", "SR", "SUB"];
+    for (var i = 0; i < 7; i++) {
+      var x = rx(16 + i * 18);
+      el("circle", { cx: x, cy: rz(122), r: 4 * S, fill: "#ef4444", "fill-opacity": 0.4, stroke: "#ef4444", "stroke-width": 1.4 }, g);
+      el("circle", { cx: x, cy: rz(104), r: 4 * S, fill: "#334155", "fill-opacity": 0.5, stroke: "var(--cad-line)", "stroke-width": 1.4 }, g);
+      txt(x, rz(113), labels[i], { size: 8.5, weight: "700" }, g);
+    }
+
+    // Middle Power Row (Z=68): GX16 (Ø16), 10A Fuse (Ø12), KCD4 Switch (28x22)
+    el("circle", { cx: rx(28), cy: rz(68), r: 8 * S, fill: "#f59e0b", "fill-opacity": 0.25, stroke: "#f59e0b", "stroke-width": 1.5 }, g);
+    txt(rx(28), rz(68), "GX16", { size: 8.5, weight: "700", fill: "#f59e0b" }, g);
+    txt(rx(28), rz(54), "Ø16", { size: 8, fill: "var(--cad-muted)" }, g);
+
+    el("circle", { cx: rx(58), cy: rz(68), r: 6 * S, fill: "#f59e0b", "fill-opacity": 0.2, stroke: "#f59e0b", "stroke-width": 1.3 }, g);
+    txt(rx(58), rz(68), "10A", { size: 8, weight: "700" }, g);
+    txt(rx(58), rz(56), "Ø12", { size: 8, fill: "var(--cad-muted)" }, g);
+
+    el("rect", { x: rx(90), y: rz(79), width: 28 * S, height: 22 * S, fill: "#ef4444", "fill-opacity": 0.22, stroke: "#ef4444", "stroke-width": 1.5, rx: 2 }, g);
+    txt(rx(104), rz(68), "KCD4 SW", { size: 8.5, weight: "700", fill: "#ef4444" }, g);
+    txt(rx(104), rz(52), "28x22", { size: 8, fill: "var(--cad-muted)" }, g);
+
+    // Bottom Input/Service Row (Z=22): 3.5mm AUX (Ø6) & USB-C (9.5x3.8)
+    el("circle", { cx: rx(28), cy: rz(22), r: 3 * S, fill: "#10b981", "fill-opacity": 0.4, stroke: "#10b981", "stroke-width": 1.4 }, g);
+    txt(rx(28), rz(12), "AUX Ø6", { size: 8.5, fill: "#10b981", weight: "700" }, g);
+
+    el("rect", { x: rx(104), y: rz(24), width: 12 * S, height: 4.5 * S, fill: "#38bdf8", "fill-opacity": 0.35, stroke: "#38bdf8", "stroke-width": 1.3, rx: 3 }, g);
+    txt(rx(110), rz(12), "USB-C", { size: 8.5, fill: "#38bdf8", weight: "700" }, g);
+
+    // Pitch dim
+    dimH(g, rx(16), rx(124), oy - 14, "6 x 18 = 108.0 PITCH", oy);
+    dimH(g, ox, ox + inW, oy + inW + 18, "140.0 BULKHEAD", oy + inW);
+  }
+
+  // =========================================================================
+  // ISO TITLE BLOCK
+  // =========================================================================
+  function drawTitleBlock(svg, x, y, w, h) {
+    var g = el("g", null, svg);
+    el("rect", { x: x, y: y, width: w, height: h, fill: "var(--cad-panel)", stroke: "var(--cad-line)", "stroke-width": 1.8 }, g);
+    el("line", { x1: x, y1: y + 28, x2: x + w, y2: y + 28, stroke: "var(--cad-line-thin)", "stroke-width": 1 }, g);
+    el("line", { x1: x, y1: y + 54, x2: x + w, y2: y + 54, stroke: "var(--cad-line-thin)", "stroke-width": 1 }, g);
+    el("line", { x1: x + w * 0.55, y1: y + 28, x2: x + w * 0.55, y2: y + h, stroke: "var(--cad-line-thin)", "stroke-width": 1 }, g);
+
+    txt(x + 12, y + 14, "7-CH DIY AMPLIFIER — 160mm CUBE (3-TIER)", { size: 12, weight: "700", anchor: "start" }, g);
+    txt(x + 12, y + 41, "ARCHITECTURE: S3-PICO + WROOM-32 + 3x PCM5102A + 4x AMPS", { size: 9.5, fill: "var(--cad-muted)", anchor: "start" }, g);
+    txt(x + 12, y + 67, "MATERIALS: 10mm TEAK/SHEESHAM + 4mm PC REAR + ALU HEATSINK", { size: 9.5, fill: "var(--cad-muted)", anchor: "start" }, g);
+    txt(x + w * 0.55 + 10, y + 41, "UNITS: mm | TOL: ±0.5mm", { size: 9.5, fill: "var(--cad-dim)", weight: "700", anchor: "start" }, g);
+    txt(x + w * 0.55 + 10, y + 67, "SCALE 1:1 (SHEET) | REV 3.0", { size: 9.5, fill: "var(--cad-text)", weight: "700", anchor: "start" }, g);
+  }
+
+  function render() {
+    document.body.classList.toggle("theme-light", state.lightMode);
+
+    var wrap = document.getElementById("sheetWrap");
+    while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+
+    var svgW = 1220;
+    var svgH = 920;
+    var svg = el("svg", { id: "cadSheet", viewBox: "0 0 " + svgW + " " + svgH }, wrap);
+    addDefs(svg);
+
+    // Optional 10mm CAD background grid
+    if (state.showGrid) {
+      el("rect", { x: 14, y: 14, width: svgW - 28, height: svgH - 28, fill: "url(#cadGrid)" }, svg);
+    }
+
+    // Outer ISO drawing sheet frame
+    el("rect", { x: 14, y: 14, width: svgW - 28, height: svgH - 28, fill: "none", stroke: "var(--cad-line)", "stroke-width": 2 }, svg);
+    el("rect", { x: 20, y: 20, width: svgW - 40, height: svgH - 40, fill: "none", stroke: "var(--cad-line-thin)", "stroke-width": 0.8 }, svg);
+
+    // 1. TOP VIEW (Top-Left)
+    drawTopView(svg, 95, 88);
+
+    // 2. RIGHT SIDE ELEVATION (Top-Right)
+    drawSideView(svg, 680, 88);
+
+    // 3. CROSS-SECTION A-A (Bottom-Left)
+    drawCrossSection(svg, 95, 515);
+
+    // 4. REAR BULKHEAD DETAIL (Bottom-Right)
+    drawRearDetail(svg, 730, 515);
+
+    // Title block (Bottom-Right below Rear Detail or bottom strip)
+    drawTitleBlock(svg, 610, 815, 584, 78);
+
+    updateToolbarActive();
+  }
+
+  function buildToolbar() {
+    var tb = document.getElementById("toolbar");
+
+    var g1 = hEl("div", "toolbar-group", null, tb);
+    hEl("span", "toolbar-label", "Top View Tier:", g1);
+    var tiers = [
+      { id: "T3", label: "Tier 3 (Amps/Power)" },
+      { id: "T2", label: "Tier 2 (3x DACs)" },
+      { id: "T1", label: "Tier 1 (ESPs/BT/ADC)" },
+      { id: "XRAY", label: "X-Ray All" }
+    ];
+    tiers.forEach(function (t) {
+      var b = hEl("button", "cad-btn", t.label, g1);
+      b.dataset.tier = t.id;
+      b.addEventListener("click", function () {
+        state.topTier = t.id;
+        render();
+      });
+    });
+
+    var g2 = hEl("div", "toolbar-group", null, tb);
+    hEl("span", "toolbar-label", "Layers:", g2);
+
+    var toggles = [
+      { key: "showDims", label: "Dimensions" },
+      { key: "showFlow", label: "Signal/Power Flow" },
+      { key: "showGrid", label: "10mm Grid" },
+      { key: "lightMode", label: "Light Blueprint" }
+    ];
+    toggles.forEach(function (tg) {
+      var b = hEl("button", "cad-btn", tg.label, g2);
+      b.dataset.toggle = tg.key;
+      b.addEventListener("click", function () {
+        state[tg.key] = !state[tg.key];
+        render();
+      });
+    });
+
+    var printBtn = hEl("button", "cad-btn", "Print / PDF", g2);
+    printBtn.addEventListener("click", function () { window.print(); });
+  }
+
+  function updateToolbarActive() {
+    var btns = document.querySelectorAll("button.cad-btn");
+    btns.forEach(function (b) {
+      if (b.dataset.tier) {
+        b.classList.toggle("active", state.topTier === b.dataset.tier);
+      } else if (b.dataset.toggle) {
+        b.classList.toggle("active", Boolean(state[b.dataset.toggle]));
+      }
+    });
+  }
+
+  function buildLegendAndNotes() {
+    var lb = document.getElementById("legendBar");
+    var items = [
+      { color: "#92400e", text: "10mm Solid Wood (160mm Cube)" },
+      { color: "#22d3ee", text: "4mm Polycarbonate Rear Bulkhead (Non-Conductive)" },
+      { color: "#cbd5e1", text: "120x50x22mm Flush Top Alu Heatsink + EMI Shield" },
+      { color: "#2563eb", text: "Tier 3: 4x Inline Amps (3x XH-M562 + TPA3118)" },
+      { color: "#9333ea", text: "Tier 2: 3x PCM5102A 32-Bit DACs" },
+      { color: "#10b981", text: "Tier 1: S3-Pico + WROOM-32 + PCM1808 + VHM-314" },
+      { color: "#f59e0b", text: "24V Power Bus (GX16 + WAGO + 4700µF + XL4015)" }
+    ];
+    items.forEach(function (it) {
+      var row = hEl("div", "legend-item", null, lb);
+      var sw = hEl("span", "swatch", null, row);
+      sw.style.background = it.color;
+      hEl("span", null, it.text, row);
+    });
+
+    var ng = document.getElementById("notesGrid");
+    var notes = [
+      {
+        title: "Exact Z-Stack Verification (160.0 mm)",
+        body: "10mm Bot Wood + 45mm T1 (ESPs) + 3mm Shelf 1 + 45mm T2 (DACs) + 3mm Shelf 2 (EMI Shield) + 44mm T3 (Amps/Caps) + 10mm Top Wood = 160.0 mm exact (+15mm feet = 175mm total)."
+      },
+      {
+        title: "Thermal Bridge & Lift-Off Hood",
+        body: "Amps sit on 12mm standoffs. 10x10x16mm Alu/Cu riser blocks (+ HY510 paste) clear the 8mm tall inductors and meet the 120x50x22mm flush top heatsink at Z=138..160mm. Bolt heatsink to Tier 3 standoffs so the wooden hood lifts off freely."
+      },
+      {
+        title: "Zero-Interference Rear Bulkhead",
+        body: "4mm Polycarbonate plate recessed 6mm into rear wood frame. Top rows (Z=122 & Z=104): 14x Ø8mm binding posts (18mm pitch) directly behind Amp 1-4. Middle (Z=68): GX16 + Fuse + KCD4 into empty rear half of T2. Bottom (Z=22): AUX + USB-C."
+      }
+    ];
+    notes.forEach(function (n) {
+      var c = hEl("div", "note-card", null, ng);
+      hEl("div", "note-title", n.title, c);
+      hEl("div", null, n.body, c);
+    });
+  }
+
+  buildToolbar();
+  buildLegendAndNotes();
+  render();
+})();
+</script>
+</body>
+</html>

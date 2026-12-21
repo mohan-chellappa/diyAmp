@@ -1,0 +1,53 @@
+SELECT
+    t.sr_no,
+    t.vulk_no,
+    t.cyc_no,
+    t.shift,
+    t.vulk_type,
+    ROUND(
+        (TIMESTAMPDIFF(SECOND, t.start_time_curing_start, t.start_time_curing_end) / 60) - t.set_curing_time,
+        2
+    ) AS CuringDelayTime,
+    ROUND(
+        TIMESTAMPDIFF(SECOND, t.start_time_door_close, t.start_time_curing_start) / 60,
+        2
+    ) AS PressureReachDuration,
+    ROUND(
+        TIMESTAMPDIFF(SECOND, t.start_time_curing_start, t.start_time_curing_end) / 60,
+        2
+    ) AS ActualCuringTime,
+    ROUND(
+        TIMESTAMPDIFF(
+            SECOND,
+            (
+                SELECT p.start_time_blow_down
+                FROM vulk_report_test_details p
+                WHERE p.vulk_no = t.vulk_no
+                  AND p.sr_no < t.sr_no
+                ORDER BY p.sr_no DESC
+                LIMIT 1
+            ),
+            t.start_time_door_open
+        ) / 60,
+        2
+    ) AS CyclePreparationTime,
+    t.start_time_door_open,
+    t.start_time_door_close,
+    t.start_time_curing_start,
+    t.start_time_curing_end,
+    t.start_time_cycle_start,
+    t.start_time_cycle_end,
+    t.start_time_blow_down,
+    t.start_time_pressure_0,
+    t.start_time_air_inlet_on,
+    t.start_time_pressure_reach,
+    t.set_pressure,
+    t.act_pressure,
+    t.set_temp,
+    t.act_temp,
+    t.set_curing_time,
+    t.act_curing_time
+FROM vulk_report_test_details t
+WHERE t.vulk_no = 1
+  AND t.cyc_no LIKE 'V1-20261202-2-%'
+ORDER BY t.vulk_no ASC, t.sr_no ASC;

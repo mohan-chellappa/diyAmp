@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tier 3 (Top Tier) 155&times;120 mm CAD Blueprint — Laser Screw Slots &amp; Vertical L-Pad</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+
+    body.light-mode {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --panel: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .topbar {
+      background: var(--card);
+      border-bottom: 2px solid var(--cyan);
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cad-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .cad-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cad-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    body.light-mode .cad-svg {
+      background: #ffffff;
+    }
+
+    .ctrl-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .data-table th {
+      background: var(--panel);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+    }
+
+    .data-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      vertical-align: top;
+    }
+
+    .badge-ok {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid #10b981;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-warn {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid #f59e0b;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+
+      .cad-card {
+        border: 1px solid #000 !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar no-print">
+    <div>
+      <strong style="color: #38bdf8; font-size: 15px;">TOP TIER (AMPS &amp; 24V DECK) &mdash; 155 &times; 120 mm CAD BLUEPRINT (REV 6.0 LOCKED)</strong>
+      <div style="color: #94a3b8; font-size: 11px;">
+        205&times;180&times;150 mm Wood/Alu/PC Cabinet (50 mm EMI Gap) &bull; Smoked PC &bull;
+        10&times; M3 Laser Screw Slots &bull; Vertical L-Pad &bull; Rear-Middle 100&times;41&times;8 mm Heatsink
+      </div>
+    </div>
+    <div id="toolbar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+  </header>
+
+  <main class="w3-container" style="max-width: 1440px; margin: 14px auto;">
+    <div id="kpi-row" class="w3-row-padding" style="margin: 0 -8px 12px -8px;"></div>
+
+    <div class="cad-card">
+      <div class="cad-title">
+        <span>VIEW 1: TIER 3 TOP-DOWN LASER-CUT FLOORPLAN (155.0 &times; 120.0 mm &mdash; ORIGIN AT REAR-LEFT)</span>
+        <span class="badge-ok">100% LASER-CUT SLOTS (ZERO HAND DRILLING) &bull; VERTICAL L-PAD CARD SLOT</span>
+      </div>
+      <svg id="svg-top" class="cad-svg" viewBox="0 0 980 735"></svg>
+    </div>
+
+    <div class="w3-row-padding" style="margin: 0 -8px;">
+      <div class="w3-col l7 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title">
+            <span>VIEW 2: FRONT ELEVATION &mdash; LOCKED 2-TIER STEPPED STACK (108 mm CABINET)</span>
+            <span class="badge-ok">40 mm EMI GAP &bull; OPTIONAL UNDERSIDE FOIL SHIELD &bull; FRAMES 78 mm LCD</span>
+          </div>
+          <svg id="svg-front" class="cad-svg" viewBox="0 0 760 430"></svg>
+        </div>
+      </div>
+      <div class="w3-col l5 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title">
+            <span>VIEW 3: RIGHT-SIDE Z-STACK (88 mm CAVITY / 108 mm OUTER)</span>
+            <span class="badge-warn">24 mm TOP GAP CLEARS 18 mm FLAT CAPS &amp; 15 mm VERT L-PAD</span>
+          </div>
+          <svg id="svg-side" class="cad-svg" viewBox="0 0 540 430"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="w3-row-padding" style="margin: 0 -8px;">
+      <div class="w3-col l6 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title"><span>LASER-CUT HOLE &amp; SLOT SCHEDULE (EXPORTABLE TO DXF)</span></div>
+          <div class="w3-responsive">
+            <table id="tbl-holes" class="data-table"></table>
+          </div>
+        </div>
+      </div>
+      <div class="w3-col l6 m12 s12" style="padding: 0 8px;">
+        <div class="cad-card">
+          <div class="cad-title"><span>LOCKED 2-TIER STEPPED STACK DIMENSION MATRIX (108 mm CABINET)</span></div>
+          <div class="w3-responsive">
+            <table id="tbl-tiers" class="data-table"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cad-card">
+      <div class="cad-title"><span>COMPLETE TIER 3 COMPONENT, BOLT/NUT &amp; SLOT-MOUNT SCHEDULE (155 &times; 120
+          mm)</span></div>
+      <div class="w3-responsive">
+        <table id="tbl-bom" class="data-table"></table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var NS = 'http://www.w3.org/2000/svg';
+      var state = {
+        showHeatsink: true,
+        showSlots: true,
+        showWires: true,
+        showDims: true,
+        lightMode: false
+      };
+
+      var KPIS = [
+        ['Compact Tier 3 Deck', '155.0 \u00d7 120.0 \u00d7 3.0 mm', 'Shrunk -29 mm W / -7 mm D; huge 24 mm side & 32 mm rear chutes', '#38bdf8'],
+        ['Laser Screw Slots', '10\u00d7 M3 Elongated Slots', '6\u00d7 for XH-M562 + 4\u00d7 for TPA3118 (\u00b12.4 mm PCB tolerance)', '#f59e0b'],
+        ['Vertical L-Pad Card', '75.5 \u00d7 2.0 mm Laser Slot', '18 mm FR-4 strip drops 3 mm in slot (15 mm tall above deck)', '#10b981'],
+        ['Rear-Middle Heatsink', '100.0 \u00d7 41.0 \u00d7 8.0 mm', 'L-R centered (X=27.5..127.5) at Rear over all 3\u00d7 XH-M562s', '#a855f7']
+      ];
+
+      // [id, type, cx_or_x, cy_or_y, w_or_d, h_mm, purpose]
+      // Coordinate system: X = 0..155 (Left to Right), Y = 0..120 (Rear Binding Posts at Y=0 to Front LCD at Y=120)
+      var LASER_CUTS = [
+        ['M1..M4', '4\u00d7 Hole', '7 / 148', '7 / 113', '\u00d83.2', '\u2014', '4\u00d7 Plumb M3 Corner Standoff Towers (141.0 \u00d7 106.0 mm C-C)'],
+        ['AS1\u2013AS2', '2\u00d7 Slot', '38.65 / 57.15', '30.0 (ctr)', '3.5 W', '7.0 H', 'Amp #1 XH-M562 M3 Screw Slots (18.5 mm C-C, \u00b11.9 mm Y-adjust, 3.5 mm W)'],
+        ['AS3\u2013AS4', '2\u00d7 Slot', '68.15 / 86.65', '30.0 (ctr)', '3.5 W', '7.0 H', 'Amp #2 XH-M562 M3 Screw Slots (18.5 mm C-C, \u00b11.9 mm Y-adjust, 3.5 mm W)'],
+        ['AS5\u2013AS6', '2\u00d7 Slot', '97.65 / 116.15', '30.0 (ctr)', '3.5 W', '7.0 H', 'Amp #3 XH-M562 M3 Screw Slots (18.5 mm C-C, \u00b11.9 mm Y-adjust, 3.5 mm W)'],
+        ['TS1\u2013TS4', '4\u00d7 Slot', '108.0 / 146.0', '58.5 / 86.5', '8.0 W', '3.5 H', 'Amp #4 TPA3118 Horizontal M3 Screw Slots (38\u00d728 mm C-C, \u00b12.4 mm X-adjust, 3.5 mm H)'],
+        ['SL-LPAD', '1\u00d7 Slot', '77.5 (ctr)', '43.0 (ctr)', '75.5 W', '2.0 H', 'Vertical L-Pad Daughterboard Slot (1.6 mm FR-4 drops 3 mm deep)'],
+        ['ZT1\u2013ZT4', '4\u00d7 Slot', '16.0 / 31.0', '50.0 / 92.0', '3.5 W', '2.0 H', 'Zip-Tie Anchor Slots strapping 2\u00d7 flat 4700\u00b5F caps rock-solid'],
+        ['H1, H2', '2\u00d7 Hole', '56.0 / 88.0', '62.0', '\u00d810.0', '\u2014', 'Tier 2 DAC Audio Up-Chutes right in front of Vertical L-Pad'],
+        ['H3, H4', '2\u00d7 Hole', '56.0 / 88.0', '84.0', '\u00d812.0', '\u2014', '24V Incoming Trunk + XL4015 Down-Feed right behind WAGO Bus'],
+        ['V1, V2', '2\u00d7 Slot', '23.0 / 134.0', '25.5 (ctr)', '16.0 W', '7.0 H', 'Rear Convection & TPA3118 Sub Speaker Wire Highway to Rear Posts']
+      ];
+
+      var TIER_MATRIX = [
+        ['Top Tier (Amps)', '155.0 \u00d7 120.0 \u00d7 3.0 mm', '5.0 mm/side', '20.0 mm rear', '7.0 mm L/R', '7.0 mm F / 7.0 mm R', '4\u00d7 Amps, Vertical L-Pad, 2\u00d7 Flat 4700\u00b5F, 4\u00d7 WAGO + Opt Foil Shield Underside'],
+        ['Bottom Tier (Logic/DAC)', '165.0 \u00d7 140.0 \u00d7 3.0 mm', '0 mm (Base)', '0 mm (Base)', '12.0 mm L/R', '7.0 mm F / 27.0 mm R', 'Dual ESP32s, 100\u00d745 DAC Carrier, PCM1808, Auto-Mix, B0505S, XL4015'],
+        ['Shared M3 Grid', '141.0 \u00d7 106.0 mm C-C', '100% Plumb', '100% Plumb', '4 straight towers', '50 mm EMI Gap', '4 base + 20 inter-tier M3\u00d710 mm standoffs = 24 pcs (6 spares left!)'],
+        ['Outer Rev 6.0 Box', '205 \u00d7 180 \u00d7 150 mm', '15 mm Wood', '175\u00d7150 cavity', '3 mm Alu Top/Btm', '1.37:1 Golden Ratio', '15 mm Wood Frame + Recessed Alu Floor + Lift-Off Alu Top + Smoked PC Rear/Sides']
+      ];
+
+      var BOM_ROWS = [
+        ['DECK', 'Tier 3 Laser-Cut Deck (3 mm Smoked Cast Acrylic)', '1', '155.0 \u00d7 120.0 \u00d7 3.0', 'X:0..155, Y:0..120', '3.0 mm', '4\u00d7 M3 corner nuts + flat washers (TABBED_01 sheet)'],
+        ['A1\u2013A3', 'XH-M562 TPA3116D2 Stereo Amps (FL/FR, C-V/B, SL/SR)', '3', '25.6 \u00d7 37.2 \u00d7 1.6 (PCB)', 'X:35.1..119.9, Y:-3.5..33.7', '~18\u201320 mm (w/ Berg)', '6\u00d7 M3\u00d78 screws + nuts via Laser Slots AS1\u2013AS6; pins overhang rear 3.5 mm'],
+        ['A4', 'TPA3118 PBTL Mono 60W Sub Amp (Horizontal)', '1', '46.0 \u00d7 35.0 \u00d7 11.0', 'X:104.0..150.0, Y:55.0..90.0', '11.0 mm (~18 w/ Berg)', '4\u00d7 M3\u00d78 screws + nuts via Laser Slots TS1\u2013TS4 (middle-right)'],
+        ['LPAD', 'Vertical 7-Ch Hardware L-Pad Daughterboard', '1', '75.0 \u00d7 1.6 \u00d7 18.0 (H)', 'X:40.0..115.0, Y:43.0 (slot)', '15.0 mm above deck', 'Drops 3 mm into 75.5\u00d72.0 mm Laser Slot SL-LPAD + RTV dab underneath'],
+        ['R1\u2013R14', '7\u00d7 10 k\u03a9 + 7\u00d7 2.2 k\u03a9 1/4W 1% Metal Film Resistors', '14', '\u00d82.3 \u00d7 6.3 mm body', 'Mounted on Vertical LPAD', 'Within 15 mm card', 'Input side ONLY (Row A from H1/H2 \u2192 Row C to Amps Pins 1\u20133)'],
+        ['C1, C2', 'Bulk Capacitor 4700\u00b5F 50V (LAID FLAT)', '2', '\u00d818.0 \u00d7 35.0 (each)', 'X:6.0..41.0, Y:52.0..90.0', '18.0 mm (FLAT)', '2\u00d7 Nylon zip ties (2.5\u00d7100 mm) through Laser Slots ZT1\u2013ZT4'],
+        ['W1\u2013W4', 'WAGO 221-415 (2\u00d7 +24V Red, 2\u00d7 GND Blk)', '4', '29.9 \u00d7 18.6 \u00d7 8.3 (each)', 'X:15.5..139.6, Y:97.0..115.6', '8.3 mm (14.5 open)', '4\u00d7 3M VHB pads (28\u00d716\u00d71.1 mm); 5 mm clear of M3/M4 washers'],
+        ['HS', 'Overhead Silver Finned Heatsink (SKU 872066)', '1', '100.0 \u00d7 41.0 \u00d7 8.0', 'X:27.5..127.5, Y:-2.0..39.0', 'Mounted +20 mm above', 'L-R centered at REAR directly above all 3\u00d7 XH-M562 boards'],
+        ['FAST', 'Amp Laser-Slot Bolts, Nuts & Nylon Washers', '10 sets', 'M3\u00d78 screw + M3 nut + \u00d87 W', 'AS1\u2013AS6 + TS1\u2013TS4', '2.5 mm head', 'Nylon washers insulate bottom PCB traces from M3 hardware'],
+        ['ST', 'Corner Tier Standoffs (M3\u00d710 mm, SKU 806698)', '8 or 12', '5.5 AF \u00d7 10 mm (+6M)', 'M1..M4 corners', '20 or 30 mm stack', 'Locked on top with 4\u00d7 M3 hex nuts + 4\u00d7 M3 flat washers']
+      ];
+
+      function el(tag, attrs, parent, text) {
+        var node = document.createElement(tag);
+        Object.keys(attrs || {}).forEach(function (k) {
+          if (k === 'class') { node.className = attrs[k]; }
+          else { node.setAttribute(k, attrs[k]); }
+        });
+        if (text !== undefined && text !== null) { node.textContent = text; }
+        if (parent) { parent.appendChild(node); }
+        return node;
+      }
+
+      function sEl(tag, attrs, parent, text) {
+        var node = document.createElementNS(NS, tag);
+        Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+        if (text !== undefined && text !== null) { node.textContent = text; }
+        if (parent) { parent.appendChild(node); }
+        return node;
+      }
+
+      function clearEl(node) {
+        while (node.firstChild) { node.removeChild(node.firstChild); }
+      }
+
+      function buildKPIs() {
+        var row = document.getElementById('kpi-row');
+        KPIS.forEach(function (k) {
+          var col = el('div', { 'class': 'w3-col l3 m6 s12', style: 'padding: 6px 8px;' }, row);
+          var card = el('div', { 'class': 'cad-card', style: 'margin:0; border-left:4px solid ' + k[3] + '; padding:10px 12px;' }, col);
+          el('div', { style: 'font-size:11px; color:#94a3b8; text-transform:uppercase;' }, card, k[0]);
+          el('div', { style: 'font-size:16px; font-weight:800; color:' + k[3] + '; margin:2px 0;' }, card, k[1]);
+          el('div', { style: 'font-size:11px; color:#cbd5e1;' }, card, k[2]);
+        });
+      }
+
+      function buildToolbar() {
+        var bar = document.getElementById('toolbar');
+        var toggles = [
+          ['showHeatsink', 'Rear-Mid Heatsink (100\u00d741)'],
+          ['showSlots', 'Laser Screw Slots & Holes'],
+          ['showWires', 'Wire Paths'],
+          ['showDims', 'Dimensions'],
+          ['lightMode', 'Light Print Mode']
+        ];
+        toggles.forEach(function (t) {
+          var b = el('button', { 'class': 'ctrl-btn' + (state[t[0]] ? ' active' : '') }, bar, t[1]);
+          b.addEventListener('click', function () {
+            state[t[0]] = !state[t[0]];
+            b.classList.toggle('active', state[t[0]]);
+            document.body.classList.toggle('light-mode', state.lightMode);
+            renderAll();
+          });
+        });
+        el('a', { 'class': 'ctrl-btn', href: 'ENCLOSURE_CAD_DRAWING.html', style: 'text-decoration:none; border-color:#f59e0b; color:#fbbf24;' }, bar, 'Outer Box CAD (205\u00d7180\u00d7150)');
+        el('a', { 'class': 'ctrl-btn', href: 'LPAD_BOARD_DRAWING.html', style: 'text-decoration:none; border-color:#10b981; color:#34d399;' }, bar, 'Vertical L-Pad');
+        el('a', { 'class': 'ctrl-btn', href: 'TIER1_BOTTOM_DRAWING.html', style: 'text-decoration:none; border-color:#10b981; color:#4ade80;' }, bar, 'Bottom Tier CAD (165\u00d7140) \u2192');
+        el('a', { 'class': 'ctrl-btn', href: 'TIER2_MIDDLE_DRAWING.html', style: 'text-decoration:none; border-color:#a855f7; color:#d8b4fe;' }, bar, 'DAC Carrier Detail');
+        var pBtn = el('button', { 'class': 'ctrl-btn active' }, bar, 'Print / PDF');
+        pBtn.addEventListener('click', function () { window.print(); });
+      }
+
+      function buildTable(id, headers, rows) {
+        var tbl = document.getElementById(id);
+        clearEl(tbl);
+        var thead = el('thead', {}, tbl);
+        var hr = el('tr', {}, thead);
+        headers.forEach(function (h) { el('th', {}, hr, h); });
+        var tbody = el('tbody', {}, tbl);
+        rows.forEach(function (r) {
+          var tr = el('tr', {}, tbody);
+          r.forEach(function (cell) { el('td', {}, tr, String(cell)); });
+        });
+      }
+
+      function drawDimH(svg, x1, x2, y, label, color) {
+        if (!state.showDims) { return; }
+        var c = color || '#38bdf8';
+        sEl('line', { x1: x1, y1: y, x2: x2, y2: y, stroke: c, 'stroke-width': 1.2 }, svg);
+        sEl('line', { x1: x1, y1: y - 5, x2: x1, y2: y + 5, stroke: c, 'stroke-width': 1.2 }, svg);
+        sEl('line', { x1: x2, y1: y - 5, x2: x2, y2: y + 5, stroke: c, 'stroke-width': 1.2 }, svg);
+        sEl('text', { x: (x1 + x2) / 2, y: y - 4, fill: c, 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, label);
+      }
+
+      function drawDimV(svg, x, y1, y2, label, color) {
+        if (!state.showDims) { return; }
+        var c = color || '#38bdf8';
+        sEl('line', { x1: x, y1: y1, x2: x, y2: y2, stroke: c, 'stroke-width': 1.2 }, svg);
+        sEl('line', { x1: x - 5, y1: y1, x2: x + 5, y2: y1, stroke: c, 'stroke-width': 1.2 }, svg);
+        sEl('line', { x1: x - 5, y1: y2, x2: x + 5, y2: y2, stroke: c, 'stroke-width': 1.2 }, svg);
+        var mx = x - 6;
+        var my = (y1 + y2) / 2;
+        sEl('text', { x: mx, y: my, fill: c, 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle', transform: 'rotate(-90 ' + mx + ' ' + my + ')' }, svg, label);
+      }
+
+      // =========================================================================
+      // VIEW 1: TIER 3 TOP-DOWN FLOORPLAN (155.0 x 120.0 mm, SCALE: 3.9 px/mm)
+      // =========================================================================
+      function renderTopView() {
+        var svg = document.getElementById('svg-top');
+        clearEl(svg);
+        var S = 3.9;
+        var OX = 188;
+        var OY = 178;
+        var txtCol = state.lightMode ? '#0f172a' : '#e2e8f0';
+        var mutedCol = state.lightMode ? '#475569' : '#94a3b8';
+
+        function px(mm) { return OX + mm * S; }
+        function py(mm) { return OY + mm * S; }
+
+        // Stepped Pyramid Reference: Tier 1 (203x152) & Tier 2 (179x136)
+        sEl('rect', {
+          x: px(-24), y: py(-32), width: 203 * S, height: 152 * S,
+          fill: 'none', stroke: '#475569', 'stroke-width': 1.2, 'stroke-dasharray': '6 4', rx: 6
+        }, svg);
+        sEl('text', { x: px(-24) + 6, y: py(-32) + 12, fill: mutedCol, 'font-size': 9.5 }, svg, 'TIER 1 BOTTOM (203 \u00d7 152 mm) — 24 mm Side & 32 mm Rear Wire Waterfalls!');
+
+        sEl('rect', {
+          x: px(-12), y: py(-16), width: 179 * S, height: 136 * S,
+          fill: 'none', stroke: '#64748b', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', rx: 5
+        }, svg);
+        sEl('text', { x: px(-12) + 6, y: py(-16) + 12, fill: mutedCol, 'font-size': 9.5 }, svg, 'TIER 2 MIDDLE (179 \u00d7 136 mm)');
+
+        // Tier 3 Main Polycarbonate Deck (155.0 x 120.0 mm)
+        sEl('rect', {
+          x: px(0), y: py(0), width: 155 * S, height: 120 * S,
+          fill: state.lightMode ? '#f8fafc' : '#131d31', stroke: '#38bdf8', 'stroke-width': 2.5, rx: 5
+        }, svg);
+
+        // 10 mm grid
+        for (var gx = 10; gx < 155; gx += 10) {
+          sEl('line', { x1: px(gx), y1: py(0), x2: px(gx), y2: py(120), stroke: 'rgba(148,163,184,0.11)', 'stroke-width': 0.8 }, svg);
+        }
+        for (var gy = 10; gy < 120; gy += 10) {
+          sEl('line', { x1: px(0), y1: py(gy), x2: px(155), y2: py(gy), stroke: 'rgba(148,163,184,0.11)', 'stroke-width': 0.8 }, svg);
+        }
+
+        // Centerline X=77.5
+        sEl('line', { x1: px(77.5), y1: py(-24), x2: px(77.5), y2: py(126), stroke: '#f43f5e', 'stroke-width': 1, 'stroke-dasharray': '8 4 2 4' }, svg);
+
+        // Direction headers
+        sEl('text', { x: px(77.5), y: py(-36), fill: '#f59e0b', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '\u25b2 REAR PANEL: 7\u00d7 JS-910B BINDING POST PAIRS (DIRECT 25\u201332 mm SPEAKER OUTPUTS) \u25b2');
+        sEl('text', { x: px(77.5), y: py(120) + 28, fill: '#38bdf8', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '\u25bc FRONT PANEL SIDE (4.3" Touch LCD Side) \u25bc');
+
+        // 4x Corner M3 Standoffs (7/148, 7/113)
+        [[7, 7, 'M1'], [148, 7, 'M2'], [7, 113, 'M3'], [148, 113, 'M4']].forEach(function (m) {
+          sEl('circle', { cx: px(m[0]), cy: py(m[1]), r: 3.5 * S, fill: 'rgba(168,85,247,0.2)', stroke: '#a855f7', 'stroke-width': 1.2 }, svg);
+          sEl('circle', { cx: px(m[0]), cy: py(m[1]), r: 1.6 * S, fill: '#0b1120', stroke: '#e2e8f0', 'stroke-width': 1.2 }, svg);
+          sEl('text', { x: px(m[0]), y: py(m[1]) + (m[1] < 50 ? 21 : -17), fill: '#c084fc', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, m[2]);
+        });
+
+        // LASER-CUT HOLES, WIRE SLOTS & ZIP-TIE SLOTS (drawn beneath components)
+        if (state.showSlots) {
+          // Round wire holes H1..H4
+          [[56, 62, 10, 'H1'], [88, 62, 10, 'H2'], [56, 84, 12, 'H3'], [88, 84, 12, 'H4']].forEach(function (h) {
+            sEl('circle', { cx: px(h[0]), cy: py(h[1]), r: (h[2] / 2) * S, fill: state.lightMode ? '#e2e8f0' : '#050811', stroke: '#f43f5e', 'stroke-width': 1.5 }, svg);
+            sEl('text', { x: px(h[0]), y: py(h[1]) + 3, fill: '#fb7185', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, h[3] + ' \u00d8' + h[2]);
+          });
+          // Rear convection & sub speaker highway slots V1, V2
+          [[15, 22, 16, 7, 'V1'], [126, 22, 16, 7, 'V2']].forEach(function (v) {
+            sEl('rect', { x: px(v[0]), y: py(v[1]), width: v[2] * S, height: v[3] * S, fill: state.lightMode ? '#e2e8f0' : '#050811', stroke: '#f43f5e', 'stroke-width': 1.4, rx: 3 }, svg);
+            sEl('text', { x: px(v[0] + v[2] / 2), y: py(v[1] + v[3] / 2) + 3, fill: '#fb7185', 'font-size': 8.2, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, v[4]);
+          });
+          // Zip-tie anchor slots for 2x flat 4700uF caps
+          [[14.25, 49, 3.5, 2], [29.25, 49, 3.5, 2], [14.25, 91, 3.5, 2], [29.25, 91, 3.5, 2]].forEach(function (z) {
+            sEl('rect', { x: px(z[0]), y: py(z[1]), width: z[2] * S, height: z[3] * S, fill: '#f59e0b', stroke: '#fef3c7', 'stroke-width': 0.8, rx: 1 }, svg);
+          });
+        }
+
+        // 3x XH-M562 Stereo Amps — REAR EDGE (overhanging 3.5 mm), L-R CENTERED (X=35.1..119.9)
+        var amps = [
+          [35.1, 'AMP #1 (FL/FR)'],
+          [64.7, 'AMP #2 (C-V/B)'],
+          [94.3, 'AMP #3 (SL/SR)']
+        ];
+        amps.forEach(function (a) {
+          var ax = a[0], ay = -3.5;
+          sEl('rect', {
+            x: px(ax), y: py(ay), width: 25.6 * S, height: 37.2 * S,
+            fill: '#1e3a8a', stroke: '#60a5fa', 'stroke-width': 1.8, rx: 2
+          }, svg);
+          // 10-pin vertical header row overhanging rear edge
+          sEl('rect', { x: px(ax + 0.6), y: py(ay + 0.7), width: 24.4 * S, height: 2.8 * S, fill: '#0f172a', stroke: '#f59e0b', 'stroke-width': 1 }, svg);
+          for (var p = 0; p < 10; p++) {
+            sEl('circle', { cx: px(ax + 1.5 + p * 2.54), cy: py(ay + 2.1), r: 1.4, fill: '#fbbf24' }, svg);
+          }
+          // TPA3116D2 IC + silver thermal pad
+          sEl('rect', { x: px(ax + 7.3), y: py(ay + 15.0), width: 11.0 * S, height: 6.2 * S, fill: '#111827', stroke: '#94a3b8', 'stroke-width': 1 }, svg);
+          sEl('rect', { x: px(ax + 9.75), y: py(ay + 16.35), width: 6.1 * S, height: 3.5 * S, fill: '#cbd5e1' }, svg);
+          // LASER-CUT M3 SCREW SLOTS (3.5 x 7.0 mm) UNDER THE 2 PCB MOUNTING HOLES (18.5 mm C-C)!
+          if (state.showSlots) {
+            [ax + 3.55, ax + 22.05].forEach(function (sx) {
+              sEl('rect', { x: px(sx - 1.75), y: py(26.5), width: 3.5 * S, height: 7.0 * S, fill: 'rgba(244,63,94,0.35)', stroke: '#fb7185', 'stroke-width': 1.2, rx: 4 }, svg);
+              sEl('circle', { cx: px(sx), cy: py(30.0), r: 1.5 * S, fill: '#e2e8f0', stroke: '#0f172a', 'stroke-width': 0.9 }, svg);
+            });
+          }
+          sEl('text', { x: px(ax + 12.8), y: py(ay + 10.5), fill: '#ffffff', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, a[1]);
+          sEl('text', { x: px(ax + 12.8), y: py(ay + 27.0), fill: '#93c5fd', 'font-size': 7.8, 'text-anchor': 'middle' }, svg, '2\u00d7 M3 SLOTS');
+        });
+
+        // VERTICAL SLOT-IN 7-CH L-PAD DAUGHTERBOARD (X=40..115, Y=42..44, ONLY 2 mm SLOT DEPTH!)
+        sEl('rect', {
+          x: px(39.75), y: py(42.0), width: 75.5 * S, height: 2.0 * S,
+          fill: '#050811', stroke: '#f43f5e', 'stroke-width': 1.2, rx: 1
+        }, svg);
+        sEl('rect', {
+          x: px(40.0), y: py(41.0), width: 75.0 * S, height: 4.5 * S,
+          fill: '#15803d', stroke: '#4ade80', 'stroke-width': 1.8, rx: 1
+        }, svg);
+        // 14 vertical resistor tops visible edge-on
+        for (var ch = 0; ch < 7; ch++) {
+          var rx = 43.5 + ch * 10.0;
+          sEl('circle', { cx: px(rx), cy: py(43.2), r: 2.2, fill: '#38bdf8' }, svg);
+          sEl('circle', { cx: px(rx + 3.8), cy: py(43.2), r: 2.2, fill: '#f59e0b' }, svg);
+        }
+        sEl('text', { x: px(77.5), y: py(51.5), fill: '#4ade80', 'font-size': 8.6, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'VERTICAL 7-CH L-PAD CARD (75.5\u00d72.0 mm LASER SLOT, 15 mm TALL)');
+
+        // 2x 4700uF 50V Bulk Capacitors LAID FLAT — LEFT (X=6..41, Y=52..90)
+        [[6, 52, 'C1: 4700\u00b5F FLAT'], [6, 72, 'C2: 4700\u00b5F FLAT']].forEach(function (c) {
+          sEl('rect', { x: px(c[0]), y: py(c[1]), width: 35 * S, height: 18 * S, fill: '#1e293b', stroke: '#94a3b8', 'stroke-width': 1.8, rx: 5 }, svg);
+          sEl('rect', { x: px(c[0]), y: py(c[1] + 13), width: 35 * S, height: 3.5 * S, fill: '#cbd5e1', opacity: '0.35' }, svg);
+          sEl('line', { x1: px(c[0] + 35), y1: py(c[1] + 5.5), x2: px(c[0] + 39), y2: py(c[1] + 5.5), stroke: '#ef4444', 'stroke-width': 2 }, svg);
+          sEl('line', { x1: px(c[0] + 35), y1: py(c[1] + 12.5), x2: px(c[0] + 39), y2: py(c[1] + 12.5), stroke: '#94a3b8', 'stroke-width': 2 }, svg);
+          sEl('text', { x: px(c[0] + 17.5), y: py(c[1] + 9.2), fill: '#f8fafc', 'font-size': 8.6, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, c[2]);
+          sEl('text', { x: px(c[0] + 17.5), y: py(c[1] + 14.5), fill: '#38bdf8', 'font-size': 7.8, 'text-anchor': 'middle' }, svg, '35 \u00d7 \u00d818 mm');
+        });
+        // Zip tie straps across caps into slots ZT1..ZT4
+        [16, 31].forEach(function (zx) {
+          sEl('line', { x1: px(zx), y1: py(50), x2: px(zx), y2: py(92), stroke: '#f59e0b', 'stroke-width': 2.2, 'stroke-dasharray': '3 2' }, svg);
+        });
+
+        // 1x TPA3118 PBTL Sub Amp HORIZONTAL — MIDDLE-RIGHT (X=104..150, Y=55..90)
+        sEl('rect', { x: px(104), y: py(55), width: 46.0 * S, height: 35.0 * S, fill: '#1e3a5f', stroke: '#f59e0b', 'stroke-width': 1.8, rx: 3 }, svg);
+        // 4x Laser M3 Screw Slots (8.0 x 3.5 mm horizontal slots!)
+        if (state.showSlots) {
+          [[108, 58.5], [146, 58.5], [108, 86.5], [146, 86.5]].forEach(function (ts) {
+            sEl('rect', { x: px(ts[0] - 4.0), y: py(ts[1] - 1.75), width: 8.0 * S, height: 3.5 * S, fill: 'rgba(244,63,94,0.35)', stroke: '#fb7185', 'stroke-width': 1.2, rx: 4 }, svg);
+            sEl('circle', { cx: px(ts[0]), cy: py(ts[1]), r: 1.5 * S, fill: '#e2e8f0', stroke: '#0f172a', 'stroke-width': 0.9 }, svg);
+          });
+        }
+        sEl('rect', { x: px(122), y: py(68), width: 10 * S, height: 9 * S, fill: '#111827', stroke: '#94a3b8' }, svg);
+        sEl('text', { x: px(127), y: py(64.5), fill: '#fbbf24', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'AMP #4: TPA3118 SUB');
+        sEl('text', { x: px(127), y: py(83), fill: '#fde68a', 'font-size': 8, 'text-anchor': 'middle' }, svg, '46 \u00d7 35 mm (4\u00d7 M3 SLOTS)');
+
+        // 4x WAGO 221-415 5-Way Lever Blocks — FRONT ROW (X=15.5..139.6, Y=97..115.6)
+        var wagos = [
+          [15.5, 'W1: +24V (1)', '#ef4444'],
+          [46.9, 'W2: +24V (2)', '#ef4444'],
+          [78.3, 'W3: 0V GND (1)', '#94a3b8'],
+          [109.7, 'W4: 0V GND (2)', '#94a3b8']
+        ];
+        wagos.forEach(function (w) {
+          sEl('rect', { x: px(w[0]), y: py(97.0), width: 29.9 * S, height: 18.6 * S, fill: 'rgba(148,163,184,0.18)', stroke: w[2], 'stroke-width': 1.8, rx: 2 }, svg);
+          for (var lv = 0; lv < 5; lv++) {
+            sEl('rect', { x: px(w[0] + 1.8 + lv * 5.6), y: py(99.5), width: 4.2 * S, height: 7.5 * S, fill: '#f97316', rx: 1 }, svg);
+          }
+          sEl('text', { x: px(w[0] + 15), y: py(112.8), fill: txtCol, 'font-size': 8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, w[1]);
+        });
+
+        // Clean Wire Routing Overlay
+        if (state.showWires) {
+          // Direct 18 AWG Speaker outputs out rear edge
+          [43, 52, 73, 82, 102, 111].forEach(function (sx) {
+            sEl('line', { x1: px(sx), y1: py(-3.5), x2: px(sx), y2: py(-22), stroke: '#f59e0b', 'stroke-width': 2.2 }, svg);
+          });
+          // TPA3118 Sub speaker output straight up right-rear corridor (past V2!)
+          sEl('polyline', { points: px(134) + ',' + py(55) + ' ' + px(134) + ',' + py(-22), fill: 'none', stroke: '#f59e0b', 'stroke-width': 2.5 }, svg);
+          sEl('text', { x: px(77.5), y: py(-14), fill: '#fbbf24', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'DIRECT 18 AWG SPEAKER OUTPUTS (ZERO RESISTORS!)');
+
+          // Audio inputs: H1/H2 -> Vertical L-Pad -> Amps
+          sEl('line', { x1: px(56), y1: py(57), x2: px(56), y2: py(45.5), stroke: '#38bdf8', 'stroke-width': 2 }, svg);
+          sEl('line', { x1: px(88), y1: py(57), x2: px(88), y2: py(45.5), stroke: '#38bdf8', 'stroke-width': 2 }, svg);
+          [[48, 38], [76, 68], [104, 97], [112, 112]].forEach(function (ln, idx) {
+            if (idx < 3) {
+              sEl('polyline', { points: px(ln[0]) + ',' + py(41) + ' ' + px(ln[0]) + ',' + py(37) + ' ' + px(ln[1]) + ',' + py(37) + ' ' + px(ln[1]) + ',' + py(34), fill: 'none', stroke: '#10b981', 'stroke-width': 1.7 }, svg);
+            } else {
+              sEl('polyline', { points: px(112) + ',' + py(45.5) + ' ' + px(112) + ',' + py(55), fill: 'none', stroke: '#10b981', 'stroke-width': 1.7 }, svg);
+            }
+          });
+
+          // WAGO bridges + 4700uF cap taps
+          sEl('polyline', { points: px(42) + ',' + py(97) + ' ' + px(42) + ',' + py(93) + ' ' + px(51) + ',' + py(93) + ' ' + px(51) + ',' + py(97), fill: 'none', stroke: '#ef4444', 'stroke-width': 2.4 }, svg);
+          sEl('polyline', { points: px(105) + ',' + py(97) + ' ' + px(105) + ',' + py(93) + ' ' + px(114) + ',' + py(93) + ' ' + px(114) + ',' + py(97), fill: 'none', stroke: '#cbd5e1', 'stroke-width': 2.4 }, svg);
+        }
+
+        // REAR-MIDDLE OVERHEAD HEATSINK PROJECTION (100 x 41 mm)
+        if (state.showHeatsink) {
+          sEl('rect', {
+            x: px(27.5), y: py(-2.0), width: 100.0 * S, height: 41.0 * S,
+            fill: 'rgba(56, 189, 248, 0.08)', stroke: '#38bdf8', 'stroke-width': 2.2, 'stroke-dasharray': '8 4', rx: 3
+          }, svg);
+          for (var fy = 2; fy <= 36; fy += 4) {
+            sEl('line', { x1: px(28.5), y1: py(fy), x2: px(126.5), y2: py(fy), stroke: 'rgba(56,189,248,0.2)', 'stroke-width': 1 }, svg);
+          }
+          sEl('rect', { x: px(28), y: py(-10.5), width: 99 * S, height: 7.2 * S, fill: '#0284c7', rx: 3 }, svg);
+          sEl('text', { x: px(77.5), y: py(-5.5), fill: '#ffffff', 'font-size': 8.8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'REAR-MIDDLE HEATSINK: 100 \u00d7 41 \u00d7 8 mm (L-R CENTERED, +20 mm UP)');
+        }
+
+        // Dimensions
+        drawDimH(svg, px(0), px(155), py(120) + 48, 'COMPACT TIER 3 WIDTH = 155.0 mm (T2=179, T1=203 mm)', '#38bdf8');
+        drawDimH(svg, px(7), px(148), py(120) + 12, 'M3 PILLAR SPAN = 141.0 mm C-C', '#c084fc');
+        drawDimH(svg, px(27.5), px(127.5), py(-24), 'HEATSINK = 100.0 mm (L-R MIDDLE)', '#10b981');
+        drawDimV(svg, px(0) - 96, py(0), py(120), 'TIER 3 DEPTH = 120.0 mm', '#38bdf8');
+        drawDimV(svg, px(155) + 44, py(-2), py(39), 'HEATSINK = 41.0 mm', '#10b981');
+        drawDimV(svg, px(155) + 74, py(7), py(113), 'M3 SPAN = 106.0 mm C-C', '#c084fc');
+      }
+
+      // =========================================================================
+      // VIEW 2: FRONT ELEVATION — LOCKED 2-TIER STEPPED STACK (108 mm CABINET)
+      // =========================================================================
+      function renderFrontElevation() {
+        var svg = document.getElementById('svg-front');
+        clearEl(svg);
+        var S = 2.9;
+        var CX = 380;
+        var BASE_Y = 368; // Inside bottom wood face (Z = 0)
+        var txtCol = state.lightMode ? '#0f172a' : '#e2e8f0';
+
+        function fx(mm) { return CX + mm * S; }
+        function fy(z) { return BASE_Y - z * S; }
+
+        // Outer 108 mm Sheesham Wood Shell (10 mm top/bottom walls -> 88 mm clear interior cavity!)
+        sEl('rect', { x: fx(-114), y: fy(98), width: 228 * S, height: 108 * S, fill: 'none', stroke: '#92400e', 'stroke-width': 4, rx: 6 }, svg);
+        sEl('rect', { x: fx(-106), y: fy(88), width: 212 * S, height: 88 * S, fill: 'none', stroke: '#b45309', 'stroke-width': 1, 'stroke-dasharray': '4 3' }, svg);
+        sEl('text', { x: fx(-110), y: fy(91), fill: '#f59e0b', 'font-size': 9.5, 'font-weight': 'bold' }, svg, 'SHEESHAM SHELL: 108 mm OUTER (88 mm CAVITY \u2014 FRAMES 78 mm LCD!)');
+
+        // Ghost Front 4.3" Touch LCD Outline (115 x 78 mm centered in 108 mm height -> Z = 5..83 mm)
+        sEl('rect', { x: fx(-57.5), y: fy(83), width: 115 * S, height: 78 * S, fill: 'none', stroke: 'rgba(56,189,248,0.22)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', rx: 3 }, svg);
+
+        // Rear-Middle 100 x 8 mm Heatsink flush in Top Lid (Z = 80..88 mm)
+        sEl('rect', { x: fx(-50), y: fy(82), width: 100 * S, height: 2 * S, fill: '#cbd5e1', stroke: '#38bdf8', 'stroke-width': 1.2 }, svg);
+        for (var fi = -48; fi <= 48; fi += 4) {
+          sEl('rect', { x: fx(fi), y: fy(88), width: 1.5 * S, height: 6 * S, fill: '#e2e8f0' }, svg);
+        }
+        sEl('text', { x: CX, y: fy(100), fill: '#38bdf8', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'REAR-MIDDLE HEATSINK: 100 \u00d7 41 \u00d7 8 mm (FLUSH IN TOP LID)');
+
+        // Plumb M3 Standoff Columns (X = +/- 70.5 mm = 141 mm C-C: 10 mm base + 40 mm inter-tier!)
+        [-70.5, 70.5].forEach(function (sx) {
+          sEl('rect', { x: fx(sx - 2.75), y: fy(10), width: 5.5 * S, height: 10 * S, fill: '#a855f7', opacity: '0.85' }, svg);
+          sEl('rect', { x: fx(sx - 2.75), y: fy(53), width: 5.5 * S, height: 40 * S, fill: '#a855f7', stroke: '#e9d5ff', 'stroke-width': 0.9 }, svg);
+          sEl('rect', { x: fx(sx - 3.5), y: fy(59), width: 7 * S, height: 3 * S, fill: '#e2e8f0' }, svg);
+        });
+
+        // TIER 1 (UNIFIED BOTTOM DECK: 203 mm wide, Z = 10..13 mm)
+        sEl('rect', { x: fx(-101.5), y: fy(13), width: 203 * S, height: 3 * S, fill: '#059669', stroke: '#34d399', 'stroke-width': 1.4 }, svg);
+        sEl('rect', { x: fx(-55), y: fy(29), width: 100 * S, height: 16 * S, fill: '#581c87', stroke: '#d8b4fe' }, svg);
+        sEl('text', { x: fx(-5), y: fy(19), fill: '#f3e8ff', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'DUAL ESP32s + 100\u00d745 DAC CARRIER + ADC');
+        sEl('rect', { x: fx(73), y: fy(28), width: 23 * S, height: 15 * S, fill: '#7c2d12', stroke: '#f59e0b' }, svg);
+        sEl('text', { x: fx(84.5), y: fy(19), fill: '#fef3c7', 'font-size': 7.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'XL4015');
+        sEl('text', { x: fx(-99), y: fy(4), fill: txtCol, 'font-size': 9.2, 'font-weight': 'bold' }, svg, 'BOTTOM TIER (203\u00d7152) \u2014 40 mm EMI AIR GAP ABOVE!');
+
+        // OPTIONAL UNDERSIDE INSULATED FOIL RF SHIELD (Z = 52..53 mm under Top Tier)
+        sEl('line', { x1: fx(-65), y1: fy(52.5), x2: fx(65), y2: fy(52.5), stroke: '#fbbf24', 'stroke-width': 2.4, 'stroke-dasharray': '6 3' }, svg);
+        sEl('text', { x: CX, y: fy(45), fill: '#fde68a', 'font-size': 8.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'OPTIONAL INSULATED FOIL RF SHIELD (UNDERSIDE OF TOP TIER, 1-PT STAR GND)');
+
+        // TOP TIER (AMPS & 24V DECK: 155 mm wide, Z = 53..56 mm)
+        sEl('rect', { x: fx(-77.5), y: fy(56), width: 155 * S, height: 3 * S, fill: '#0369a1', stroke: '#38bdf8', 'stroke-width': 1.5 }, svg);
+        sEl('rect', { x: fx(-71.5), y: fy(74), width: 35 * S, height: 18 * S, fill: '#1e293b', stroke: '#94a3b8', rx: 3 }, svg);
+        sEl('text', { x: fx(-54), y: fy(64), fill: '#38bdf8', 'font-size': 7.8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '4700\u00b5F FLAT');
+        sEl('rect', { x: fx(-37.5), y: fy(71), width: 75 * S, height: 15 * S, fill: 'rgba(21,128,61,0.55)', stroke: '#4ade80', 'stroke-width': 1.5 }, svg);
+        sEl('text', { x: CX, y: fy(62), fill: '#bbf7d0', 'font-size': 8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'VERT L-PAD (15 mm H)');
+        sEl('rect', { x: fx(26.5), y: fy(67), width: 46 * S, height: 11 * S, fill: '#1e3a5f', stroke: '#f59e0b', opacity: '0.85' }, svg);
+        sEl('text', { x: fx(49.5), y: fy(60.5), fill: '#fde68a', 'font-size': 7.8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'TPA3118');
+
+        // Wide 24 mm Side Wire Waterfalls!
+        sEl('polyline', { points: fx(-94) + ',' + fy(18) + ' ' + fx(-94) + ',' + fy(44) + ' ' + fx(-82) + ',' + fy(64), fill: 'none', stroke: '#ef4444', 'stroke-width': 2.5, 'stroke-dasharray': '5 3' }, svg);
+        sEl('polyline', { points: fx(94) + ',' + fy(18) + ' ' + fx(94) + ',' + fy(44) + ' ' + fx(82) + ',' + fy(64), fill: 'none', stroke: '#10b981', 'stroke-width': 2.5, 'stroke-dasharray': '5 3' }, svg);
+
+        drawDimH(svg, fx(-70.5), fx(70.5), fy(-14), 'SHARED PLUMB M3 PILLAR SPAN = 141.0 mm C-C (40 mm INTER-TIER GAP)', '#c084fc');
+      }
+
+      // =========================================================================
+      // VIEW 3: RIGHT-SIDE DEPTH ELEVATION (2-TIER 108 mm CABINET Z-STACK!)
+      // =========================================================================
+      function renderSideElevation() {
+        var svg = document.getElementById('svg-side');
+        clearEl(svg);
+        var S = 2.75;
+        var FRONT_X = 472;
+        var BASE_Y = 368;
+
+        function sx(mmFromFront) { return FRONT_X - mmFromFront * S; }
+        function sy(z) { return BASE_Y - z * S; }
+
+        sEl('rect', { x: sx(162), y: sy(98), width: 170 * S, height: 108 * S, fill: 'none', stroke: '#92400e', 'stroke-width': 4, rx: 6 }, svg);
+        sEl('text', { x: sx(158), y: sy(90), fill: '#f59e0b', 'font-size': 9, 'font-weight': 'bold' }, svg, 'REAR BINDING POSTS');
+        sEl('text', { x: sx(4), y: sy(90), fill: '#38bdf8', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'end' }, svg, 'FRONT 4.3" LCD (78 mm)');
+
+        // Rear Heatsink (41 x 8 mm flush in Top Lid: Z = 80..88)
+        sEl('rect', { x: sx(122), y: sy(82), width: 41 * S, height: 2 * S, fill: '#cbd5e1', stroke: '#38bdf8', 'stroke-width': 1.2 }, svg);
+        sEl('rect', { x: sx(122), y: sy(88), width: 41 * S, height: 6 * S, fill: '#94a3b8', opacity: '0.8' }, svg);
+        sEl('text', { x: sx(101.5), y: sy(100), fill: '#38bdf8', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'REAR HEATSINK (41\u00d78 mm)');
+
+        // Plumb M3 Standoffs (10 mm base + 40 mm inter-tier)
+        [7, 113].forEach(function (d) {
+          sEl('rect', { x: sx(d + 2.75), y: sy(53), width: 5.5 * S, height: 53 * S, fill: '#a855f7', opacity: '0.8' }, svg);
+        });
+
+        // Bottom Tier (152 mm, Z = 10..13) & Top Tier (120 mm, Z = 53..56)
+        sEl('rect', { x: sx(152), y: sy(13), width: 152 * S, height: 3 * S, fill: '#059669', stroke: '#34d399', 'stroke-width': 1.4 }, svg);
+        sEl('rect', { x: sx(108), y: sy(29), width: 45 * S, height: 16 * S, fill: '#581c87', stroke: '#d8b4fe' }, svg);
+        sEl('text', { x: sx(85.5), y: sy(20), fill: '#f3e8ff', 'font-size': 8, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, 'DAC CARRIER');
+        sEl('rect', { x: sx(34), y: sy(26), width: 28 * S, height: 13 * S, fill: '#1e1b4b', stroke: '#8b5cf6' }, svg);
+        sEl('text', { x: sx(20), y: sy(18.5), fill: '#c4b5fd', 'font-size': 7.5, 'text-anchor': 'middle' }, svg, 'ESPs');
+
+        // Optional underside foil shield under Top Tier
+        sEl('line', { x1: sx(115), y1: sy(52.5), x2: sx(10), y2: sy(52.5), stroke: '#fbbf24', 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }, svg);
+
+        // Top Tier Deck (120 mm, Z = 53..56)
+        sEl('rect', { x: sx(120), y: sy(56), width: 120 * S, height: 3 * S, fill: '#0369a1', stroke: '#38bdf8', 'stroke-width': 1.5 }, svg);
+        sEl('rect', { x: sx(23), y: sy(64.3), width: 18.6 * S, height: 8.3 * S, fill: '#f97316', stroke: '#fed7aa' }, svg);
+        sEl('rect', { x: sx(65), y: sy(67), width: 35 * S, height: 11 * S, fill: '#1e3a5f', stroke: '#f59e0b' }, svg);
+        sEl('rect', { x: sx(78.5), y: sy(71), width: 3.0 * S, height: 18 * S, fill: '#15803d', stroke: '#4ade80', 'stroke-width': 1.4 }, svg);
+        sEl('rect', { x: sx(123.5), y: sy(62), width: 37.2 * S, height: 6 * S, fill: '#1e3a8a', stroke: '#60a5fa' }, svg);
+        sEl('rect', { x: sx(123.5), y: sy(74), width: 11 * S, height: 12 * S, fill: 'rgba(245,158,11,0.4)', stroke: '#f59e0b' }, svg);
+
+        // Direct 32 mm short speaker wire straight to Rear Binding Posts!
+        sEl('line', { x1: sx(123.5), y1: sy(68), x2: sx(160), y2: sy(68), stroke: '#f59e0b', 'stroke-width': 2.5 }, svg);
+        sEl('circle', { cx: sx(160), cy: sy(68), r: 4, fill: '#fbbf24' }, svg);
+        sEl('text', { x: sx(142), y: sy(74), fill: '#fbbf24', 'font-size': 7.5, 'font-weight': 'bold', 'text-anchor': 'middle' }, svg, '32 mm SPK');
+
+        // Direct vertical 40 mm audio jump from DACs up to Vertical L-Pad!
+        sEl('line', { x1: sx(78), y1: sy(29), x2: sx(78), y2: sy(52), stroke: '#10b981', 'stroke-width': 2.2, 'stroke-dasharray': '4 2' }, svg);
+        sEl('text', { x: sx(60), y: sy(40), fill: '#34d399', 'font-size': 7.8, 'font-weight': 'bold' }, svg, '40 mm GAP');
+
+        drawDimH(svg, sx(152), sx(0), sy(-13), 'BOTTOM=152 mm | TOP=120 mm (32 mm REAR DROP)', '#38bdf8');
+      }
+
+      function renderAll() {
+        renderTopView();
+        renderFrontElevation();
+        renderSideElevation();
+      }
+
+      buildKPIs();
+      buildToolbar();
+      buildTable('tbl-holes', ['Cut ID', 'Type', 'X (mm)', 'Y (mm)', 'W / \u00d8', 'H (mm)', 'Laser Fabrication Purpose'], LASER_CUTS);
+      buildTable('tbl-tiers', ['Tier', 'Shelf Size (L\u00d7W\u00d7T)', 'L/R Step', 'Rear Step', 'L/R Inset', 'F/R Inset', 'Hosted Subsystems'], TIER_MATRIX);
+      buildTable('tbl-bom', ['Ref', 'Component', 'Qty', 'Size (mm)', 'Tier 3 Position (mm)', 'Z-Height', 'Mounting Method'], BOM_ROWS);
+      renderAll();
+    })();
+  </script>
+</body>
+
+</html>
